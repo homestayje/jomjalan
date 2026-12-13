@@ -743,7 +743,8 @@ function lkTex() {
 // Besarkan lebar jalan: darab output setiap hentian (ungkapan zoom mesti kekal di atas)
 function scaleW(w, k) {
   if (typeof w === 'number') return w * k;
-  if (Array.isArray(w) && (w[0] === 'interpolate' || w[0] === 'interpolate-hcl')) return w.map((v, i) => i >= 4 && i % 2 === 0 ? (typeof v === 'number' ? v * k : ['*', k, v]) : v);
+  const kz = z => typeof z === 'number' && z < 14 ? 1 : k; // hanya besarkan bila zum dekat
+  if (Array.isArray(w) && (w[0] === 'interpolate' || w[0] === 'interpolate-hcl')) return w.map((v, i) => i >= 4 && i % 2 === 0 ? (typeof v === 'number' ? v * kz(w[i - 1]) : ['*', kz(w[i - 1]), v]) : v);
   if (Array.isArray(w) && w[0] === 'step') return w.map((v, i) => i === 2 || (i > 2 && i % 2 === 0) ? (typeof v === 'number' ? v * k : ['*', k, v]) : v);
   if (w && typeof w === 'object' && Array.isArray(w.stops)) return { ...w, stops: w.stops.map(([z, v]) => [z, v * k]) };
   return null;
@@ -769,10 +770,12 @@ function themeMap(T) {
       else if (sl === 'building' && CAR.b3d !== false) { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
     } else if (l.type === 'line') {
       if (sl === 'transportation') { set('line-color', /casing/.test(id) ? P.casing : /motorway|trunk|primary/.test(id) ? P.major : P.road);
-        if (T === 'lukis') { try { const w = map.getPaintProperty(id, 'line-width'), nw = scaleW(w, /casing/.test(id) ? 1.7 : 1.5); if (nw != null) set('line-width', nw); } catch {} set('line-opacity', 1); } }
+        if (T === 'lukis') { const major = /motorway|trunk|primary|secondary/.test(id);
+          try { const w = map.getPaintProperty(id, 'line-width'), nw = scaleW(w, /casing/.test(id) ? 1.7 : 1.5); if (nw != null) set('line-width', nw); } catch {}
+          if (!major) { if (!/casing/.test(id)) set('line-color', '#2e3d74'); set('line-opacity', ['interpolate', ['linear'], ['zoom'], 11, /casing/.test(id) ? 0 : .3, 14.5, 1]); } else set('line-opacity', 1); } }
       else if (sl === 'waterway') set('line-color', P.water);
       else if (sl === 'boundary') { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
-    } else if (l.type === 'symbol') { set('text-color', P.text); set('text-halo-color', P.halo); }
+    } else if (l.type === 'symbol') { set('text-color', P.text); set('text-halo-color', P.halo); if (T === 'lukis') set('text-halo-width', 2); }
   }
 }
 
@@ -780,6 +783,7 @@ function themeMap(T) {
 const APPV = '0.15.0-lukis';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
+if (/[?&]dbg=1/.test(location.search)) window.__map = map;
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
 puckEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><circle cx="20" cy="20" r="13" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><path d="M20 11 26.5 27 20 23.5 13.5 27z" fill="#fff"/></svg>';
 const puck = new maplibregl.Marker({ element: puckEl, rotationAlignment: 'map', pitchAlignment: 'map' });
