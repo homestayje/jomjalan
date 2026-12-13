@@ -795,7 +795,7 @@ function fillVoices() {
 $('frate2').oninput = () => $('fratev').textContent = (+$('frate2').value).toFixed(2);
 $('fpitch').oninput = () => $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
 $('ftest').onclick = async () => { audioUnlock();
-  if ($('fengine').value === 'clone') { const seq = ++speakSeq; stopAudio(); TTS.off = false; const b = await ttsClone('Dalam tiga ratus meter, belok kanan. Ini suara klon saya.'); if (b) return playBuffers([b], seq); return; }
+  if ($('fengine').value === 'clone') { const seq = ++speakSeq; stopAudio(); TTS.off = false; TTS.warned = false; const b = await ttsClone('Dalam tiga ratus meter, belok kanan. Ini suara klon saya.'); if (b) return playBuffers([b], seq); return; }
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance({ ganu: 'Dalam tigo ratus meter, belok kanan. Jalan molek je ni.', kelate: 'Dalam tigo ratuh meter, belok kanae. Jale lancar jah.', utara: 'Dalam tiga ratus meter, belok kanan. Jalan lancaq ja.', standard: 'Dalam tiga ratus meter, belok kanan ke Jalan Sultan Ismail.' }[CAR.dialect || 'standard']);
   const v = VOICES.find(x => x.voiceURI === $('fvoice').value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ms-MY'; u.rate = +$('frate2').value; u.pitch = +$('fpitch').value; speechSynthesis.speak(u); } catch { toast('Suara tak disokong'); } };
 $('bset').onclick = openSettings; $('costset').onclick = openSettings;
@@ -1142,7 +1142,7 @@ async function ttsClone(text) {
   try {
     const r = await fetch(`${SB_URL}/functions/v1/jomjalan-tts`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON }, body: JSON.stringify({ text: k, device: DEV }) });
     if (!r.ok) { const e = await r.json().catch(() => ({}));
-      if (!TTS.warned) { TTS.warned = true; toast(e.error === 'nokey' ? 'Klon suara belum diaktifkan di Supabase' : e.error === 'limit' ? 'Had klon suara hari ni penuh' : 'Klon suara gagal, guna suara phone'); }
+      if (!TTS.warned) { TTS.warned = true; toast(e.error === 'nokey' ? 'Klon suara belum diaktifkan di Supabase' : e.error === 'limit' ? 'Had klon suara hari ni penuh' : `Klon suara gagal (ElevenLabs ${e.status || ''}): ${e.detail || 'ralat'}`); }
       if (e.error === 'nokey') TTS.off = true; return null; }
     const buf = await AC.decodeAudioData(await r.arrayBuffer());
     TTS.cache.set(k, buf); if (TTS.cache.size > 80) TTS.cache.delete(TTS.cache.keys().next().value);

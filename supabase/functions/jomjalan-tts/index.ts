@@ -43,14 +43,19 @@ Deno.serve(async (req) => {
   const model = Deno.env.get("ELEVENLABS_MODEL") || "eleven_flash_v2_5";
   const payload: Record<string, unknown> = { text, model_id: model, voice_settings: { stability: 0.5, similarity_boost: 0.85, style: 0.15, use_speaker_boost: true } };
   if (/v2_5|v3/.test(model)) payload.language_code = "ms";
-  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice)}?output_format=mp3_44100_64`, {
+  const call = (p: Record<string, unknown>) => fetch(`https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice.trim())}?output_format=mp3_44100_64`, {
     method: "POST",
-    headers: { "xi-api-key": key, "content-type": "application/json", accept: "audio/mpeg" },
-    body: JSON.stringify(payload),
+    headers: { "xi-api-key": key.trim(), "content-type": "application/json", accept: "audio/mpeg" },
+    body: JSON.stringify(p),
   });
+  let r = await call(payload);
+  if (!r.ok && payload.language_code) { const t0 = await r.text(); console.error("elevenlabs (with language_code)", r.status, t0.slice(0, 300)); delete payload.language_code; r = await call(payload); }
   if (!r.ok) {
     const t = await r.text();
-    return json({ error: "tts", detail: t.slice(0, 200) }, 502, h);
+    console.error("elevenlabs error", r.status, t.slice(0, 400));
+    let msg = t.slice(0, 200);
+    try { const j = JSON.parse(t); msg = j?.detail?.message || j?.detail?.status || msg; } catch { /* keep text */ }
+    return json({ error: "tts", status: r.status, detail: String(msg).slice(0, 200) }, 502, h);
   }
   return new Response(r.body, { status: 200, headers: { ...h, "Content-Type": "audio/mpeg", "Cache-Control": "no-store" } });
 });
