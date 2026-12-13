@@ -4,154 +4,181 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>JomJalan – Navigasi</title>
-<meta name="theme-color" content="#0f2a3d">
+<meta name="theme-color" content="#eef3fb">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-:root{--navy:#0f2a3d;--navy2:#173b55;--cyan:#16b7ff;--green:#22c55e;--red:#ef4444;--ink:#0f172a;--mute:#64748b;--card:#fff;--line:#e2e8f0;
-  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+:root{
+  --ink:#0b1220;--mute:#5d6b82;--soft:#8a97ab;
+  --a1:#3d7bff;--a2:#7a5cff;--grad:linear-gradient(135deg,#3d7bff,#7a5cff);
+  --green:#12a150;--red:#ff4d5e;
+  --glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.78);--edge:rgba(255,255,255,.75);
+  --shadow:0 10px 40px rgba(31,53,99,.16),0 2px 8px rgba(31,53,99,.08);
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom);
+  --ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#dfe7ee}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:#eef3fb;-webkit-font-smoothing:antialiased}
 #map{position:fixed;inset:0}
-button{font:inherit;cursor:pointer;border:0}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid rgba(61,123,255,.5);outline-offset:2px}
 .hide{display:none!important}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%);border:1px solid var(--edge);box-shadow:var(--shadow)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(255,255,255,.94)}}
+@keyframes up{from{opacity:0;transform:translateY(28px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes down{from{opacity:0;transform:translateY(-24px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes pulse{0%{transform:scale(.6);opacity:.55}100%{transform:scale(1.9);opacity:0}}
+.in-up{animation:up .5s var(--ease) both}.in-down{animation:down .5s var(--ease) both}.in-fade{animation:fade .35s ease both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
-/* search */
-#search{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;z-index:5;max-width:520px}
-#sbox{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 6px 24px rgba(15,42,61,.18)}
-#sbox svg{flex:none}
-#q{flex:1;border:0;outline:0;font:700 16px Nunito,sans-serif;padding:10px 0;background:transparent;color:var(--ink)}
-#clr{width:40px;height:40px;border-radius:12px;background:#f1f5f9;color:var(--mute);font-size:20px}
-#res{margin-top:8px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,42,61,.18);max-height:55vh;overflow-y:auto}
-#res button{display:block;width:100%;text-align:left;background:none;padding:12px 16px;border-bottom:1px solid var(--line)}
-#res button:last-child{border:0}
-#res b{display:block;font-size:16px}
-#res small{color:var(--mute);font-size:13px}
-#res .msg{padding:14px 16px;color:var(--mute)}
-
-/* fabs */
-.fabs{position:fixed;right:12px;bottom:calc(20px + var(--sb));z-index:4;display:flex;flex-direction:column;gap:10px}
-.fab{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:0 4px 16px rgba(15,42,61,.22);display:grid;place-items:center;color:var(--navy)}
-.fab.on{background:var(--cyan);color:#fff}
-body.nav .fabs{bottom:calc(112px + var(--sb))}
-body.preview .fabs{bottom:calc(var(--sheet,260px) + 16px)}
-
-/* sheet */
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + var(--sb));box-shadow:0 -8px 30px rgba(15,42,61,.2);max-width:620px;margin:auto}
-#sheet h2{margin:2px 0 2px;font-size:20px;font-weight:900;line-height:1.2}
-#sheet .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
-#alts{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
-.alt{flex:1 0 120px;text-align:left;background:#f1f5f9;border-radius:14px;padding:10px 12px;border:2px solid transparent}
-.alt.sel{border-color:var(--cyan);background:#e8f7ff}
-.alt b{display:block;font-size:20px;font-weight:900}
-.alt span{font-size:13px;color:var(--mute)}
-.row{display:flex;gap:8px}
-.btn{flex:1;height:52px;border-radius:14px;font-weight:900;font-size:17px;background:#f1f5f9;color:var(--ink)}
-.btn.go{background:var(--cyan);color:#fff;flex:2}
-.btn.small{flex:none;width:52px}
-
-/* nav banner */
-#banner{position:fixed;top:0;left:0;right:0;z-index:6;background:var(--navy);color:#fff;padding:calc(12px + var(--st)) 16px 12px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-#arrow{flex:none;width:64px;height:64px;border-radius:16px;background:var(--navy2);display:grid;place-items:center}
-#bdist{font-size:32px;font-weight:900;line-height:1}
-#btext{font-size:17px;font-weight:700;opacity:.95;line-height:1.25;margin-top:4px}
-#bthen{position:fixed;z-index:6;left:16px;top:calc(100px + var(--st));background:var(--navy2);color:#fff;border-radius:0 0 12px 12px;padding:6px 12px;font-size:14px;font-weight:700}
-
-/* nav bottom */
-#navbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:22px 22px 0 0;padding:12px 16px calc(12px + var(--sb));display:flex;align-items:center;gap:12px;box-shadow:0 -8px 30px rgba(15,42,61,.2)}
-#eta{flex:1}
-#eta b{font-size:26px;font-weight:900;color:var(--green)}
-#eta span{display:block;color:var(--mute);font-size:14px;font-weight:700}
-#endnav{height:52px;padding:0 22px;border-radius:14px;background:var(--red);color:#fff;font-weight:900;font-size:17px}
-#speed{position:fixed;left:12px;z-index:4;bottom:calc(112px + var(--sb));width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid var(--navy);display:grid;place-items:center;text-align:center;box-shadow:0 4px 16px rgba(15,42,61,.22)}
-#speed b{font-size:24px;font-weight:900;line-height:1;display:block}
-#speed small{font-size:10px;color:var(--mute);font-weight:800}
-
-/* puck */
-.puck{width:44px;height:44px;display:grid;place-items:center}
-.puck svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
-.rep{font-size:0;width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-.dest-pin{width:34px;height:34px}
-
-/* report modal */
-#modal{position:fixed;inset:0;z-index:9;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
-#modal .box{background:#fff;width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--sb))}
-#modal h3{margin:0 0 12px;font-size:20px;font-weight:900}
-#repgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-#repgrid button{background:#f1f5f9;border-radius:16px;padding:14px 6px;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
-#repgrid i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + var(--sb));z-index:10;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;max-width:90vw;text-align:center}
-.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:0}
+.maplibregl-ctrl-attrib{background:rgba(255,255,255,.5)!important;border-radius:10px!important;font-size:10px}
 body.nav .maplibregl-ctrl-attrib,body.preview .maplibregl-ctrl-attrib{display:none}
 </style>
 </head>
 <body>
 <div id="map"></div>
 
-<div id="search">
-  <div id="sbox">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="q" type="search" placeholder="Nak ke mana?" autocomplete="off" enterkeyhint="search">
-    <button id="clr" class="hide" aria-label="Kosongkan">×</button>
+<style>
+#top{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;z-index:5;max-width:540px;margin:0 auto}
+#sbox{border-radius:26px;padding:14px 10px 10px 20px}
+#greet{font-size:13px;font-weight:600;color:var(--mute);letter-spacing:.1px}
+#srow{display:flex;align-items:center;gap:8px}
+#q{flex:1;border:0;outline:0;font:800 22px "Plus Jakarta Sans",sans-serif;padding:4px 0 6px;background:transparent;color:var(--ink);letter-spacing:-.3px}
+#q::placeholder{color:#a3aec0}
+#q::-webkit-search-cancel-button{display:none}
+.ibtn{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.7);color:var(--mute)}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:flex;align-items:center;gap:7px;height:40px;padding:0 14px 0 10px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink)}
+.chip i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff}
+#res{margin-top:10px;border-radius:24px;overflow:hidden;max-height:56vh;overflow-y:auto}
+#res button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 16px;border-bottom:1px solid rgba(15,30,60,.06)}
+#res button:last-child{border:0}
+#res .pi{flex:none;width:40px;height:40px;border-radius:14px;background:rgba(61,123,255,.12);display:grid;place-items:center;color:var(--a1)}
+#res b{display:block;font-size:16px;font-weight:700}
+#res small{color:var(--mute);font-size:13px}
+#res .msg{padding:16px;color:var(--mute);font-weight:600}
+</style>
+<div id="top">
+  <div id="sbox" class="glass in-down">
+    <div id="greet">Selamat datang</div>
+    <div id="srow">
+      <input id="q" type="search" placeholder="Nak ke mana?" autocomplete="off" enterkeyhint="search" aria-label="Cari destinasi">
+      <button id="clr" class="ibtn hide" aria-label="Kosongkan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div id="chips"></div>
   </div>
-  <div id="res" class="hide"></div>
+  <div id="res" class="glass hide"></div>
 </div>
 
+<style>
+.fabs{position:fixed;right:14px;bottom:calc(28px + var(--sb));z-index:4;display:flex;flex-direction:column;gap:12px;transition:bottom .45s var(--ease)}
+.fab{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.fab.on{background:var(--grad);color:#fff;border-color:transparent}
+body.nav .fabs{bottom:calc(132px + var(--sb))}
+body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
+</style>
 <div class="fabs">
-  <button class="fab hide" id="bmute" aria-label="Suara"></button>
-  <button class="fab hide" id="breport" aria-label="Lapor">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
-  </button>
-  <button class="fab" id="bcenter" aria-label="Lokasi saya">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
-  </button>
+  <button class="fab glass hide" id="bmute" aria-label="Suara"></button>
+  <button class="fab glass hide" id="breport" aria-label="Lapor"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
+  <button class="fab glass" id="bcenter" aria-label="Lokasi saya"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button>
 </div>
 
-<div id="sheet" class="hide">
-  <h2 id="dname">Destinasi</h2>
-  <div class="sub" id="daddr"></div>
+<style>
+#sheet{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sb));z-index:6;border-radius:30px;padding:10px 18px 18px;max-width:600px;margin:0 auto}
+.grab{width:40px;height:5px;border-radius:9px;background:rgba(15,30,60,.15);margin:0 auto 12px}
+#shead{display:flex;gap:12px;align-items:flex-start}
+#shead div{flex:1}
+#dname{margin:0;font-size:26px;font-weight:800;line-height:1.1;letter-spacing:-.5px}
+#daddr{color:var(--mute);font-size:14px;font-weight:600;margin-top:4px}
+#alts{display:flex;gap:10px;margin:16px 0;overflow-x:auto;scrollbar-width:none}
+.alt{flex:1 0 132px;text-align:left;background:rgba(255,255,255,.55);border-radius:20px;padding:12px 14px;border:2px solid transparent;transition:all .25s var(--ease)}
+.alt.sel{border-color:var(--a1);background:#fff;box-shadow:0 8px 24px rgba(61,123,255,.18)}
+.alt b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px}
+.alt span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.alt em{display:inline-block;margin-top:6px;font-style:normal;font-size:11px;font-weight:800;color:var(--a1);background:rgba(61,123,255,.1);padding:3px 8px;border-radius:99px}
+#bgo{width:100%;height:60px;border-radius:20px;background:var(--grad);color:#fff;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 12px 28px rgba(80,90,255,.35);transition:transform .15s}
+#bgo:active{transform:scale(.98)}
+#bdemo{display:block;margin:12px auto 0;color:var(--mute);font-weight:700;font-size:14px;padding:6px 12px}
+</style>
+<div id="sheet" class="glass hide">
+  <div class="grab"></div>
+  <div id="shead"><div><h2 id="dname">Destinasi</h2><div id="daddr"></div></div>
+    <button class="ibtn" id="bcancel" aria-label="Batal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="alts"></div>
-  <div class="row">
-    <button class="btn small" id="bcancel" aria-label="Batal">✕</button>
-    <button class="btn" id="bdemo">Demo</button>
-    <button class="btn go" id="bgo">Jom Gerak</button>
-  </div>
+  <button id="bgo">Jom Gerak <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button id="bdemo">Cuba demo pemanduan</button>
 </div>
 
-<div id="banner" class="hide">
+<style>
+#banner{position:fixed;top:calc(10px + var(--st));left:10px;right:10px;z-index:6;max-width:600px;margin:0 auto;border-radius:28px;padding:14px;display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.72)}
+#arrow{flex:none;width:72px;height:72px;border-radius:22px;background:var(--grad);display:grid;place-items:center;box-shadow:0 10px 24px rgba(80,90,255,.35)}
+#bdist{font-size:40px;font-weight:800;line-height:1;letter-spacing:-1px}
+#btext{font-size:17px;font-weight:700;line-height:1.3;margin-top:5px;color:#233049}
+#bthen{position:fixed;z-index:6;left:22px;top:calc(114px + var(--st));border-radius:0 0 16px 16px;padding:7px 14px;font-size:14px;font-weight:700;color:var(--mute);background:rgba(255,255,255,.7)}
+#navbar{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sb));z-index:6;max-width:600px;margin:0 auto;border-radius:28px;padding:14px 14px 14px 20px}
+#nrow{display:flex;align-items:center;gap:10px}
+#eta{flex:1}
+#etaT{font-size:30px;font-weight:800;letter-spacing:-.8px;line-height:1}
+#etaT small{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:0;margin-left:6px}
+#etaS{display:block;color:var(--mute);font-size:14px;font-weight:700;margin-top:4px}
+#prog{height:6px;border-radius:9px;background:rgba(15,30,60,.08);margin-top:12px;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--grad);border-radius:9px;transition:width .8s linear}
+#endnav{width:54px;height:54px;border-radius:50%;background:rgba(255,77,94,.12);color:var(--red);display:grid;place-items:center}
+#speed{position:fixed;left:14px;z-index:4;bottom:calc(132px + var(--sb));width:72px;height:72px;border-radius:50%;display:grid;place-items:center;text-align:center}
+#speed b{font-size:26px;font-weight:800;line-height:1;display:block;letter-spacing:-.5px}
+#speed small{font-size:10px;color:var(--mute);font-weight:800}
+</style>
+<div id="banner" class="glass hide">
   <div id="arrow"></div>
   <div><div id="bdist">–</div><div id="btext">Mengira laluan…</div></div>
 </div>
-<div id="bthen" class="hide"></div>
-
-<div id="speed" class="hide"><div><b id="spd">0</b><small>km/j</small></div></div>
-<div id="navbar" class="hide">
-  <div id="eta"><b id="etaT">--:--</b><span id="etaS">– min · – km</span></div>
-  <button id="endnav">Tamat</button>
+<div id="bthen" class="glass hide"></div>
+<div id="speed" class="glass hide"><div><b id="spd">0</b><small>km/j</small></div></div>
+<div id="navbar" class="glass hide">
+  <div id="nrow">
+    <div id="eta"><div id="etaT">--:--</div><span id="etaS"></span></div>
+    <button id="endnav" aria-label="Tamat navigasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div id="prog"><i></i></div>
 </div>
 
-<div id="modal" class="hide"><div class="box">
+<style>
+.puck{width:56px;height:56px;position:relative;display:grid;place-items:center}
+.puck::before{content:"";position:absolute;inset:6px;border-radius:50%;background:rgba(61,123,255,.35);animation:pulse 2.2s ease-out infinite}
+.puck svg{position:relative;filter:drop-shadow(0 4px 8px rgba(31,53,99,.35))}
+.rep{width:40px;height:40px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+#modal{position:fixed;inset:0;z-index:9;background:rgba(15,25,45,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+#modal .box{width:100%;max-width:600px;border-radius:30px;padding:20px 16px calc(16px + var(--sb));background:rgba(255,255,255,.8)}
+#modal h3{margin:0 0 14px 4px;font-size:22px;font-weight:800;letter-spacing:-.4px}
+#repgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#repgrid button{background:rgba(255,255,255,.7);border-radius:20px;padding:16px 6px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:9px}
+#repgrid i{width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
+#mclose{width:100%;height:52px;margin-top:12px;border-radius:18px;background:rgba(15,30,60,.06);font-weight:800}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(130px + var(--st));z-index:10;padding:12px 18px;border-radius:18px;font-weight:700;font-size:14px;max-width:88vw;text-align:center;background:rgba(255,255,255,.85)}
+</style>
+<div id="modal" class="hide"><div class="box glass in-up">
   <h3>Lapor di lokasi ini</h3>
   <div id="repgrid"></div>
-  <button class="btn" id="mclose" style="width:100%;margin-top:12px">Batal</button>
+  <button id="mclose">Batal</button>
 </div></div>
-<div id="toast" class="hide"></div>
+<div id="toast" class="glass hide"></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 {
 // ===== Config (tukar ke server sendiri untuk production) =====
 const CFG = {
-  style: 'https://tiles.openfreemap.org/styles/liberty',
+  style: 'https://tiles.openfreemap.org/styles/positron',
   geocode: 'https://photon.komoot.io/api/',
+  reverse: 'https://photon.komoot.io/reverse',
+  overpass: 'https://overpass-api.de/api/interpreter',
   router: 'https://router.project-osrm.org/route/v1/driving/',
   offRouteM: 50,
-  defaultCenter: [101.6869, 3.1390] // KL
+  defaultCenter: [101.6869, 3.1390]
 };
 
 const $ = id => document.getElementById(id);
@@ -163,46 +190,66 @@ const bearing = (a, b) => { const y = Math.sin(rad(b[0]-a[0]))*Math.cos(rad(b[1]
   const x = Math.cos(rad(a[1]))*Math.sin(rad(b[1])) - Math.sin(rad(a[1]))*Math.cos(rad(b[1]))*Math.cos(rad(b[0]-a[0])); return (deg(Math.atan2(y, x)) + 360) % 360; };
 const fmtD = m => m < 950 ? `${Math.max(10, Math.round(m/10)*10)} m` : `${(m/1000).toFixed(m < 9950 ? 1 : 0)} km`;
 const fmtT = s => { const m = Math.round(s/60); return m < 60 ? `${Math.max(1,m)} min` : `${Math.floor(m/60)} j ${m%60} min`; };
-const clock = s => new Date(Date.now() + s*1000).toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit', hour12:false});
+const clock = s => { const d = new Date(Date.now() + s*1000); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let toastT; const toast = t => { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 2600); };
+const show = (id, anim) => { const e = $(id); const was = e.classList.contains('hide'); e.classList.remove('hide');
+  if (anim && was) { e.classList.remove('in-up','in-down','in-fade'); void e.offsetWidth; e.classList.add(anim); } };
+const hide = id => $(id).classList.add('hide');
+let toastT; const toast = t => { $('toast').textContent = t; show('toast', 'in-down'); clearTimeout(toastT); toastT = setTimeout(() => hide('toast'), 2600); };
+
+// greeting
+{ const h = new Date().getHours(); $('greet').textContent = h < 12 ? 'Selamat pagi' : h < 15 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam'; }
 
 // ===== State =====
-const S = { pos: null, heading: 0, dest: null, routes: [], sel: 0, nav: false, follow: true,
+const S = { pos: null, heading: 0, speed: 0, dest: null, routes: [], sel: 0, nav: false, follow: true,
   coords: [], cum: [], steps: [], stepAt: [], snapIdx: 0, stepIdx: 0, said: new Set(),
   offCount: 0, lastReroute: 0, muted: false, sim: null, watch: null, wake: null, prevPos: null };
 
 // ===== Map =====
-const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true } });
+const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70 });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
-puckEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#16b7ff" stroke="#fff" stroke-width="4"/><path d="M20 9 28 28 20 24 12 28z" fill="#fff"/></svg>';
+puckEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><circle cx="20" cy="20" r="13" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><path d="M20 11 26.5 27 20 23.5 13.5 27z" fill="#fff"/></svg>';
 const puck = new maplibregl.Marker({ element: puckEl, rotationAlignment: 'map', pitchAlignment: 'map' });
 const destEl = document.createElement('div');
-destEl.innerHTML = '<svg class="dest-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ef4444" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+destEl.innerHTML = '<svg width="40" height="48" viewBox="0 0 40 48"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><ellipse cx="20" cy="45" rx="7" ry="2.5" fill="rgba(31,53,99,.25)"/><path d="M20 2C11 2 4 9 4 18c0 11 16 26 16 26s16-15 16-26C36 9 29 2 20 2z" fill="url(#dg)" stroke="#fff" stroke-width="3"/><circle cx="20" cy="18" r="6" fill="#fff"/></svg>';
 const destMk = new maplibregl.Marker({ element: destEl, anchor: 'bottom' });
 
 map.on('load', () => {
+  const style = map.getStyle();
+  const firstSymbol = style.layers.find(l => l.type === 'symbol')?.id;
+  // 3D buildings, white
+  const vsrc = Object.entries(style.sources).find(([, v]) => v.type === 'vector')?.[0];
+  if (vsrc && !style.layers.some(l => l.type === 'fill-extrusion')) {
+    try { map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: vsrc, 'source-layer': 'building', minzoom: 14.5,
+      paint: { 'fill-extrusion-color': '#ffffff', 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, .92],
+        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol); } catch {}
+  }
+  try { map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: .38, position: [1.2, 210, 40] }); } catch {}
+  try { map.setSky({ 'sky-color': '#cfe0ff', 'horizon-color': '#f2f6ff', 'fog-color': '#f2f6ff', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 }); } catch {}
+
   map.addSource('alts', { type: 'geojson', data: fc([]) });
-  map.addSource('route', { type: 'geojson', data: fc([]) });
-  map.addLayer({ id: 'alts-l', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#94a3b8', 'line-width': 7, 'line-opacity': .8 } });
-  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b6fa8', 'line-width': 12 } });
-  map.addLayer({ id: 'route-l', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#16b7ff', 'line-width': 8 } });
+  map.addSource('route', { type: 'geojson', data: fc([]), lineMetrics: true });
+  const L = { 'line-cap': 'round', 'line-join': 'round' };
+  map.addLayer({ id: 'alts-l', type: 'line', source: 'alts', layout: L, paint: { 'line-color': '#9fb0cc', 'line-width': 7, 'line-opacity': .75 } }, firstSymbol);
+  map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: L, paint: { 'line-color': '#5b6cff', 'line-width': 22, 'line-blur': 10, 'line-opacity': .35 } }, firstSymbol);
+  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: L, paint: { 'line-color': '#ffffff', 'line-width': 13 } }, firstSymbol);
+  map.addLayer({ id: 'route-l', type: 'line', source: 'route', layout: L, paint: { 'line-width': 8,
+    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#3d7bff', 1, '#7a5cff'] } }, firstSymbol);
   map.on('click', 'alts-l', e => { const i = e.features[0]?.properties?.i; if (i != null) selectRoute(+i); });
   loadReports();
 });
 function fc(features) { return { type: 'FeatureCollection', features }; }
 function line(coords, props = {}) { return { type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } }; }
 
-// stop following when user drags the map
 map.on('dragstart', () => { if (S.nav) { S.follow = false; $('bcenter').classList.remove('on'); } });
 
-// tap map (idle) = pick destination
 map.on('click', async e => {
   if (S.nav || body.classList.contains('preview')) return;
+  if (map.queryRenderedFeatures(e.point, { layers: ['alts-l'] }).length) return;
   const ll = [e.lngLat.lng, e.lngLat.lat];
   setDest({ name: 'Lokasi dipilih', addr: `${ll[1].toFixed(5)}, ${ll[0].toFixed(5)}`, ll });
-  try { const r = await fetch(`${CFG.geocode.replace('/api/', '/reverse')}?lon=${ll[0]}&lat=${ll[1]}`).then(r => r.json());
-    const p = r.features?.[0]?.properties; if (p && S.dest?.ll === ll) { S.dest.name = p.name || p.street || 'Lokasi dipilih'; S.dest.addr = addrOf(p); $('dname').textContent = S.dest.name; $('daddr').textContent = S.dest.addr; } } catch {}
+  try { const r = await fetch(`${CFG.reverse}?lon=${ll[0]}&lat=${ll[1]}`).then(r => r.json());
+    const p = r.features?.[0]?.properties; if (p && S.dest?.ll === ll) { S.dest.name = p.name || p.street || 'Lokasi dipilih'; S.dest.addr = addrOf(p); $('dname').textContent = S.dest.name; $('daddr').textContent = S.dest.addr; $('q').value = S.dest.name; } } catch {}
 });
 
 // ===== GPS =====
@@ -214,7 +261,7 @@ function startGPS() {
 }
 let firstFix = true;
 function onPos(p, simulated) {
-  if (S.sim && !simulated) return; // demo mode ignores real GPS
+  if (S.sim && !simulated) return;
   const ll = [p.coords.longitude, p.coords.latitude];
   const spd = p.coords.speed ?? (S.prevPos ? hav(S.prevPos.ll, ll) / Math.max(.5, (p.timestamp - S.prevPos.t)/1000) : 0);
   if (p.coords.heading != null && !isNaN(p.coords.heading) && spd > 1) S.heading = p.coords.heading;
@@ -222,8 +269,33 @@ function onPos(p, simulated) {
   S.prevPos = { ll, t: p.timestamp || Date.now() };
   S.pos = ll; S.speed = Math.max(0, spd || 0);
   puck.setLngLat(ll).setRotation(S.heading).addTo(map);
-  if (firstFix) { firstFix = false; if (!S.dest) map.jumpTo({ center: ll, zoom: 15 }); }
+  if (firstFix) { firstFix = false; if (!S.dest) map.flyTo({ center: ll, zoom: 16, pitch: 45, duration: 1800 }); }
   if (S.nav) navTick();
+}
+
+// ===== Quick chips (Overpass, nearby) =====
+const CHIPS = [
+  { n: 'Masjid', c: '#12a150', q: '[amenity=place_of_worship][religion=muslim]', i: '<path d="M12 3c2 2 4 3 4 6H8c0-3 2-4 4-6zM6 21V11h12v10M10 21v-4h4v4"/>' },
+  { n: 'Stesen minyak', c: '#ff7a1a', q: '[amenity=fuel]', i: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M15 9l3 2v7a1.5 1.5 0 0 0 3 0v-8l-3-3M8 8h4"/>' },
+  { n: 'Makan', c: '#ff4d5e', q: '[amenity~"restaurant|fast_food|food_court"]', i: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/>' },
+  { n: 'Kafe', c: '#9a6b4f', q: '[amenity=cafe]', i: '<path d="M4 8h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/>' },
+  { n: 'ATM', c: '#3d7bff', q: '[amenity~"atm|bank"]', i: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h3"/>' },
+  { n: 'Parkir', c: '#7a5cff', q: '[amenity=parking]', i: '<path d="M8 20V4h5a4 4 0 0 1 0 8H8"/>' }
+];
+const svgI = (p, s = 14, c = '#fff') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+$('chips').innerHTML = CHIPS.map((c, i) => `<button class="chip glass" data-i="${i}"><i style="background:${c.c}">${svgI(c.i)}</i>${c.n}</button>`).join('');
+$('chips').querySelectorAll('.chip').forEach(b => b.onclick = () => nearby(CHIPS[+b.dataset.i]));
+async function nearby(c) {
+  const p = S.pos || [map.getCenter().lng, map.getCenter().lat];
+  show('res', 'in-up'); $('res').innerHTML = `<div class="msg">Mencari ${esc(c.n.toLowerCase())} berdekatan…</div>`;
+  const ql = `[out:json][timeout:15];nwr(around:5000,${p[1]},${p[0]})${c.q};out center 25;`;
+  try {
+    const r = await fetch(CFG.overpass, { method: 'POST', body: 'data=' + encodeURIComponent(ql), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(r => r.json());
+    const items = (r.elements || []).map(e => { const ll = e.type === 'node' ? [e.lon, e.lat] : [e.center?.lon, e.center?.lat]; const t = e.tags || {};
+      return { name: t.name || t.brand || c.n, addr: [t['addr:street'], t['addr:city']].filter(Boolean).join(', ') || c.n, ll }; })
+      .filter(x => x.ll[0] != null).sort((a, b) => hav(p, a.ll) - hav(p, b.ll)).slice(0, 10);
+    renderResults(items, `Tiada ${c.n.toLowerCase()} dalam 5 km`, c);
+  } catch { $('res').innerHTML = '<div class="msg">Gagal mencari. Semak internet.</div>'; }
 }
 
 // ===== Search =====
@@ -231,42 +303,45 @@ const addrOf = p => [p.street && (p.housenumber ? `${p.housenumber} ${p.street}`
 let qT, qSeq = 0;
 $('q').addEventListener('input', () => {
   const q = $('q').value.trim(); $('clr').classList.toggle('hide', !q);
-  clearTimeout(qT); if (q.length < 2) { $('res').classList.add('hide'); return; }
-  qT = setTimeout(() => search(q), 320);
+  clearTimeout(qT); if (q.length < 2) { hide('res'); return; }
+  qT = setTimeout(() => search(q), 300);
 });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qT); search($('q').value.trim()); } });
-$('clr').onclick = () => { $('q').value = ''; $('clr').classList.add('hide'); $('res').classList.add('hide'); $('q').focus(); };
+$('clr').onclick = () => { $('q').value = ''; $('clr').classList.add('hide'); hide('res'); if (body.classList.contains('preview')) clearRoute(); $('q').focus(); };
+function renderResults(items, empty, chip) {
+  if (!items.length) { $('res').innerHTML = `<div class="msg">${esc(empty)}</div>`; return; }
+  const ic = chip ? `<span class="pi" style="background:${chip.c}22;color:${chip.c}">${svgI(chip.i, 18, chip.c)}</span>` : `<span class="pi">${svgI('<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/>', 18, '#3d7bff')}</span>`;
+  $('res').innerHTML = items.map((it, i) => `<button data-i="${i}">${ic}<span><b>${esc(it.name)}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></span></button>`).join('');
+  $('res').querySelectorAll('button').forEach(b => b.onclick = () => setDest(items[+b.dataset.i]));
+}
 async function search(q) {
   const seq = ++qSeq, c = S.pos || [map.getCenter().lng, map.getCenter().lat];
-  $('res').classList.remove('hide'); $('res').innerHTML = '<div class="msg">Mencari…</div>';
+  show('res', 'in-up'); $('res').innerHTML = '<div class="msg">Mencari…</div>';
   try {
     const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${c[1]}&lon=${c[0]}&limit=7`).then(r => r.json());
     if (seq !== qSeq) return;
-    const items = (r.features || []).map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties) + (f.properties.country && f.properties.country !== 'Malaysia' ? `, ${f.properties.country}` : ''), ll: f.geometry.coordinates }));
-    if (!items.length) { $('res').innerHTML = '<div class="msg">Tiada hasil. Cuba nama lain.</div>'; return; }
-    $('res').innerHTML = items.map((it, i) => `<button data-i="${i}"><b>${esc(it.name)}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></button>`).join('');
-    $('res').querySelectorAll('button').forEach(b => b.onclick = () => { setDest(items[+b.dataset.i]); });
+    renderResults((r.features || []).map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties) + (f.properties.country && f.properties.country !== 'Malaysia' ? `, ${f.properties.country}` : ''), ll: f.geometry.coordinates })), 'Tiada hasil. Cuba nama lain.');
   } catch { if (seq === qSeq) $('res').innerHTML = '<div class="msg">Gagal mencari. Semak internet.</div>'; }
 }
 
 // ===== Destination & routes =====
 async function setDest(d) {
-  S.dest = d; $('res').classList.add('hide'); $('q').blur(); $('q').value = d.name; $('clr').classList.remove('hide');
+  S.dest = d; hide('res'); $('q').blur(); $('q').value = d.name; $('clr').classList.remove('hide');
   destMk.setLngLat(d.ll).addTo(map);
   $('dname').textContent = d.name; $('daddr').textContent = d.addr || '';
   $('alts').innerHTML = '<div class="alt"><b>…</b><span>Mengira laluan</span></div>';
-  body.classList.add('preview'); $('sheet').classList.remove('hide');
+  body.classList.add('preview'); hide('chips'); show('sheet', 'in-up');
   requestAnimationFrame(() => document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px'));
-  if (!S.pos) { $('alts').innerHTML = '<div class="alt"><b>GPS?</b><span>Lokasi anda belum dikesan. Cuba "Demo" dari tengah peta.</span></div>'; map.flyTo({ center: d.ll, zoom: 15 }); return; }
+  if (!S.pos) { $('alts').innerHTML = '<div class="alt"><b>GPS?</b><span>Lokasi belum dikesan. Tekan "Cuba demo" untuk mula dari sini.</span></div>'; map.flyTo({ center: d.ll, zoom: 15 }); return; }
   await fetchRoutes(S.pos, d.ll, true);
 }
 async function fetchRoutes(from, to, alternatives) {
   const url = `${CFG.router}${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true&alternatives=${alternatives}`;
   const r = await fetch(url).then(r => r.json()).catch(() => null);
-  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan tak dijumpai'); $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
+  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan tak dijumpai'); if (!S.nav) $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
   S.routes = r.routes; S.sel = 0;
   if (!S.nav) {
-    $('alts').innerHTML = r.routes.map((rt, i) => `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}${i ? '' : ' · terpantas'}</span></button>`).join('');
+    $('alts').innerHTML = r.routes.map((rt, i) => `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}</span>${i ? '' : '<em>Terpantas</em>'}</button>`).join('');
     $('alts').querySelectorAll('.alt').forEach(b => b.onclick = () => selectRoute(+b.dataset.i));
     document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px');
   }
@@ -279,12 +354,12 @@ function selectRoute(i, fit = true) {
   map.getSource('alts')?.setData(fc(S.nav ? [] : S.routes.map((r, j) => j === i ? null : line(r.geometry.coordinates, { i: j })).filter(Boolean)));
   $('alts').querySelectorAll('.alt').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
   if (fit) { const b = new maplibregl.LngLatBounds(); S.routes[i].geometry.coordinates.forEach(c => b.extend(c));
-    map.fitBounds(b, { padding: { top: 90, bottom: ($('sheet').offsetHeight || 260) + 30, left: 40, right: 40 }, duration: 600 }); }
+    map.fitBounds(b, { padding: { top: 120, bottom: ($('sheet').offsetHeight || 300) + 40, left: 40, right: 80 }, pitch: 30, bearing: 0, duration: 1100 }); }
 }
 function clearRoute() {
   S.dest = null; S.routes = []; destMk.remove();
   map.getSource('route')?.setData(fc([])); map.getSource('alts')?.setData(fc([]));
-  body.classList.remove('preview'); $('sheet').classList.add('hide'); $('q').value = ''; $('clr').classList.add('hide');
+  body.classList.remove('preview'); hide('sheet'); show('chips'); $('q').value = ''; $('clr').classList.add('hide');
 }
 $('bcancel').onclick = clearRoute;
 
@@ -302,8 +377,8 @@ async function startNav(demo) {
   if (demo && !S.pos) S.pos = rt.geometry.coordinates[0];
   S.nav = true; S.follow = true; loadRouteForNav(rt);
   body.classList.remove('preview'); body.classList.add('nav');
-  $('sheet').classList.add('hide'); $('search').classList.add('hide');
-  ['banner','navbar','speed','bmute','breport'].forEach(id => $(id).classList.remove('hide'));
+  hide('sheet'); hide('top');
+  show('banner', 'in-down'); show('navbar', 'in-up'); show('speed', 'in-fade'); show('bmute', 'in-fade'); show('breport', 'in-fade');
   $('bcenter').classList.add('on');
   map.getSource('alts')?.setData(fc([]));
   try { S.wake = await navigator.wakeLock?.request('screen'); } catch {}
@@ -314,11 +389,11 @@ async function startNav(demo) {
 function endNav(arrived) {
   S.nav = false; stopSim();
   body.classList.remove('nav');
-  ['banner','navbar','speed','bmute','breport','bthen'].forEach(id => $(id).classList.add('hide'));
-  $('search').classList.remove('hide'); $('bcenter').classList.remove('on');
+  ['banner','navbar','speed','bmute','breport','bthen'].forEach(hide);
+  show('top', 'in-down'); $('bcenter').classList.remove('on');
   try { S.wake?.release(); } catch {} S.wake = null;
-  speechSynthesis?.cancel();
-  clearRoute(); map.easeTo({ pitch: 0, bearing: 0, zoom: 15, center: S.pos || map.getCenter() });
+  try { speechSynthesis.cancel(); } catch {}
+  clearRoute(); map.easeTo({ pitch: 45, bearing: 0, zoom: 16, center: S.pos || map.getCenter(), duration: 1200 });
   if (arrived) toast('Anda telah tiba di destinasi');
 }
 $('bgo').onclick = () => startNav(false);
@@ -344,42 +419,37 @@ function navTick() {
   if (!S.nav || !S.pos) return;
   const { off, along } = snap(S.pos);
   const remain = Math.max(0, S.total - along);
-
-  // off-route -> reroute
   if (off > CFG.offRouteM) S.offCount++; else S.offCount = 0;
   if (S.offCount >= 3 && Date.now() - S.lastReroute > 8000 && !S.sim) { reroute(); }
 
-  // current step
   while (S.stepIdx < S.steps.length - 1 && S.stepAt[S.stepIdx + 1] <= along + 8) S.stepIdx++;
   const next = S.steps[S.stepIdx + 1] || S.steps[S.stepIdx];
   const dNext = Math.max(0, (S.stepAt[S.stepIdx + 1] ?? S.total) - along);
   const ins = instr(next);
   $('bdist').textContent = fmtD(dNext);
   $('btext').textContent = ins.text;
-  $('arrow').innerHTML = arrowSVG(next);
+  const aKey = next.maneuver.type + (next.maneuver.modifier || '');
+  if ($('arrow').dataset.k !== aKey) { $('arrow').dataset.k = aKey; $('arrow').innerHTML = arrowSVG(next); }
   const after = S.steps[S.stepIdx + 2];
-  if (after && dNext < 400 && (S.stepAt[S.stepIdx + 2] - S.stepAt[S.stepIdx + 1]) < 250) { $('bthen').textContent = 'Kemudian: ' + instr(after).short; $('bthen').classList.remove('hide'); }
-  else $('bthen').classList.add('hide');
+  if (after && dNext < 400 && (S.stepAt[S.stepIdx + 2] - S.stepAt[S.stepIdx + 1]) < 250) { $('bthen').textContent = 'Kemudian: ' + instr(after).short; show('bthen', 'in-down'); }
+  else hide('bthen');
 
-  // voice
   const key = S.stepIdx + 1, kmh = S.speed * 3.6;
   const say = (tier, txt) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt); } };
   if (next.maneuver.type !== 'arrive' || dNext > 60) {
     if (kmh > 60 && dNext <= 1200 && dNext > 700) say('far', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
     else if (dNext <= 400 && dNext > 150) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
-    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^ambil/, 'Ambil').replace(/^./, c => c.toUpperCase()));
+    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^./, c => c.toUpperCase()));
   }
 
-  // ETA
   const secLeft = S.duration * (remain / (S.total || 1));
-  $('etaT').textContent = clock(secLeft);
+  $('etaT').innerHTML = `${clock(secLeft)}<small>tiba</small>`;
   $('etaS').textContent = `${fmtT(secLeft)} · ${fmtD(remain)}`;
+  $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
   $('spd').textContent = Math.round(kmh);
 
-  // camera
-  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 55, zoom: kmh > 80 ? 15.5 : kmh > 40 ? 16.3 : 17, duration: S.sim ? 480 : 900, padding: { top: 260, bottom: 40 } });
+  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
 
-  // arrive
   if (remain < 25) { speak('Anda telah tiba di destinasi.'); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
 }
 
@@ -395,7 +465,7 @@ const MOD = { left: 'kiri', right: 'kanan', 'slight left': 'sedikit ke kiri', 's
 const ORD = ['pertama','kedua','ketiga','keempat','kelima','keenam','ketujuh','kelapan'];
 function instr(s) {
   const m = s.maneuver, mod = MOD[m.modifier] || '', road = s.name || s.ref || '', to = road ? ` ke ${road}` : '';
-  const turn = mod === 'terus' ? 'Terus' : mod === 'pusing U' ? 'Buat pusingan U' : `Belok ${mod.startsWith('sedikit') || mod.startsWith('tajam') ? mod : mod}`;
+  const turn = mod === 'terus' ? 'Terus' : mod === 'pusing U' ? 'Buat pusingan U' : `Belok ${mod}`;
   let t;
   switch (m.type) {
     case 'depart': t = road ? `Mula ikut ${road}` : 'Mula perjalanan'; break;
@@ -405,7 +475,7 @@ function instr(s) {
     case 'exit roundabout': case 'exit rotary': t = `Keluar dari bulatan${to}`; break;
     case 'merge': t = `Masuk${to || ' ke jalan utama'}`; break;
     case 'on ramp': t = `Ambil susur masuk${to}`; break;
-    case 'off ramp': t = `Ambil susur keluar ${mod.includes('kiri') ? 'sebelah kiri' : mod.includes('kanan') ? 'sebelah kanan' : ''}${to}`.replace('  ', ' '); break;
+    case 'off ramp': t = `Ambil susur keluar ${mod.includes('kiri') ? 'sebelah kiri' : mod.includes('kanan') ? 'sebelah kanan' : ''}${to}`; break;
     case 'fork': t = `Ambil lorong ${mod.includes('kiri') ? 'kiri' : mod.includes('kanan') ? 'kanan' : 'tengah'}${to}`; break;
     case 'end of road': t = `Di hujung jalan, ${turn.toLowerCase()}${to}`; break;
     case 'new name': case 'continue': t = mod && mod !== 'terus' ? `${turn}${to}` : `Terus${to}`; break;
@@ -417,35 +487,36 @@ function instr(s) {
 const spokenD = m => m >= 950 ? `${(Math.round(m/100)/10).toString().replace('.', ' perpuluhan ')} kilometer` : `${Math.round(m/50)*50} meter`;
 function arrowSVG(s) {
   const m = s.maneuver, t = m.type, mod = m.modifier || 'straight';
-  const W = (inner) => `<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
-  if (t === 'arrive') return W('<path d="M12 40V6M12 7h20l-5 7 5 7H12" />');
+  const W = inner => `<svg width="46" height="46" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" class="in-fade">${inner}</svg>`;
+  if (t === 'arrive') return W('<path d="M12 40V6M12 7h20l-5 7 5 7H12"/>');
   if (t === 'roundabout' || t === 'rotary' || t === 'roundabout turn') return W('<circle cx="22" cy="20" r="8"/><path d="M22 40V28M30 20h8M34 16l4 4-4 4"/>');
-  const ang = { straight: 0, 'slight right': 40, right: 90, 'sharp right': 135, uturn: 180, 'slight left': -40, left: -90, 'sharp left': -135 }[mod] ?? 0;
   if (mod === 'uturn') return W('<path d="M28 40V18a8 8 0 0 0-16 0v4M6 16l6 7 6-7"/>');
+  if (mod === 'left') return W('<path d="M30 40V22a6 6 0 0 0-6-6H10M17 8l-8 8 8 8"/>');
+  if (mod === 'right') return W('<path d="M14 40V22a6 6 0 0 1 6-6h14M27 8l8 8-8 8"/>');
+  const ang = { straight: 0, 'slight right': 40, 'sharp right': 135, 'slight left': -40, 'sharp left': -135 }[mod] ?? 0;
   return W(`<g transform="rotate(${ang} 22 22)"><path d="M22 38V8M12 17l10-10 10 10"/></g>`);
 }
 
 // ===== Voice =====
 let voice = null;
-function pickVoice() { const v = speechSynthesis?.getVoices?.() || [];
-  voice = v.find(x => /^ms/i.test(x.lang)) || v.find(x => /^id/i.test(x.lang)) || null; }
+function pickVoice() { try { const v = speechSynthesis.getVoices(); voice = v.find(x => /^ms/i.test(x.lang)) || v.find(x => /^id/i.test(x.lang)) || null; } catch {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }
 function speak(t) {
   if (S.muted || !('speechSynthesis' in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'ms-MY';
-    u.rate = 1; speechSynthesis.speak(u); } catch {}
+    speechSynthesis.speak(u); } catch {}
 }
-const icoOn = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
-const icoOff = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+const icoOn = svgI('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', 23, 'currentColor');
+const icoOff = svgI('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/>', 23, 'currentColor');
 $('bmute').innerHTML = icoOn;
-$('bmute').onclick = () => { S.muted = !S.muted; $('bmute').innerHTML = S.muted ? icoOff : icoOn; if (S.muted) speechSynthesis?.cancel(); toast(S.muted ? 'Suara dimatikan' : 'Suara dihidupkan'); };
+$('bmute').onclick = () => { S.muted = !S.muted; $('bmute').innerHTML = S.muted ? icoOff : icoOn; if (S.muted) try { speechSynthesis.cancel(); } catch {} toast(S.muted ? 'Suara dimatikan' : 'Suara dihidupkan'); };
 
 // ===== Recenter =====
 $('bcenter').onclick = () => {
   if (S.nav) { S.follow = true; $('bcenter').classList.add('on'); navTick(); }
-  else if (S.pos) map.flyTo({ center: S.pos, zoom: 16, bearing: 0, pitch: 0 });
+  else if (S.pos) map.flyTo({ center: S.pos, zoom: 16.5, bearing: 0, pitch: 45 });
   else toast('Mencari lokasi anda…');
 };
 
@@ -464,34 +535,33 @@ function startSim() {
 }
 function stopSim() { if (S.sim) { clearInterval(S.sim); S.sim = null; } }
 
-// ===== Reports (Waze-style) =====
+// ===== Reports =====
 const REP = [
-  { k: 'polis', n: 'Polis', c: '#2563eb', i: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>' },
-  { k: 'kemalangan', n: 'Kemalangan', c: '#ef4444', i: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>' },
-  { k: 'sesak', n: 'Jalan sesak', c: '#f97316', i: '<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16v2M17 16v2"/>' },
-  { k: 'bahaya', n: 'Bahaya', c: '#eab308', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>' },
-  { k: 'lubang', n: 'Lubang', c: '#78716c', i: '<ellipse cx="12" cy="14" rx="8" ry="4"/>' },
-  { k: 'tutup', n: 'Jalan tutup', c: '#7c3aed', i: '<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M8 9l-3 6M14 9l-3 6M20 9l-3 6"/>' }
+  { k: 'polis', n: 'Polis', c: '#3d7bff', i: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>' },
+  { k: 'kemalangan', n: 'Kemalangan', c: '#ff4d5e', i: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>' },
+  { k: 'sesak', n: 'Jalan sesak', c: '#ff7a1a', i: '<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16v2M17 16v2"/>' },
+  { k: 'bahaya', n: 'Bahaya', c: '#e0a800', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>' },
+  { k: 'lubang', n: 'Lubang', c: '#7d8796', i: '<ellipse cx="12" cy="14" rx="8" ry="4"/>' },
+  { k: 'tutup', n: 'Jalan tutup', c: '#7a5cff', i: '<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M8 9l-3 6M14 9l-3 6M20 9l-3 6"/>' }
 ];
-const repIcon = (r, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${r.i}</svg>`;
-$('repgrid').innerHTML = REP.map(r => `<button data-k="${r.k}"><i style="background:${r.c}">${repIcon(r)}</i>${r.n}</button>`).join('');
-$('breport').onclick = () => $('modal').classList.remove('hide');
-$('mclose').onclick = () => $('modal').classList.add('hide');
-$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.add('hide'); };
+$('repgrid').innerHTML = REP.map(r => `<button data-k="${r.k}"><i style="background:${r.c}">${svgI(r.i, 22)}</i>${r.n}</button>`).join('');
+$('breport').onclick = () => { show('modal'); const b = $('modal').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up'); };
+$('mclose').onclick = () => hide('modal');
+$('modal').onclick = e => { if (e.target.id === 'modal') hide('modal'); };
 $('repgrid').querySelectorAll('button').forEach(b => b.onclick = () => {
   if (!S.pos) return toast('Lokasi belum dikesan');
   const rep = { k: b.dataset.k, ll: S.pos, t: Date.now() };
-  addReportMarker(rep); saveReport(rep); $('modal').classList.add('hide');
+  addReportMarker(rep); saveReport(rep); hide('modal');
   toast(`Terima kasih! Laporan "${REP.find(r => r.k === rep.k).n}" dihantar`);
 });
 function addReportMarker(rep) {
   const r = REP.find(x => x.k === rep.k); if (!r) return;
-  const el = document.createElement('div'); el.className = 'rep'; el.style.background = r.c; el.innerHTML = repIcon(r, 18); el.title = r.n;
+  const el = document.createElement('div'); el.className = 'rep'; el.style.background = r.c; el.innerHTML = svgI(r.i, 18); el.title = r.n;
   new maplibregl.Marker({ element: el }).setLngLat(rep.ll).addTo(map);
 }
-// TODO production: hantar ke backend (cth. Supabase table + realtime) supaya semua pengguna nampak
+// TODO production: hantar ke backend (cth. Supabase + realtime) supaya semua pengguna nampak
 function saveReport(rep) { try { const a = JSON.parse(localStorage.getItem('jj_reports') || '[]'); a.push(rep); localStorage.setItem('jj_reports', JSON.stringify(a.slice(-200))); } catch {} }
-function loadReports() { try { const day = Date.now() - 6*3600e3; JSON.parse(localStorage.getItem('jj_reports') || '[]').filter(r => r.t > day).forEach(addReportMarker); } catch {} }
+function loadReports() { try { const t0 = Date.now() - 6*3600e3; JSON.parse(localStorage.getItem('jj_reports') || '[]').filter(r => r.t > t0).forEach(addReportMarker); } catch {} }
 
 // ===== Boot =====
 startGPS();
