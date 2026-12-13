@@ -230,6 +230,7 @@ body.nav #cpill{--cpt:128px}
     <button data-t="mini">Miniature<small>Bandar mainan</small></button>
     <button data-t="poly">Colour Poly<small>Low-poly ceria</small></button>
     <button data-t="glass">Glass<small>Kaca minimal</small></button>
+    <button data-t="lukis">Peta Lukisan<small>Karpet mainan, warna terang</small></button>
   </div>
   <label class="tog"><div><b>Mod Uji Pandu</b><small>Rakam log perjalanan, butang Salah!, HUD (tekan meter laju)</small></div><input id="ftest" type="checkbox"></label>
   <button class="sbtn" id="opentrips" style="margin:-4px 0 14px">Log perjalanan</button>
@@ -578,6 +579,7 @@ body.nav.t-pop #cp{bottom:0}
 body.t-pop #cpq{border-radius:99px}
 body.t-pop #dials{margin:6px 0 0}
 #bchat{position:relative}
+body.map-lukis #map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.28;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 #profile .tiles.t4,.tiles.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
 .tiles.t4 .tl{border-radius:14px;padding:9px 8px}.tiles.t4 .tl b{display:block;font-size:18px}.tiles.t4 .tl span{font-size:10.5px;opacity:.85}
 .lvchip{display:inline-block;margin-top:5px;background:#ffd426;color:#15133a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
@@ -696,6 +698,9 @@ const THEMES = {
   pop: { bld: ['#ffffff', '#f3f3fb', '#ebebf8'], alt: '#9a9cf7', glow: '#3b3ff5', rcase: '#15133a', r1: '#3b3ff5', r2: '#5b5ff7',
     sky: { 'sky-color': '#dfe3ff', 'horizon-color': '#f3f3f8', 'fog-color': '#f3f3f8', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 },
     map: { bg: '#eceef6', land: '#eceef6', park: '#cdeedd', water: '#cfd6ff', road: '#ffffff', major: '#fff1b8', casing: '#dcdcea', text: '#15133a', halo: '#ffffff' } },
+  lukis: { bld: ['#e8384f', '#ffd23f', '#2f6fd6', '#ffffff', '#ff8fab', '#f4f1e6', '#5cc8ff'], alt: '#ffffffcc', glow: '#ffd23f', rcase: '#14213d', r1: '#ffd23f', r2: '#ff9f1c',
+    sky: { 'sky-color': '#9fdcff', 'horizon-color': '#e9f8ff', 'fog-color': '#e9f8ff', 'sky-horizon-blend': .5, 'horizon-fog-blend': .6, 'fog-ground-blend': .2 },
+    map: { bg: '#43b14b', land: '#4dbb55', park: '#2f9e44', water: '#7fd3f7', road: '#22305e', major: '#22305e', casing: '#ffd23f', text: '#14213d', halo: '#ffffff' } },
   glass: { bld: ['#ffffff'], alt: '#9fb0cc', glow: '#5b6cff', rcase: '#ffffff', r1: '#3d7bff', r2: '#7a5cff',
     sky: { 'sky-color': '#cfe0ff', 'horizon-color': '#f2f6ff', 'fog-color': '#f2f6ff', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 } },
   poly: { bld: ['#fff4dc', '#ff5a5f', '#ffc93c', '#2ec4b6', '#ffffff', '#ff8a5c'], alt: '#1d1b4c66', glow: '#ffc93c', rcase: '#1d1b4c', r1: '#ffc93c', r2: '#ffb000',
@@ -717,19 +722,54 @@ function polyTex(name, pal) {
     g.fillStyle = g.strokeStyle = col; g.lineWidth = .8; g.beginPath(); g.moveTo(t[0][0] + ox, t[0][1] + oy); g.lineTo(t[1][0] + ox, t[1][1] + oy); g.lineTo(t[2][0] + ox, t[2][1] + oy); g.closePath(); g.fill(); g.stroke(); }
   try { map.addImage(name, g.getImageData(0, 0, W * 2, W * 2), { pixelRatio: 2 }); } catch {}
 }
+// --- Tekstur peta lukisan (karpet mainan) ---
+function lkTex() {
+  const mk = (name, W, draw) => { const c = document.createElement('canvas'); c.width = c.height = W * 2; const g = c.getContext('2d'); g.scale(2, 2); let sd = name.length * 131 + 17; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647; draw(g, r, W); try { map.addImage(name, g.getImageData(0, 0, W * 2, W * 2), { pixelRatio: 2 }); } catch {} };
+  mk('lkgrass', 96, (g, r, W) => { g.fillStyle = '#43b14b'; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 420; i++) { g.fillStyle = r() < .5 ? 'rgba(20,90,30,.22)' : 'rgba(170,240,120,.22)'; g.fillRect(r() * W, r() * W, 1.2, 1.2); }
+    for (let i = 0; i < 14; i++) { const x = r() * W, y = r() * W; g.strokeStyle = 'rgba(25,100,35,.35)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 1.5, y - 4); g.moveTo(x + 2, y); g.lineTo(x + 2.5, y - 4.5); g.stroke(); } });
+  mk('lkwater', 64, (g, r, W) => { g.fillStyle = '#7fd3f7'; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 160; i++) { g.fillStyle = 'rgba(40,120,200,.18)'; g.fillRect(r() * W, r() * W, 1.2, 1.2); }
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.4; g.lineCap = 'round';
+    for (const [x, y] of [[10, 14], [40, 30], [18, 48], [52, 56]]) { g.beginPath(); g.arc(x, y, 4, Math.PI * 1.1, Math.PI * 1.9); g.arc(x + 7, y, 4, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); } });
+  mk('lktree', 72, (g, r, W) => { g.fillStyle = '#3aa845'; g.fillRect(0, 0, W, W);
+    for (let i = 0; i < 200; i++) { g.fillStyle = 'rgba(20,90,30,.2)'; g.fillRect(r() * W, r() * W, 1.2, 1.2); }
+    const tree = (x, y, s) => { g.fillStyle = 'rgba(10,50,20,.35)'; g.beginPath(); g.ellipse(x + s * .35, y + s * .55, s * .8, s * .38, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#6b4a2b'; g.fillRect(x - 1, y, 2.2, s * .6);
+      g.fillStyle = '#1f7a3a'; g.strokeStyle = '#14213d'; g.lineWidth = 1.1; g.beginPath(); g.arc(x, y - s * .2, s * .62, 0, Math.PI * 2); g.fill(); g.stroke();
+      g.fillStyle = '#5fcf5f'; g.beginPath(); g.arc(x - s * .2, y - s * .42, s * .22, 0, Math.PI * 2); g.fill(); };
+    for (const [x, y, s] of [[14, 18, 9], [46, 12, 8], [32, 40, 10], [62, 44, 8], [12, 60, 9], [52, 68, 7]]) { tree(x, y, s); if (x > W - 12) tree(x - W, y, s); if (y > W - 10) tree(x, y - W, s); } });
+}
+// Besarkan lebar jalan: darab output setiap hentian (ungkapan zoom mesti kekal di atas)
+function scaleW(w, k) {
+  if (typeof w === 'number') return w * k;
+  if (Array.isArray(w) && (w[0] === 'interpolate' || w[0] === 'interpolate-hcl')) return w.map((v, i) => i >= 4 && i % 2 === 0 ? (typeof v === 'number' ? v * k : ['*', k, v]) : v);
+  if (Array.isArray(w) && w[0] === 'step') return w.map((v, i) => i === 2 || (i > 2 && i % 2 === 0) ? (typeof v === 'number' ? v * k : ['*', k, v]) : v);
+  if (w && typeof w === 'object' && Array.isArray(w.stops)) return { ...w, stops: w.stops.map(([z, v]) => [z, v * k]) };
+  return null;
+}
+function lkCenterLines(vsrc, before) {
+  if (!vsrc || map.getLayer('lk-center')) return;
+  try { map.addLayer({ id: 'lk-center', type: 'line', source: vsrc, 'source-layer': 'transportation', minzoom: 13,
+    filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true, false],
+    layout: { 'line-cap': 'butt', 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-width': ['interpolate', ['linear'], ['zoom'], 13, .6, 17, 1.6, 19, 2.4], 'line-dasharray': [3, 3], 'line-opacity': .9 } }, before); } catch {}
+}
 function themeMap(T) {
   const P = THEMES[T].map; if (!P) return;
+  if (T === 'lukis') lkTex();
   if (T === 'poly') { polyTex('ptex', ['#2ec4b6', '#3fd1a8', '#27a59a', '#5bd99a', '#1f9e8f', '#48c9b0', '#36bfa3']); polyTex('pwat', ['#4ea8ff', '#3b8ef0', '#5bb3ff', '#2f83e6', '#62bcff']); }
   for (const l of map.getStyle().layers) {
     const sl = l['source-layer'] || '', id = l.id, set = (k, v) => { try { map.setPaintProperty(id, k, v); } catch {} };
-    if (l.type === 'background') { if (T === 'poly') set('background-pattern', 'ptex'); else set('background-color', P.bg); }
+    if (l.type === 'background') { if (T === 'poly') set('background-pattern', 'ptex'); else if (T === 'lukis') set('background-pattern', 'lkgrass'); else set('background-color', P.bg); }
     else if (l.type === 'fill') {
-      if (sl === 'water') { if (T === 'poly') set('fill-pattern', 'pwat'); else set('fill-color', P.water); set('fill-opacity', 1); }
-      else if (sl === 'park' || /park|wood|grass|forest|scrub/.test(id)) { set('fill-color', P.park); set('fill-opacity', T === 'poly' ? .5 : 1); }
-      else if (sl === 'landcover' || sl === 'landuse') { if (T === 'poly') set('fill-opacity', 0); else set('fill-color', P.land); }
+      if (sl === 'water') { if (T === 'poly') set('fill-pattern', 'pwat'); else if (T === 'lukis') set('fill-pattern', 'lkwater'); else set('fill-color', P.water); set('fill-opacity', 1); }
+      else if (sl === 'park' || /park|wood|grass|forest|scrub/.test(id)) { if (T === 'lukis') set('fill-pattern', 'lktree'); else set('fill-color', P.park); set('fill-opacity', T === 'poly' ? .5 : 1); }
+      else if (sl === 'landcover' || sl === 'landuse') { if (T === 'poly' || T === 'lukis') set('fill-opacity', T === 'lukis' && /residential|suburb/.test(id) ? .18 : 0); if (T === 'lukis') set('fill-color', '#f4f1e6'); else if (T !== 'poly') set('fill-color', P.land); }
       else if (sl === 'building' && CAR.b3d !== false) { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
     } else if (l.type === 'line') {
-      if (sl === 'transportation') set('line-color', /casing/.test(id) ? P.casing : /motorway|trunk|primary/.test(id) ? P.major : P.road);
+      if (sl === 'transportation') { set('line-color', /casing/.test(id) ? P.casing : /motorway|trunk|primary/.test(id) ? P.major : P.road);
+        if (T === 'lukis') { try { const w = map.getPaintProperty(id, 'line-width'), nw = scaleW(w, /casing/.test(id) ? 1.7 : 1.5); if (nw != null) set('line-width', nw); } catch {} set('line-opacity', 1); } }
       else if (sl === 'waterway') set('line-color', P.water);
       else if (sl === 'boundary') { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
     } else if (l.type === 'symbol') { set('text-color', P.text); set('text-halo-color', P.halo); }
@@ -737,7 +777,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.14.1';
+const APPV = '0.15.0-lukis';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -763,12 +803,13 @@ map.on('load', () => {
   const firstSymbol = style.layers.find(l => l.type === 'symbol')?.id;
   const T = THEME, TH = THEMES[T];
   themeMap(T);
+  if (T === 'lukis') lkCenterLines(Object.entries(style.sources).find(([, v]) => v.type === 'vector')?.[0], firstSymbol);
   // 3D buildings (warna ikut tema)
   const vsrc = Object.entries(style.sources).find(([, v]) => v.type === 'vector')?.[0];
   if (CAR.b3d !== false && vsrc && !style.layers.some(l => l.type === 'fill-extrusion')) {
     const hsh = ['%', ['+', ['to-number', ['id'], 0], ['round', ['*', ['coalesce', ['get', 'render_height'], 10], 3]]], TH.bld.length];
     const col = TH.bld.length > 1 ? ['match', hsh, ...TH.bld.slice(1).flatMap((c, i) => [i + 1, c]), TH.bld[0]] : TH.bld[0];
-    const hgt = T === 'mini' ? ['max', ['*', ['coalesce', ['get', 'render_height'], 10], 1.15], 9] : T === 'poly' ? ['min', ['coalesce', ['get', 'render_height'], 8], 28] : ['coalesce', ['get', 'render_height'], 12];
+     const hgt = T === 'lukis' ? ['max', ['*', ['coalesce', ['get', 'render_height'], 10], 1.3], 12] : T === 'mini' ? ['max', ['*', ['coalesce', ['get', 'render_height'], 10], 1.15], 9] : T === 'poly' ? ['min', ['coalesce', ['get', 'render_height'], 8], 28] : ['coalesce', ['get', 'render_height'], 12];
     try { map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: vsrc, 'source-layer': 'building', minzoom: 14,
       paint: { 'fill-extrusion-color': col, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, T === 'glass' ? .92 : .97],
         'fill-extrusion-height': hgt, 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol); } catch {}
