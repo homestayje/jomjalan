@@ -224,7 +224,7 @@ body.nav #cpill{--cpt:128px}
 </style>
 <div id="mset" class="sheetm hide"><div class="box glass">
   <h3>Tema & kereta</h3>
-  <span class="fld"><span>Tema</span></span>
+  <span class="fld"><span>Gaya peta (menu &amp; butang kekal sama)</span></span>
   <div class="seg" id="themeseg" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:14px">
     <button data-t="pop">Pop<small>Biru & kuning</small></button>
     <button data-t="mini">Miniature<small>Bandar mainan</small></button>
@@ -691,7 +691,7 @@ const THEME = (() => { try {
   const c = JSON.parse(localStorage.getItem('jj_car') || '{}');
   if (localStorage.getItem('jj_theme_v') !== '2') { c.theme = 'pop'; localStorage.setItem('jj_car', JSON.stringify(c)); localStorage.setItem('jj_theme_v', '2'); }
   return c.theme || 'pop'; } catch { return 'pop'; } })();
-document.body.classList.add('t-' + THEME);
+document.body.classList.add('t-pop', 'map-' + THEME);
 const THEMES = {
   pop: { bld: ['#ffffff', '#f3f3fb', '#ebebf8'], alt: '#9a9cf7', glow: '#3b3ff5', rcase: '#15133a', r1: '#3b3ff5', r2: '#5b5ff7',
     sky: { 'sky-color': '#dfe3ff', 'horizon-color': '#f3f3f8', 'fog-color': '#f3f3f8', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 },
@@ -737,7 +737,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.14.0-profil';
+const APPV = '0.14.1';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -1898,7 +1898,7 @@ let homeEta = null;
 async function loadHomeEta() { const home = PLACES().find(x => x.k === 'home'); if (!home || !S.pos) return;
   try { const r = await fetch(`${CFG.router}${S.pos[0]},${S.pos[1]};${home.ll[0]},${home.ll[1]}?overview=false`).then(r => r.json()); const rt = r.routes?.[0]; if (rt) { homeEta = { min: Math.max(1, Math.round(rt.duration / 60)), km: rt.distance / 1000 }; renderSug(); } } catch {} }
 function renderSug() {
-  if (THEME !== 'pop' || S.nav || body.classList.contains('preview')) { hide('sug'); return; }
+  if (S.nav || body.classList.contains('preview')) { hide('sug'); return; }
   const h = new Date().getHours(), part = h < 12 ? 'pagi ni' : h < 15 ? 'tengah hari ni' : h < 19 ? 'petang ni' : 'malam ni';
   const home = PLACES().find(x => x.k === 'home'), recent = getJ('jj_hist', [])[0], pr = nextPrayer();
   let big;
@@ -2476,7 +2476,7 @@ setInterval(() => { if (!CH.open) chBadge(); }, 30000);
 
 // ===== Boot =====
 body.classList.add('idle');
-if (THEME === 'pop') { show('bnav'); renderSug(); setInterval(() => { renderSug(); loadPrayer(); }, 5 * 60e3); }
+{ show('bnav'); renderSug(); setInterval(() => { renderSug(); loadPrayer(); }, 5 * 60e3); }
 greet();
 if (!localStorage.getItem('jj_onb')) setTimeout(() => openOnb(0), 300);
 try { $('q').placeholder = { ganu: 'Nok gi mane?', kelate: 'Nok gi mano?', utara: 'Nak pi mana?', standard: 'Nak ke mana?' }[CAR.dialect] || 'Nak ke mana?'; } catch {}
