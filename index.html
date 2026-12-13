@@ -885,7 +885,7 @@ const inMY = c => c && c[0] > MYBOX[0] && c[0] < MYBOX[2] && c[1] > MYBOX[1] && 
 async function geoMY(q, c, limit) {
   const b = inMY(c) ? c : KL;
   const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${b[1]}&lon=${b[0]}&bbox=${MYBOX.join(',')}&limit=${Math.min(limit * 3, 25)}`).then(r => r.json());
-  return (r.features || []).filter(f => (f.properties.countrycode || '').toUpperCase() === 'MY').slice(0, limit);
+  return (r.features || []).filter(f => { const cc = (f.properties.countrycode || '').toUpperCase(); return cc ? cc === 'MY' : inMY(f.geometry?.coordinates); }).slice(0, limit);
 }
 async function search(q) {
   const seq = ++qSeq, c = S.pos || [map.getCenter().lng, map.getCenter().lat];
