@@ -35,6 +35,8 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 - **Mod Konvoi**: cipta/sertai kod 5 huruf, kongsi link `?k=KOD`. Kedudukan ahli live (Supabase Realtime presence), destinasi boleh dikongsi, amaran bila ahli tertinggal >2.5 km.
 - **Pengesan Lubang Automatik**: sensor gegaran phone semasa navigasi (laju >15 km/j) rekod lubang ke jadual `jomjalan_potholes` (projek Supabase JomStay). Titik lubang dipaparkan atas peta; amaran suara bila lubang yang disahkan (≥2 kali dikesan atau gegaran kuat) ada di hadapan.
 
+- **Co-pilot AI berloghat** (butang mic): Ganu, Kelate, Utara atau Standard. Cari tempat sepanjang laluan ("nasi dagang buka sekarang, jangan lencong jauh"), singgah (waypoint), WhatsApp ETA, lapor, tamat navigasi. Backend: Edge Function `jomjalan-copilot` (projek Supabase JomStay, kod dalam `supabase/functions/`). Perlu secret `ANTHROPIC_API_KEY` atau `GEMINI_API_KEY`. Had: 80 permintaan/peranti/hari, 3000/hari semua.
+
 ## Belum ada (fasa seterusnya)
 1. **Laporan dikongsi semua pengguna**: sekarang laporan disimpan dalam phone sendiri. Seterusnya: Supabase table `reports` + Realtime, auto-luput selepas beberapa jam, undi "masih ada / dah tiada".
 2. **Trafik live**: kumpul kelajuan GPS pengguna (crowdsourced) ke backend, atau guna API trafik berbayar (TomTom/HERE/Mapbox), dan warnakan jalan ikut kesesakan.

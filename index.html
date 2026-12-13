@@ -83,6 +83,7 @@ body.nav .fabs{bottom:calc(132px + var(--sb))}
 body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 </style>
 <div class="fabs">
+  <button class="fab glass on" id="bmic" aria-label="Co-pilot suara"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
   <button class="fab glass" id="bconv" aria-label="Mod konvoi"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
   <button class="fab glass hide" id="bmute" aria-label="Suara"></button>
   <button class="fab glass hide" id="breport" aria-label="Lapor"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
@@ -178,6 +179,7 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 .sheetm .lead{color:var(--mute);font-size:14px;font-weight:600;margin:0 0 16px}
 .fld{display:block;margin-bottom:14px}
 .fld span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.fld textarea{width:100%;border-radius:16px;border:1px solid rgba(15,30,60,.1);background:#fff;padding:12px 14px;font:600 15px "Plus Jakarta Sans",sans-serif;color:var(--ink);resize:vertical}
 .fld input,.fld select{width:100%;height:50px;border-radius:16px;border:1px solid rgba(15,30,60,.1);background:#fff;padding:0 14px;font:700 16px "Plus Jakarta Sans",sans-serif;color:var(--ink)}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .seg button{height:56px;border-radius:16px;background:#fff;border:2px solid transparent;font-weight:700;font-size:14px;line-height:1.2}
@@ -221,6 +223,7 @@ body.nav #cpill{--cpt:128px}
   <div class="seg" id="fuelseg"></div>
   <label class="fld" style="margin-top:14px"><span>Penggunaan minyak (liter / 100 km)</span><input id="fcons" type="number" inputmode="decimal" step="0.1" min="2" max="30"></label>
   <label class="fld"><span>Kadar tol anggaran (RM / km lebuhraya)</span><input id="frate" type="number" inputmode="decimal" step="0.01" min="0" max="1"></label>
+  <label class="fld"><span>Kenalan WhatsApp untuk co-pilot (satu baris: Nama, nombor)</span><textarea id="fcontacts" rows="3" placeholder="Mak, 0123456789&#10;Abang Long, 0198765432"></textarea></label>
   <label class="tog"><div><b>Kesan lubang automatik</b><small>Guna sensor gegaran phone semasa navigasi</small></div><input id="fpot" type="checkbox"></label>
   <button class="pbtn" id="fsave">Simpan</button>
   <p class="note" id="fnote"></p>
@@ -246,6 +249,45 @@ body.nav #cpill{--cpt:128px}
   <button class="sbtn" id="cclose">Tutup</button>
 </div></div>
 
+<style>
+#cp{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--sb));z-index:8;max-width:600px;margin:0 auto;border-radius:30px;padding:14px 16px 14px;background:rgba(255,255,255,.82);max-height:72vh;display:flex;flex-direction:column}
+body.nav #cp{bottom:calc(118px + var(--sb))}
+#cphead{display:flex;align-items:center;gap:8px}
+#cphead b{font-size:17px;font-weight:800;flex:1}
+#dials{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px}
+#dials button{flex:none;height:34px;padding:0 13px;border-radius:99px;background:rgba(15,30,60,.06);font-weight:800;font-size:13px}
+#dials button.sel{background:var(--grad);color:#fff}
+#cpmain{display:flex;gap:14px;align-items:center;margin:14px 0 8px}
+#orb{flex:none;width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#9fc1ff,#3d7bff 45%,#7a5cff);box-shadow:0 8px 24px rgba(80,90,255,.4)}
+#orb.listen{animation:orbp 1s ease-in-out infinite alternate}
+#orb.think{animation:orbt 1.2s linear infinite}
+@keyframes orbp{from{transform:scale(.9);box-shadow:0 0 0 0 rgba(61,123,255,.5)}to{transform:scale(1.08);box-shadow:0 0 0 14px rgba(61,123,255,0)}}
+@keyframes orbt{from{filter:hue-rotate(0)}to{filter:hue-rotate(360deg)}}
+#cptxt{flex:1}
+#cpu{font-size:14px;color:var(--mute);font-weight:600;font-style:italic;min-height:18px}
+#cpsay{font-size:19px;font-weight:800;line-height:1.3;letter-spacing:-.2px;margin-top:2px}
+#cpres{overflow-y:auto;margin:4px -4px 0;padding:0 4px}
+.cpr{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin-top:8px;border-radius:18px;background:#fff}
+.cpr .n{flex:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px}
+.cpr b{display:block;font-size:15px}.cpr small{color:var(--mute);font-size:12px;font-weight:700}
+.cpr .o{color:var(--green)}.cpr .c{color:var(--red)}
+.cpr .go{margin-left:auto;flex:none;font-size:13px;font-weight:800;color:var(--a1)}
+#cpact{margin-top:8px}
+#cpin{display:flex;gap:8px;margin-top:12px}
+#cpq{flex:1;height:48px;border-radius:16px;border:1px solid rgba(15,30,60,.1);background:#fff;padding:0 14px;font:600 16px "Plus Jakarta Sans",sans-serif;color:var(--ink)}
+#cpmic,#cpsend{flex:none;width:48px;height:48px;border-radius:16px;display:grid;place-items:center}
+#cpmic{background:var(--grad);color:#fff}#cpsend{background:rgba(15,30,60,.06)}
+</style>
+<div id="cp" class="glass hide">
+  <div id="cphead"><b>Co-pilot</b><button class="ibtn" id="cpx" aria-label="Tutup co-pilot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div id="dials"></div>
+  <div id="cpmain"><div id="orb"></div><div id="cptxt"><div id="cpu"></div><div id="cpsay"></div></div></div>
+  <div id="cpres"></div>
+  <div id="cpact"></div>
+  <form id="cpin"><input id="cpq" placeholder="Taip atau tekan mic…" autocomplete="off" enterkeyhint="send" aria-label="Mesej co-pilot">
+    <button type="button" id="cpmic" aria-label="Cakap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button type="submit" id="cpsend" aria-label="Hantar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+</div>
 <button id="cpill" class="glass hide" aria-label="Konvoi"><span class="dots"></span><span id="ctext">Konvoi</span></button>
 <div id="alert" class="glass hide"></div>
 <div id="phchip" class="glass hide"><b></b>Pengesan lubang aktif</div>
@@ -466,7 +508,7 @@ $('bcancel').onclick = clearRoute;
 function loadRouteForNav(rt) {
   S.coords = rt.geometry.coordinates; S.cum = [0];
   for (let i = 1; i < S.coords.length; i++) S.cum[i] = S.cum[i-1] + hav(S.coords[i-1], S.coords[i]);
-  S.steps = rt.legs.flatMap(l => l.steps);
+  S.steps = rt.legs.flatMap((l, li) => l.steps.map(st => ({ ...st, _last: li === rt.legs.length - 1 })));
   const scale = S.cum[S.cum.length-1] / (rt.distance || 1); let acc = 0;
   S.stepAt = S.steps.map(s => { const v = acc * scale; acc += s.distance; return v; });
   S.total = S.cum[S.cum.length-1]; S.duration = rt.duration; S.snapIdx = 0; S.stepIdx = 0; S.said = new Set(); S.offCount = 0;
@@ -487,6 +529,7 @@ async function startNav(demo) {
   if (demo) startSim(); else navTick();
 }
 function endNav(arrived) {
+  S.via = null; try { viaMk.remove(); } catch {}
   S.nav = false; stopSim(); potStop(); hide('alert');
   body.classList.remove('nav');
   ['banner','navbar','speed','bmute','breport','bthen'].forEach(hide);
@@ -543,6 +586,8 @@ function navTick() {
   }
 
   const secLeft = S.duration * (remain / (S.total || 1));
+  S.eta = { sec: secLeft, remain };
+  if (S.via && S.steps.slice(0, S.stepIdx + 1).some(st => st.maneuver.type === 'arrive' && st._last === false)) { speak(`Sampai di ${S.via.name}.`); S.via = null; viaMk.remove(); }
   $('etaT').innerHTML = `${clock(secLeft)}<small>tiba</small>`;
   $('etaS').textContent = `${fmtT(secLeft)} · ${fmtD(remain)}`;
   $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
@@ -557,6 +602,7 @@ function navTick() {
 async function reroute() {
   S.lastReroute = Date.now(); S.offCount = 0;
   $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.');
+  if (S.via) { await routeVia(S.via, true); return; }
   const ok = await fetchRoutes(S.pos, S.dest.ll, false);
   if (ok) loadRouteForNav(S.routes[0]);
 }
@@ -570,7 +616,7 @@ function instr(s) {
   let t;
   switch (m.type) {
     case 'depart': t = road ? `Mula ikut ${road}` : 'Mula perjalanan'; break;
-    case 'arrive': t = 'Tiba di destinasi'; break;
+    case 'arrive': t = s._last === false ? `Tiba di persinggahan${S.via ? ': ' + S.via.name : ''}` : 'Tiba di destinasi'; break;
     case 'roundabout': case 'rotary': case 'roundabout turn':
       t = `Di bulatan, ambil susur keluar ${m.exit ? ORD[m.exit-1] || 'ke-' + m.exit : ''}${to}`; break;
     case 'exit roundabout': case 'exit rotary': t = `Keluar dari bulatan${to}`; break;
@@ -682,7 +728,7 @@ function routeCost(rt) {
 function openSettings() {
   $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
   $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
-  $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
+  $('fcontacts').value = CAR.contacts || ''; $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
   $('fnote').textContent = `Harga minyak ikut MOF (${FUEL_DATE}). Tol ialah anggaran ikut jarak lebuhraya bertol, bukan harga tepat plaza tol.`;
   show('mset'); const b = $('mset').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up');
 }
@@ -692,7 +738,7 @@ $('fsave').onclick = () => {
   CAR.fuel = $('fuelseg').querySelector('.sel')?.dataset.k || CAR.fuel;
   CAR.cons = Math.min(30, Math.max(2, parseFloat($('fcons').value) || 7));
   CAR.rate = Math.min(1, Math.max(0, parseFloat($('frate').value) || 0));
-  CAR.pot = $('fpot').checked;
+  CAR.pot = $('fpot').checked; CAR.contacts = $('fcontacts').value.slice(0, 800);
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
   hide('mset'); toast('Tetapan disimpan');
   if (S.dest && S.pos && !S.nav) fetchRoutes(S.pos, S.dest.ll, true);
@@ -848,6 +894,176 @@ function potWarn() {
     showAlert('#ff7a1a', svgI('<ellipse cx="12" cy="14" rx="8" ry="4"/>', 20), 'Awas, lubang di hadapan', `${fmtD(d)} · dikesan ${near} kali`, null, null, 5000);
     speak('Awas, lubang di hadapan.'); break;
   }
+}
+
+// ===== Co-pilot AI berloghat =====
+const SB_URL = 'https://fbbxgfuclfettjhwqvwm.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZiYnhnZnVjbGZldHRqaHdxdndtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzA0NTUsImV4cCI6MjExMTQ0NjQ1NX0.zUhiTgZJqW-uSS1VhAFvqBPiXnw145zr-hkth2klXfw';
+const DIAL = { ganu: 'Ganu', kelate: 'Kelate', utara: 'Utara', standard: 'Standard' };
+const HELLO = { ganu: 'Nok gi mane, nok cari mende?', kelate: 'Demo nok gi mano, nok cari gapo?', utara: 'Hang nak pi mana, nak caghi apa?', standard: 'Nak ke mana, atau nak cari apa?' };
+const CP = { hist: [], results: [], busy: false, rec: null, listening: false };
+if (!CAR.dialect) CAR.dialect = 'ganu';
+const viaEl = document.createElement('div');
+viaEl.innerHTML = '<svg width="32" height="40" viewBox="0 0 40 48"><path d="M20 2C11 2 4 9 4 18c0 11 16 26 16 26s16-15 16-26C36 9 29 2 20 2z" fill="#12a150" stroke="#fff" stroke-width="3"/><circle cx="20" cy="18" r="6" fill="#fff"/></svg>';
+const viaMk = new maplibregl.Marker({ element: viaEl, anchor: 'bottom' });
+
+function renderDials() {
+  $('dials').innerHTML = Object.entries(DIAL).map(([k, n]) => `<button data-k="${k}" class="${k === CAR.dialect ? 'sel' : ''}">${n}</button>`).join('');
+  $('dials').querySelectorAll('button').forEach(b => b.onclick = () => { CAR.dialect = b.dataset.k; try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {} renderDials(); if (!CP.hist.length) $('cpsay').textContent = HELLO[CAR.dialect]; });
+}
+function openCP(autoListen) {
+  renderDials(); show('cp', 'in-up');
+  if (!CP.hist.length) { $('cpsay').textContent = HELLO[CAR.dialect]; $('cpu').textContent = ''; }
+  if (autoListen) listen();
+}
+$('bmic').onclick = () => { if (!$('cp').classList.contains('hide')) return listen(); openCP(true); };
+$('cpx').onclick = () => { stopListen(); hide('cp'); };
+$('cpmic').onclick = () => listen();
+$('cpin').onsubmit = e => { e.preventDefault(); const t = $('cpq').value.trim(); if (t) { $('cpq').value = ''; ask(t); } };
+
+function listen() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('cpq').focus(); toast('Browser ni tak sokong suara. Sila taip.'); return; }
+  if (CP.listening) { stopListen(); return; }
+  try { speechSynthesis.cancel(); } catch {}
+  const r = new SR(); CP.rec = r; r.lang = 'ms-MY'; r.interimResults = true; r.maxAlternatives = 1; r.continuous = false;
+  let finalT = '';
+  r.onresult = e => { let t = ''; for (const res of e.results) { t += res[0].transcript; if (res.isFinal) finalT = t; } $('cpu').textContent = '“' + t + '”'; };
+  r.onerror = e => { if (e.error === 'not-allowed') toast('Benarkan mikrofon untuk co-pilot'); };
+  r.onend = () => { CP.listening = false; $('orb').classList.remove('listen'); const t = finalT || $('cpu').textContent.replace(/[“”]/g, ''); if (t.trim()) ask(t.trim()); };
+  CP.listening = true; $('orb').classList.add('listen'); $('cpu').textContent = 'Sedang mendengar…';
+  try { r.start(); } catch { CP.listening = false; $('orb').classList.remove('listen'); }
+}
+function stopListen() { try { CP.rec?.stop(); } catch {} CP.listening = false; $('orb').classList.remove('listen'); }
+
+function contacts() { return (CAR.contacts || '').split('\n').map(l => l.split(',')).filter(x => x.length >= 2 && x[0].trim()).map(([n, ...p]) => ({ n: n.trim(), p: p.join('').replace(/\D/g, '') })); }
+function ctx() {
+  const now = new Date();
+  return {
+    masa: clock(0), hari: ['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'][now.getDay()],
+    lokasi: S.pos ? S.pos.map(v => +v.toFixed(3)) : null, laju_kmj: Math.round(S.speed * 3.6),
+    navigasi: S.nav && S.eta ? { destinasi: S.dest?.name, persinggahan: S.via?.name || null, tiba_pukul: clock(S.eta.sec), baki_minit: Math.round(S.eta.sec / 60), baki_km: +(S.eta.remain / 1000).toFixed(1) } : null,
+    destinasi_dipilih: !S.nav && S.dest ? { nama: S.dest.name, laluan: S.routes.map(r => ({ minit: Math.round(r.duration / 60), km: +(r.distance / 1000).toFixed(1), kos_rm: r.cost ? +r.cost.total.toFixed(2) : null, tol_rm: r.cost ? r.cost.toll : null })) } : null,
+    results: CP.results.map((r, i) => ({ i, nama: r.name, jenis: r.kind, lencong_minit: r.detour ?? null, depan_km: r.ahead != null ? +(r.ahead / 1000).toFixed(1) : null, jarak_km: +(r.dist / 1000).toFixed(1), buka: r.open })),
+    kenalan: contacts().map(c => c.n), loghat: CAR.dialect
+  };
+}
+async function ask(text) {
+  if (CP.busy) return;
+  CP.busy = true; $('orb').classList.add('think'); if (!text.startsWith('[HASIL CARIAN]')) $('cpu').textContent = '“' + text + '”';
+  if (!text.startsWith('[HASIL CARIAN]')) { $('cpact').innerHTML = ''; }
+  CP.hist.push({ role: 'user', content: text });
+  let res;
+  try {
+    const r = await fetch(`${SB_URL}/functions/v1/jomjalan-copilot`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON },
+      body: JSON.stringify({ device: DEV, dialect: CAR.dialect, ctx: ctx(), messages: CP.hist.slice(-10) }) });
+    res = await r.json().catch(() => ({}));
+    if (!r.ok) res = { error: res.error || r.status };
+  } catch { res = { error: 'net' }; }
+  CP.busy = false; $('orb').classList.remove('think');
+  if (res.error) {
+    CP.hist.pop();
+    const m = { nokey: 'Co-pilot belum diaktifkan: kunci AI belum dipasang di Supabase.', limit: 'Had guna co-pilot hari ni dah penuh. Cuba esok.', net: 'Tiada sambungan internet.' }[res.error] || 'Co-pilot ada masalah, cuba lagi.';
+    $('cpsay').textContent = m; return;
+  }
+  CP.hist.push({ role: 'assistant', content: res.raw || JSON.stringify({ say: res.say, action: res.action }) });
+  $('cpsay').textContent = res.say; speak(res.say);
+  await doAction(res.action || {});
+}
+async function doAction(a) {
+  switch (a.type) {
+    case 'search': { const items = await placeSearch(a); CP.results = items; renderCPResults();
+      const summary = items.map((r, i) => ({ i, nama: r.name, lencong_minit: r.detour, depan_km: r.ahead != null ? +(r.ahead / 1000).toFixed(1) : null, jarak_km: +(r.dist / 1000).toFixed(1), buka: r.open, padan_nama: r.exact }));
+      return ask('[HASIL CARIAN] ' + JSON.stringify({ permintaan: a, hasil: summary })); }
+    case 'stop': { const it = CP.results[a.index]; if (!it) return; if (S.nav) return routeVia(it); return setDest(it); }
+    case 'go': { let it = a.index != null ? CP.results[a.index] : null;
+      if (!it && a.query) { const c = S.pos || [map.getCenter().lng, map.getCenter().lat];
+        try { const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(a.query)}&lat=${c[1]}&lon=${c[0]}&limit=1`).then(r => r.json()); const f = r.features?.[0];
+          if (f) it = { name: f.properties.name || a.query, addr: addrOf(f.properties), ll: f.geometry.coordinates }; } catch {} }
+      if (!it) return; if (S.nav) endNav(false); hide('cp'); return setDest(it); }
+    case 'whatsapp': {
+      const c = contacts().find(x => a.to && (x.n.toLowerCase() === String(a.to).toLowerCase() || x.n.toLowerCase().includes(String(a.to).toLowerCase())));
+      let ph = c?.p || ''; if (ph.startsWith('0')) ph = '6' + ph;
+      const url = `https://wa.me/${ph}?text=${encodeURIComponent(a.text || '')}`;
+      $('cpact').innerHTML = `<a class="pbtn" style="display:grid;place-items:center;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Hantar WhatsApp${c ? ' kepada ' + esc(c.n) : ''}</a>${c ? '' : '<p class="note">Nombor belum disimpan, jadi pilih kenalan dalam WhatsApp. Simpan nombor di tetapan ⚙️.</p>'}`;
+      return; }
+    case 'report': { if (!S.pos || !REP.some(r => r.k === a.kind)) return; const rep = { k: a.kind, ll: S.pos, t: Date.now() }; addReportMarker(rep); saveReport(rep); return; }
+    case 'mute': S.muted = true; $('bmute').innerHTML = icoOff; return;
+    case 'unmute': S.muted = false; $('bmute').innerHTML = icoOn; return;
+    case 'end': if (S.nav) endNav(false); return;
+  }
+}
+function renderCPResults() {
+  $('cpres').innerHTML = CP.results.map((r, i) => `<button class="cpr" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(r.name)}</b><small>${r.detour != null ? `+${r.detour} min lencong · ${fmtD(r.ahead)} depan` : fmtD(r.dist)}${r.open === true ? ' · <span class="o">Buka</span>' : r.open === false ? ' · <span class="c">Tutup</span>' : ''}</small></span><span class="go">${S.nav ? 'Singgah' : 'Pergi'}</span></button>`).join('');
+  $('cpres').querySelectorAll('.cpr').forEach(b => b.onclick = () => doAction({ type: S.nav ? 'stop' : 'go', index: +b.dataset.i }));
+}
+const CATQ = {
+  food: '[amenity~"^(restaurant|fast_food|food_court)$"]', cafe: '[amenity=cafe]', fuel: '[amenity=fuel]',
+  mosque: '[amenity=place_of_worship][religion=muslim]', surau: '[amenity=place_of_worship][religion=muslim]',
+  atm: '[amenity~"^(atm|bank)$"]', parking: '[amenity=parking]', toilet: '[amenity=toilets]',
+  hotel: '[tourism~"^(hotel|motel|guest_house|chalet)$"]', ev: '[amenity=charging_station]', shop: '[shop~"^(convenience|supermarket)$"]', any: ''
+};
+function sampleAhead() {
+  if (!S.nav || !S.coords.length) return null;
+  const start = S.snapIdx, base = S.cum[start], pts = []; let last = -1e9;
+  for (let i = start; i < S.coords.length && S.cum[i] - base < 25000; i++) if (S.cum[i] - last >= 800) { pts.push(i); last = S.cum[i]; }
+  return pts.slice(0, 32);
+}
+async function placeSearch(a) {
+  const cat = CATQ[a.cat] != null ? a.cat : 'food';
+  const nm = String(a.name || '').replace(/["\\]/g, '').trim().slice(0, 40);
+  const along = a.along !== false && S.nav ? sampleAhead() : null;
+  const p = S.pos || [map.getCenter().lng, map.getCenter().lat];
+  const area = along ? `(around:700,${along.map(i => `${S.coords[i][1].toFixed(5)},${S.coords[i][0].toFixed(5)}`).join(',')})` : `(around:4000,${p[1]},${p[0]})`;
+  const q = (withName) => { const f = (CATQ[cat] || (withName ? '' : CATQ.food)) + (withName && nm ? `[~"^(name|cuisine|description|brand)$"~"${nm}",i]` : '');
+    return `[out:json][timeout:20];nwr${area}${f || '[amenity]'};out center tags 60;`; };
+  const run = async ql => { try { const r = await fetch(CFG.overpass, { method: 'POST', body: 'data=' + encodeURIComponent(ql), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(r => r.json()); return r.elements || []; } catch { return []; } };
+  let els = nm ? await run(q(true)) : [], exact = true;
+  if (!els.length) { els = await run(q(false)); exact = !nm; }
+  const myAlong = along ? S.cum[S.snapIdx] : 0;
+  let items = els.map(e => { const t = e.tags || {}, ll = e.type === 'node' ? [e.lon, e.lat] : [e.center?.lon, e.center?.lat]; if (ll[0] == null) return null;
+    const it = { name: t.name || t.brand || 'Tanpa nama', kind: t.cuisine || t.amenity || t.shop || t.tourism || '', addr: [t['addr:street'], t['addr:city']].filter(Boolean).join(', '), ll, dist: S.pos ? hav(S.pos, ll) : 0, open: isOpen(t.opening_hours), exact };
+    if (along) { let best = Infinity, bi = along[0]; for (const i of along) { const d = hav(ll, S.coords[i]); if (d < best) { best = d; bi = i; } }
+      it.ahead = Math.max(0, S.cum[bi] - myAlong); it.detour = Math.max(1, Math.round(2 * best * 1.4 / 500)); }
+    return it; }).filter(Boolean);
+  if (along && a.max_detour_min) items = items.filter(x => x.detour <= Math.max(2, a.max_detour_min));
+  if (a.open_now) items = items.filter(x => x.open !== false);
+  items.sort((x, y) => (a.open_now ? (y.open === true) - (x.open === true) : 0) || (along ? (x.detour - y.detour) || (x.ahead - y.ahead) : x.dist - y.dist));
+  const seen = new Set(); items = items.filter(x => { const k = x.name + x.ll[0].toFixed(3); if (seen.has(k)) return false; seen.add(k); return true; });
+  return items.slice(0, 5);
+}
+function isOpen(oh, now = new Date()) {
+  if (!oh) return null; oh = oh.trim(); if (oh === '24/7') return true;
+  const D = ['Su','Mo','Tu','We','Th','Fr','Sa'], today = now.getDay(), mins = now.getHours() * 60 + now.getMinutes();
+  let decided = null;
+  for (const rule of oh.split(';')) {
+    const r = rule.trim(); if (!r || /^(PH|SH)\b/.test(r)) continue;
+    const m = r.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/);
+    const days = m[1], times = (m[2] || '').trim();
+    let applies = !days;
+    if (days) for (const part of days.split(',').filter(Boolean)) { const [x, y] = part.split('-'); const ia = D.indexOf(x), ib = y ? D.indexOf(y) : ia;
+      if (ia <= ib ? (today >= ia && today <= ib) : (today >= ia || today <= ib)) applies = true; }
+    if (!applies) continue;
+    if (/^(off|closed)$/i.test(times)) { decided = false; continue; }
+    let open = false;
+    for (const t of times.split(',')) { const mm = t.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/); if (!mm) return null;
+      const st = +mm[1] * 60 + +mm[2]; let en = +mm[3] * 60 + +mm[4]; if (en <= st) en += 1440;
+      if ((mins >= st && mins < en) || (mins + 1440 >= st && mins + 1440 < en)) open = true; }
+    decided = open;
+  }
+  return decided;
+}
+async function routeVia(it, silent) {
+  if (!S.pos || !S.dest) return;
+  const url = `${CFG.router}${S.pos[0]},${S.pos[1]};${it.ll[0]},${it.ll[1]};${S.dest.ll[0]},${S.dest.ll[1]}?overview=full&geometries=geojson&steps=true`;
+  const r = await fetch(url).then(r => r.json()).catch(() => null);
+  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan singgah tak dijumpai'); return; }
+  const rt = r.routes[0]; rt.cost = routeCost(rt);
+  S.via = it; viaMk.setLngLat(it.ll).addTo(map);
+  S.routes = [rt]; S.sel = 0; map.getSource('route')?.setData(fc([line(rt.geometry.coordinates)]));
+  loadRouteForNav(rt); S.lastReroute = Date.now();
+  if (!silent) { toast(`Singgah di ${it.name}`); hide('cp'); }
+  navTick();
 }
 
 // ===== Boot =====
