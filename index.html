@@ -579,6 +579,13 @@ body.nav.t-pop #cp{bottom:0}
 body.t-pop #cpq{border-radius:99px}
 body.t-pop #dials{margin:6px 0 0}
 #bchat{position:relative}
+.jjtag{font-style:normal;font-size:10px;font-weight:800;background:#ffd426;color:#15133a;border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+#res .resadd{border-top:1px dashed rgba(21,19,58,.18)}
+#addpl{position:fixed;inset:0;z-index:40;pointer-events:none}
+#addpl .apcross{position:absolute;left:50%;top:42%;transform:translate(-50%,-100%);filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+#addpl .aptop{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:50%;transform:translateX(-50%);background:#15133a;color:#fff;font:700 13px Inter,system-ui;padding:10px 16px;border-radius:99px;white-space:nowrap}
+#addpl .apcard{pointer-events:auto;position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);background:#fff;border-radius:24px;padding:16px;box-shadow:0 10px 40px rgba(21,19,58,.25);color:#15133a;max-width:520px;margin:0 auto}
+.apcats{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.apcats button{height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;font:600 12.5px Inter,system-ui;color:#15133a}.apcats button.on{background:#3b3ff5;border-color:#3b3ff5;color:#fff}
 .avbox{background:#fff;border:1.5px solid #15133a;border-radius:20px;padding:14px;margin:14px 0 4px}
 .avbox p{font-size:13px;color:#4b4a66;margin:6px 0 8px;line-height:1.4}
 .avpill{font-size:10.5px;font-weight:800;background:#3b3ff5;color:#fff;border-radius:99px;padding:2px 8px}
@@ -652,6 +659,7 @@ body.map-lukis #map::after{content:"";position:absolute;inset:0;pointer-events:n
 <div id="pedit" class="fpage hide" style="background:#f3f3f8;color:#15133a"><div class="in" id="peditin"></div></div>
 <div id="mpcard" class="sheetm hide"><div class="box glass" id="pcardbox"></div></div>
 <div id="mbackup" class="sheetm hide"><div class="box glass" id="bkbox"></div></div>
+<div id="addpl" class="hide"></div>
 <div id="msaved" class="sheetm hide"><div class="box glass" id="savedbox"></div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -786,7 +794,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.16.0-avatar';
+const APPV = '0.16.1';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 if (/[?&]dbg=1/.test(location.search)) window.__map = map;
@@ -948,11 +956,13 @@ $('q').addEventListener('input', () => {
 });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qT); search($('q').value.trim()); } });
 $('clr').onclick = () => { $('q').value = ''; $('clr').classList.add('hide'); hide('res'); if (body.classList.contains('preview')) clearRoute(); $('q').focus(); };
-function renderResults(items, empty, chip) {
-  if (!items.length) { $('res').innerHTML = `<div class="msg">${esc(empty)}</div>`; return; }
+function renderResults(items, empty, chip, addQ) {
+  const addBtn = addQ ? `<button class="resadd" id="resadd"><span class="pi" style="background:#ffd42633;color:#15133a">${svgI('<path d="M12 5v14M5 12h14"/>', 18, '#15133a')}</span><span><b>${items.length ? 'Tak jumpa? ' : ''}Tambah "${esc(addQ.slice(0, 40))}"</b><small>Letak sendiri atas peta, pengguna JomJalan lain pun boleh jumpa</small></span></button>` : '';
+  if (!items.length) { $('res').innerHTML = `<div class="msg">${esc(empty)}${addQ ? ' Mungkin tempat ni belum ada dalam data peta.' : ''}</div>${addBtn}`; if (addQ) $('resadd').onclick = () => openAddPlace(addQ); return; }
   const ic = chip ? `<span class="pi" style="background:${chip.c}22;color:${chip.c}">${svgI(chip.i, 18, chip.c)}</span>` : `<span class="pi">${svgI('<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/>', 18, '#3d7bff')}</span>`;
-  $('res').innerHTML = items.map((it, i) => `<button data-i="${i}">${ic}<span><b>${esc(it.name)}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></span></button>`).join('');
-  $('res').querySelectorAll('button').forEach(b => b.onclick = () => setDest(items[+b.dataset.i]));
+  $('res').innerHTML = items.map((it, i) => `<button data-i="${i}">${ic}<span><b>${esc(it.name)}${it.src === 'jj' ? '<em class="jjtag">Komuniti</em>' : ''}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></span></button>`).join('') + addBtn;
+  $('res').querySelectorAll('button[data-i]').forEach(b => b.onclick = () => setDest(items[+b.dataset.i]));
+  if (addQ) $('resadd').onclick = () => openAddPlace(addQ);
 }
 // Carian dihadkan ke Malaysia: kotak sempadan + tapis kod negara MY
 const MYBOX = [99.6, 0.85, 119.3, 7.4], KL = [101.6869, 3.139];
@@ -962,13 +972,32 @@ async function geoMY(q, c, limit) {
   const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${b[1]}&lon=${b[0]}&bbox=${MYBOX.join(',')}&limit=${Math.min(limit * 3, 25)}`).then(r => r.json());
   return (r.features || []).filter(f => { const cc = (f.properties.countrycode || '').toUpperCase(); return cc ? cc === 'MY' : inMY(f.geometry?.coordinates); }).slice(0, limit);
 }
+// Carian berlapis: tempat komuniti JomJalan + Photon + (jika sikit) Nominatim
+const PCAT = { makan: ['Makan', '#ff4d6d'], kedai: ['Kedai', '#3b3ff5'], masjid: ['Masjid/Surau', '#16a34a'], minyak: ['Stesen minyak', '#ff8a3d'], homestay: ['Homestay/Hotel', '#9a6bff'], servis: ['Bengkel/Servis', '#15133a'], tarikan: ['Tarikan', '#0ea5e9'], lain: ['Lain-lain', '#6b6a85'] };
+async function userPlaces(q, c) {
+  if (!SB) return [];
+  const w = q.toLowerCase().split(/\s+/).filter(x => x.length >= 2).slice(0, 5); if (!w.length) return [];
+  const { data } = await SB.from('jomjalan_places').select('id,name,cat,lat,lng,note').ilike('name', `%${w.join('%')}%`).limit(20);
+  return (data || []).map(p => ({ name: p.name, addr: (PCAT[p.cat] || PCAT.lain)[0] + (p.note ? ' · ' + p.note : ''), ll: [p.lng, p.lat], src: 'jj', pid: p.id }))
+    .sort((a, b) => hav(c, a.ll) - hav(c, b.ll)).slice(0, 5);
+}
+let nomLast = 0;
+async function nominatimMY(q, c) {
+  if (q.length < 4 || Date.now() - nomLast < 1200) return []; nomLast = Date.now();
+  const b = inMY(c) ? c : KL, vb = [b[0] - 1.5, b[1] + 1.5, b[0] + 1.5, b[1] - 1.5].join(',');
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=my&limit=6&accept-language=ms&viewbox=${vb}&q=${encodeURIComponent(q)}`).then(r => r.json()).catch(() => []);
+  return (Array.isArray(r) ? r : []).map(x => ({ name: x.name || x.display_name.split(',')[0], addr: x.display_name.split(',').slice(1, 4).join(',').trim(), ll: [+x.lon, +x.lat], src: 'nom' }));
+}
 async function search(q) {
   const seq = ++qSeq, c = S.pos || [map.getCenter().lng, map.getCenter().lat];
   show('res', 'in-up'); $('res').innerHTML = '<div class="msg">Mencari…</div>';
   try {
-    const fs = await geoMY(q, c, 8);
+    const [jj, fs] = await Promise.all([userPlaces(q, c).catch(() => []), geoMY(q, c, 8).catch(() => [])]);
     if (seq !== qSeq) return;
-    renderResults(fs.map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties), ll: f.geometry.coordinates })), 'Tiada hasil di Malaysia. Cuba ejaan lain atau tambah nama bandar (cth. "Dataran Shah Alam").');
+    let items = [...jj, ...fs.map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties), ll: f.geometry.coordinates }))];
+    if (items.length < 3) { const nm = await nominatimMY(q, c); if (seq !== qSeq) return; items = items.concat(nm); }
+    const out = []; for (const it of items) if (!out.some(o => o.name.toLowerCase() === it.name.toLowerCase() && hav(o.ll, it.ll) < 150)) out.push(it);
+    renderResults(out.slice(0, 10), 'Tiada hasil di Malaysia.', null, q);
   } catch { if (seq === qSeq) $('res').innerHTML = '<div class="msg">Gagal mencari. Semak internet.</div>'; }
 }
 
@@ -2658,6 +2687,36 @@ $('chin').onkeydown = e => { if (e.key === 'Enter') chSend($('chin').value); };
 $('chnamebtn').onclick = openPEdit;
 setTimeout(() => { chSub(); chLoad(); }, 4000);
 setInterval(() => { if (!CH.open) chBadge(); }, 30000);
+
+// ===== Tambah tempat (oleh pengguna) =====
+const AP = { cat: 'makan' };
+function openAddPlace(name) {
+  hide('res'); $('q').blur(); hide('sug'); hide('bnav'); hide('chips');
+  AP.cat = /roti|nasi|mee|kopi|kafe|cafe|warung|restoran|makan|ayam|satay|laksa|keropok|burger/i.test(name) ? 'makan' : /masjid|surau/i.test(name) ? 'masjid' : /homestay|hotel|chalet|resort/i.test(name) ? 'homestay' : /bengkel|tayar|servis|workshop/i.test(name) ? 'servis' : 'kedai';
+  if (S.pos) map.easeTo({ center: S.pos, zoom: Math.max(map.getZoom(), 17), pitch: 0, duration: 600 });
+  $('addpl').innerHTML = `<div class="apcross" aria-hidden="true">${svgI('<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/>', 44, '#3b3ff5')}</div>
+    <div class="aptop">Gerakkan peta sampai pin tepat atas lokasi</div>
+    <div class="apcard"><label class="fld"><span>Nama tempat</span><input id="apname" maxlength="60" value="${esc(name)}"></label>
+      <div class="glab">Kategori</div><div class="apcats">${Object.entries(PCAT).map(([k, v]) => `<button data-c="${k}" class="${k === AP.cat ? 'on' : ''}">${v[0]}</button>`).join('')}</div>
+      <label class="fld"><span>Nota (pilihan)</span><input id="apnote" maxlength="140" placeholder="cth. buka pagi je, depan sekolah"></label>
+      <div style="display:flex;gap:8px"><button class="sbtn" id="apcancel" style="flex:1">Batal</button><button class="pbtn" id="apsave" style="flex:2">Simpan tempat</button></div></div>`;
+  show('addpl');
+  $('addpl').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { AP.cat = b.dataset.c; $('addpl').querySelectorAll('[data-c]').forEach(x => x.classList.toggle('on', x === b)); });
+  const close = () => { hide('addpl'); show('bnav'); show('chips'); try { renderSug(); } catch {} };
+  $('apcancel').onclick = close;
+  $('apsave').onclick = async () => {
+    const nm = $('apname').value.trim(); if (nm.length < 2) return toast('Isi nama tempat');
+    const c = map.getCenter(); if (!inMY([c.lng, c.lat])) return toast('Lokasi mesti dalam Malaysia');
+    if (!chName()) { toast('Lengkapkan profil dulu'); return openPEdit(); }
+    $('apsave').disabled = true; if (!PID) await profSync(true);
+    const { data, error } = await SB.rpc('jomjalan_place_add', { p_secret: SECRET, p_name: nm, p_cat: AP.cat, p_lat: +c.lat.toFixed(6), p_lng: +c.lng.toFixed(6), p_note: $('apnote').value.trim() });
+    $('apsave').disabled = false;
+    if (error) return toast(/sudah ada/.test(error.message) ? 'Tempat ni dah ada berdekatan' : /had/.test(error.message) ? 'Had 10 tempat sehari dicapai' : 'Gagal simpan, cuba lagi');
+    close(); toast(`"${nm}" ditambah. Terima kasih!`);
+    const d = { name: nm, addr: PCAT[AP.cat][0], ll: [c.lng, c.lat], src: 'jj', pid: data };
+    if (S.pos && hav(S.pos, d.ll) > 300) setDest(d);
+  };
+}
 
 // ===== Boot =====
 body.classList.add('idle');
