@@ -40,6 +40,7 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 - **Suara sendiri**: (1) Rakam 31 klip arahan dalam app (⚙️ → Rakam suara saya), disimpan dalam phone (IndexedDB), dicantum masa navigasi; (2) Klon ElevenLabs melalui Edge Function `jomjalan-tts` (secret `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, pilihan `ELEVENLABS_MODEL`). Had 400/peranti/hari.
 
 - **Tema Pop (lalai, v0.10)**: gaya Riff: biru elektrik, kuning, navy; tajuk Archivo tebal, badan Inter; kad putih, butang pil, banner biru, peta rata lembut dengan laluan biru bergaris navy.
+- **Susun atur Gaya Pop (v0.11)**: mula guna 3 langkah (kereta, loghat & nama, kebenaran), nav bawah pil navy, kad cadangan ikut masa (rumah, waktu solat JAKIM via Aladhan, terkini), Disimpan, kad "Pilihan JomJalan" + pecahan kos + elak tol, Pelan perjalanan berbilang singgahan, Profil, co-pilot gaya chat.
 - **Tema lain**: Miniature ( bandar mainan, bangunan 3D pastel, kereta mainan, kabur tilt-shift), Colour Poly (tekstur low-poly, butang heksagon) dan Glass. Pilih di ⚙️; pilihan "Bangunan 3D" untuk mod ringan.
 
 ## Fasa 0: Mod Uji Pandu (v0.9.0-uji)

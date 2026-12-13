@@ -68,10 +68,10 @@ body.nav .maplibregl-ctrl-attrib,body.preview .maplibregl-ctrl-attrib{display:no
     <div id="srow">
       <input id="q" type="search" placeholder="Nak ke mana?" autocomplete="off" enterkeyhint="search" aria-label="Cari destinasi">
       <button id="clr" class="ibtn hide" aria-label="Kosongkan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-      <button id="bset" class="ibtn" aria-label="Tetapan kereta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button id="bset" class="ibtn hide" aria-label="Tetapan kereta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
-    <div id="chips"></div>
   </div>
+  <div id="chips"></div>
   <div id="res" class="glass hide"></div>
 </div>
 
@@ -83,8 +83,8 @@ body.nav .fabs{bottom:calc(132px + var(--sb))}
 body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 </style>
 <div class="fabs">
-  <button class="fab glass on" id="bmic" aria-label="Co-pilot suara"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button class="fab glass" id="bconv" aria-label="Mod konvoi"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
+  <button class="fab glass on navonly" id="bmic" aria-label="Co-pilot suara"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="fab glass navonly" id="bconv" aria-label="Mod konvoi"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
   <button class="fab glass hide" id="bmute" aria-label="Suara"></button>
   <button class="fab glass hide" id="breport" aria-label="Lapor"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
   <button class="fab glass" id="bcenter" aria-label="Lokasi saya"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button>
@@ -110,10 +110,14 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 <div id="sheet" class="glass hide">
   <div class="grab"></div>
   <div id="shead"><div><h2 id="dname">Destinasi</h2><div id="daddr"></div></div>
+    <button class="ibtn" id="bstar" aria-label="Simpan tempat"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/></svg></button>
     <button class="ibtn" id="bcancel" aria-label="Batal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="alts"></div>
+  <div id="altpills"></div>
+  <div id="costbar"></div>
+  <div id="sopts"><label class="srow2"><span>Elak tol</span><input type="checkbox" id="savoid" class="tg"></label><button class="srow2" id="bplan"><span>Rancang singgahan</span><b id="nstops">Tambah</b></button></div>
   <button id="costset">Kos dikira untuk: <span id="costlbl"></span> · Ubah</button>
-  <button id="bgo">Jom Gerak <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+  <button id="bgo">Jom gerak</button>
   <button id="bdemo">Cuba demo pemanduan</button>
   <div id="cmprow"><a id="cmpwaze" href="#" target="_blank" rel="noopener">Banding dalam Waze</a><a id="cmpgmap" href="#" target="_blank" rel="noopener">Google Maps</a></div>
 </div>
@@ -302,9 +306,12 @@ body.nav #cp{bottom:calc(118px + var(--sb))}
 <div id="cp" class="glass hide">
   <div id="cphead"><b>Co-pilot</b><button class="ibtn" id="cpx" aria-label="Tutup co-pilot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="dials"></div>
-  <div id="cpmain"><div id="orb"></div><div id="cptxt"><div id="cpu"></div><div id="cpsay"></div></div></div>
-  <div id="cpres"></div>
+  <div id="cplog"></div>
+  <div id="cpmain" class="hide"><div id="orb"></div><div id="cptxt"><div id="cpu"></div><div id="cpsay"></div></div></div>
+  <div id="cpres" class="hide"></div>
+  <div id="cpquick"></div>
   <div id="cpact"></div>
+  <button id="cpcta" class="hide"></button>
   <form id="cpin"><input id="cpq" placeholder="Taip atau tekan mic…" autocomplete="off" enterkeyhint="send" aria-label="Mesej co-pilot">
     <button type="button" id="cpmic" aria-label="Cakap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button type="submit" id="cpsend" aria-label="Hantar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
@@ -444,6 +451,136 @@ body.nav #phchip{bottom:calc(272px + var(--sb))}
   <div id="tlist"></div>
   <button class="sbtn" id="tclose">Tutup</button>
 </div></div>
+<style>
+/* ===== Susun atur Gaya Pop ===== */
+.pop-d{font-family:Archivo,'Arial Black',sans-serif;font-stretch:112%;font-weight:800;letter-spacing:-.5px}
+body.t-pop #top{max-width:560px}
+body.t-pop #sbox{border-radius:22px;padding:14px 12px 12px 18px}
+body.t-pop #chips{padding:10px 0 2px}
+body.t-pop .chip{height:34px;font-size:13px;padding:0 12px 0 6px}
+body.t-pop .chip i{width:22px;height:22px}
+.navonly{display:none!important}
+body.nav .navonly{display:grid!important}
+body.t-pop .fab{width:52px;height:52px}
+body.idle .fabs{bottom:calc(var(--sugh,190px) + 112px + var(--sb))}
+#bnav{position:fixed;left:16px;right:16px;bottom:calc(18px + var(--sb));z-index:5;max-width:560px;margin:0 auto;height:64px;border-radius:99px;background:#15133a;display:flex;align-items:center;justify-content:space-around;padding:0 8px;box-shadow:0 12px 30px rgba(21,19,58,.35)}
+#bnav button{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:rgba(255,255,255,.72)}
+#bnav button.act{color:#ffd426}#bnav button.act::after{content:"";position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#ffd426}
+#bnav .mid{width:56px;height:56px;background:#ffd426;color:#15133a}
+body.preview #bnav,body.nav #bnav,body.preview #sug,body.nav #sug,body.searching #sug{display:none}
+#sug{position:fixed;left:16px;right:16px;bottom:calc(96px + var(--sb));z-index:4;max-width:560px;margin:0 auto;background:#fff;border-radius:24px;padding:14px;box-shadow:0 10px 30px rgba(21,19,58,.14);border:1.5px solid #e9e9f2}
+#sug .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}#sug .hd b{font-size:15px}
+#sug .tag{height:24px;padding:0 10px;border-radius:99px;background:#f3f3f8;color:#6b6a85;font-size:12px;font-weight:600;display:inline-flex;align-items:center}
+#sug .cards{display:flex;gap:10px}
+#sug .c{flex:1;min-width:0;text-align:left;border-radius:18px;padding:12px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between}
+#sug .c.big{flex:1.3;background:#3b3ff5;color:#fff}#sug .c.mint{background:#a9ecc9;color:#15133a}#sug .c.lil{background:#e3e4ff;color:#15133a}
+#sug .c .t{font-size:20px;line-height:1.05;margin-top:6px}#sug .c small{font-size:12px;opacity:.85}
+#sug .pk{align-self:flex-start;height:24px;padding:0 10px;border-radius:99px;background:#ffd426;color:#15133a;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+#sug .lab{font-size:11px;font-weight:700}
+/* route sheet */
+body.t-pop #sheet{left:0;right:0;bottom:0;border-radius:28px 28px 0 0;padding:10px 20px calc(20px + var(--sb));border:0}
+body.t-pop #shead .ibtn{border:1.5px solid #e3e3ee;background:#fff;color:#15133a;width:40px;height:40px}
+body.t-pop #dname{font-size:26px}
+body.t-pop #alts{display:block;margin:0}
+#alts .pick{background:#3b3ff5;color:#fff;border-radius:20px;padding:14px;margin-top:12px}
+#alts .pick .pk{height:26px;padding:0 10px;border-radius:99px;background:#ffd426;color:#15133a;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+#alts .pick .big{display:flex;align-items:baseline;gap:10px;margin-top:8px}#alts .pick .big b{font-size:30px}#alts .pick .big span{font-size:13px;opacity:.85}
+#alts .pick p{margin:2px 0 0;font-size:13px;opacity:.9}
+#altpills{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#altpills button{height:32px;padding:0 12px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;font-size:12px;font-weight:600;color:#15133a}
+#costbar{margin-top:12px}#costbar .bar span{display:block;height:100%}#costbar .bar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:#e9e9f2}#costbar .lg{display:flex;gap:14px;font-size:12px;color:#6b6a85;margin-top:6px}#costbar i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+#sopts{margin:8px 0 4px}
+.srow2{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 0;border-bottom:1px solid #f0f0f6;font-size:14px;font-weight:500;color:var(--ink);background:none;text-align:left}
+.srow2 b{font-size:13px;color:#3b3ff5}
+input.tg{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:99px;background:#d9d9e6;position:relative;cursor:pointer;transition:background .2s;flex:none;margin:0}
+input.tg::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+input.tg:checked{background:#3b3ff5}input.tg:checked::after{left:21px}
+body.t-pop #costset{margin:6px 0 12px}
+body.t-pop #cmprow a{border-radius:99px;background:#fff;border:1.5px solid #e3e3ee;color:#15133a}
+/* full-screen pages */
+.fpage{position:fixed;inset:0;z-index:8;overflow-y:auto;font-family:Inter,sans-serif;-webkit-overflow-scrolling:touch}
+.fpage .in{max-width:520px;margin:0 auto;padding:calc(18px + var(--st)) 22px calc(28px + var(--sb));min-height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+.cbtn{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #e3e3ee;background:#fff;display:grid;place-items:center;color:#15133a}
+.cta{width:100%;height:56px;border-radius:99px;font-weight:600;font-size:16px}
+.cta.y{background:#ffd426;color:#15133a}.cta.n{background:#15133a;color:#fff}.cta.b{background:#3b3ff5;color:#fff}
+.stp{display:flex;gap:6px;margin:8px 0 18px}.stp i{flex:1;height:4px;border-radius:9px;background:#e3e3ee}.stp i.on{background:#3b3ff5}
+.dark .stp i{background:rgba(255,255,255,.18)}.dark .stp i.on{background:#ffd426}
+.ttl{margin:0 0 6px;font-size:34px;line-height:1}
+.lead2{margin:0 0 18px;font-size:14px;color:#6b6a85}
+.pl{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:99px;font-size:12px;font-weight:600;border:1.5px solid transparent}
+/* onboarding */
+#onb{background:#3b3ff5;color:#fff}
+#onb.s1,#onb.s3{background:#f3f3f8;color:#15133a}#onb.s2{background:#15133a;color:#fff}
+#onb .scr{display:none;flex:1;flex-direction:column}#onb .scr.on{display:flex}
+.tilt{position:absolute;background:#fff;color:#15133a;border-radius:18px;padding:12px 14px;box-shadow:0 14px 30px rgba(10,10,60,.25);font-size:13px}
+.carrow{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e3e3ee;border-radius:18px;padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;color:#15133a}
+.carrow.sel{border:2px solid #3b3ff5}.carrow .ab{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:13px}
+.carrow div{flex:1}.carrow b{display:block;font-size:15px;font-weight:600}.carrow small{font-size:12px;color:#6b6a85}
+.carrow .pk2{height:32px;padding:0 13px;border-radius:99px;border:1.5px solid #e3e3ee;display:inline-flex;align-items:center;font-size:12px;font-weight:600}
+.bub{padding:11px 14px;font-size:14px;line-height:1.4;font-weight:500;max-width:84%}
+.bub.l{background:#3b3ff5;color:#fff;border-radius:18px 18px 18px 6px;align-self:flex-start}
+.bub.r{background:#ffd426;color:#15133a;border-radius:18px 18px 6px 18px;align-self:flex-end}
+.dchips{display:flex;flex-wrap:wrap;gap:8px}
+.dchips button{height:34px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.2)}
+.dchips button.sel{background:#ffd426;color:#15133a;border-color:#ffd426}
+.perm{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e3e3ee;border-radius:18px;padding:14px;margin-bottom:10px}
+.perm .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.perm div{flex:1}.perm b{display:block;font-size:15px}.perm small{font-size:12px;color:#6b6a85}
+.perm .st{font-size:12px;font-weight:700;color:#6b6a85}.perm .st.ok{color:#0e9f6e}
+/* profile */
+#profile{background:#f3f3f8;color:#15133a}
+#profile .hd{background:#15133a;color:#fff;padding:calc(18px + var(--st)) 22px 26px;border-radius:0 0 30px 30px}
+#profile .hd .cbtn{background:rgba(255,255,255,.08);border-color:transparent;color:#fff}
+#profile .av{width:64px;height:64px;border-radius:50%;background:#ffd426;color:#15133a;display:grid;place-items:center;font-size:28px}
+#profile .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+#profile .tl{border-radius:16px;padding:10px}#profile .tl b{display:block;font-size:20px}#profile .tl span{font-size:11px;opacity:.85}
+#profile .rows{padding:6px 22px calc(110px + var(--sb));max-width:520px;margin:0 auto}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e3e3ee;width:100%;text-align:left;color:#15133a;background:none}
+.prow .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none}
+.prow div{flex:1}.prow b{display:block;font-size:15px;font-weight:600}.prow small{font-size:12px;color:#6b6a85}
+/* plan */
+#plan{background:#ffd426;color:#15133a}
+#plan .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 16px}
+#plan .tl{border-radius:18px;padding:12px;height:92px;display:flex;flex-direction:column;justify-content:space-between}
+#plan .tl b{font-size:22px}#plan .tl span{font-size:11px}
+.stopr{display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:10px}
+.stopr .n{width:34px;height:34px;border-radius:10px;background:#ffd426;display:grid;place-items:center;font-size:16px;flex:none}
+.stopr div{flex:1;min-width:0}.stopr b{display:block;font-size:15px;font-weight:600}.stopr small{font-size:12px;color:#6b6a85}
+.stopr .x{width:34px;height:34px;border-radius:50%;background:#f3f3f8;display:grid;place-items:center;flex:none}
+#plan .adds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+#plan .adds button{height:36px;padding:0 14px;border-radius:99px;background:#fff;font-weight:600;font-size:13px;color:#15133a}
+#planres .stopr{border:2px solid #fff}#planres .stopr .n{background:#3b3ff5;color:#fff}
+/* saved */
+#msaved .box{background:#fff}
+/* co-pilot chat */
+body.t-pop #cp{left:0;right:0;bottom:0;max-height:86vh;height:86vh;border-radius:28px 28px 0 0;padding:14px 16px calc(14px + var(--sb));border:0;background:#fff}
+body.nav.t-pop #cp{bottom:0}
+#cplog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:12px 2px}
+#cplog .opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+#cplog .opt{display:flex;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:10px 12px;text-align:left;color:#15133a;width:100%}
+#cplog .opt.sel{background:#ffd426}
+#cplog .opt .rd{width:18px;height:18px;border-radius:50%;border:2px solid #15133a;display:grid;place-items:center;flex:none}
+#cplog .opt.sel .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#15133a}
+#cplog .opt b{display:block;font-size:14px}#cplog .opt small{font-size:11px;color:#6b6a85}
+#cplog .bub.l{max-width:92%}
+#cpquick{display:flex;gap:8px;flex-wrap:wrap;padding:6px 0}
+#cpquick button{height:32px;padding:0 12px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;font-size:12px;font-weight:600;color:#15133a}
+#cpcta{width:100%;height:52px;border-radius:99px;background:#3b3ff5;color:#fff;font-weight:600;font-size:15px;margin:6px 0}
+body.t-pop #cpq{border-radius:99px}
+body.t-pop #dials{margin:6px 0 0}
+</style>
+<div id="sug" class="hide"></div>
+<nav id="bnav" class="hide" aria-label="Navigasi utama">
+  <button id="nvmap" class="act" aria-label="Peta"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+  <button id="nvsaved" aria-label="Disimpan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></button>
+  <button id="nvmic" class="mid" aria-label="Co-pilot"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button id="nvconv" aria-label="Konvoi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
+  <button id="nvprof" aria-label="Profil"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></button>
+</nav>
+<div id="onb" class="fpage hide"><div class="in" id="onbin"></div></div>
+<div id="profile" class="fpage hide"></div>
+<div id="plan" class="fpage hide"><div class="in" id="planin"></div></div>
+<div id="msaved" class="sheetm hide"><div class="box glass" id="savedbox"></div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -535,7 +672,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.10.0-pop';
+const APPV = '0.11.0-pop';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -609,7 +746,7 @@ map.on('click', async e => {
 function startGPS() {
   if (!('geolocation' in navigator)) { toast('GPS tak disokong pada peranti ini'); return; }
   S.watch = navigator.geolocation.watchPosition(onPos, err => {
-    logEv('gpserr', err.code); if (Date.now() - (S.gpsErrT || 0) < 30000) return; S.gpsErrT = Date.now();
+    if (Date.now() - (S.gpsErrL || 0) > 5000) { S.gpsErrL = Date.now(); logEv('gpserr', err.code); } if (Date.now() - (S.gpsErrT || 0) < 30000) return; S.gpsErrT = Date.now();
     toast(err.code === 1 ? 'Benarkan akses lokasi untuk navigasi' : 'Isyarat GPS lemah');
   }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
 }
@@ -641,7 +778,7 @@ function onPos(p, simulated) {
   else if (S.prevPos && hav(S.prevPos.ll, ll) > 8) S.heading = bearing(S.prevPos.ll, ll);
   S.dtFix = S.prevPos ? Math.min(1.5, Math.max(.3, (t - S.prevPos.t) / 1000)) : .8;
   S.prevPos = { ll, t }; S.pos = ll; S.speed = Math.max(0, S.speedS || 0); S.acc = acc;
-  if (firstFix) { firstFix = false; puck.setLngLat(ll).addTo(map); PK.cur = ll; if (!S.dest) map.flyTo({ center: ll, zoom: THEME === 'mini' ? 16.6 : 16, pitch: THEME === 'mini' ? 58 : 45, duration: 1800 }); }
+  if (firstFix) { firstFix = false; puck.setLngLat(ll).addTo(map); PK.cur = ll; setTimeout(() => { try { loadPrayer(); loadHomeEta(); } catch {} }, 500); if (!S.dest) map.flyTo({ center: ll, zoom: THEME === 'mini' ? 16.6 : 16, pitch: THEME === 'mini' ? 58 : 45, duration: 1800 }); }
   if (S.nav) navTick(); else movePuck(ll, S.dtFix, S.heading);
   hudTick();
 }
@@ -721,25 +858,20 @@ async function setDest(d, fromConvoy) {
   if (!S.pos) { $('alts').innerHTML = '<div class="alt"><b>GPS?</b><span>Lokasi belum dikesan. Tekan "Cuba demo" untuk mula dari sini.</span></div>'; map.flyTo({ center: d.ll, zoom: 15 }); return; }
   await fetchRoutes(S.pos, d.ll, true);
 }
+function routeUrl(from, stops, to) { return `${CFG.router}${[from, ...stops.map(x => x.ll), to].map(c => `${c[0]},${c[1]}`).join(';')}?overview=full&geometries=geojson&steps=true`; }
 async function fetchRoutes(from, to, alternatives) {
-  const base = `${CFG.router}${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true`;
+  const stops = S.nav ? (S.stops || []).slice(S.stopsDone || 0) : (S.stops || []);
+  if (stops.length) alternatives = false;
+  const base = routeUrl(from, stops, to);
   const get = u => fetch(u).then(r => r.json()).then(r => r.code === 'Ok' ? r.routes : []).catch(() => []);
-  const [main, free] = await Promise.all([get(`${base}&alternatives=${alternatives}`), alternatives ? get(`${base}&exclude=toll`) : Promise.resolve([])]);
+  const avoid = !!CAR.avoidToll;
+  const [main, free] = await Promise.all([get(`${base}&alternatives=${alternatives}${avoid ? '&exclude=toll' : ''}`), alternatives && !avoid ? get(`${base}&exclude=toll`) : Promise.resolve([])]);
   let routes = [...main];
   for (const f of free.slice(0, 1)) if (!routes.some(r => Math.abs(r.distance - f.distance) < 150 && Math.abs(r.duration - f.duration) < 60)) routes.push(f);
   if (!routes.length) { toast('Laluan tak dijumpai'); if (!S.nav) $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
   routes.forEach(r => r.cost = routeCost(r));
   S.routes = routes; S.sel = 0;
-  if (!S.nav) {
-    const cheap = routes.reduce((m, r, i) => r.cost.total < routes[m].cost.total - .05 ? i : m, 0);
-    $('alts').innerHTML = routes.map((rt, i) => {
-      const c = rt.cost, tags = [i === 0 ? '<em>Terpantas</em>' : '', i === cheap && i !== 0 ? '<em class="g">Termurah</em>' : '', c.tollKm < .05 ? '<em class="p">Tanpa tol</em>' : ''].join(' ');
-      return `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}</span>
-        <span class="cost">~${rm(c.total)}<small>${c.tollKm >= .05 ? `Tol ~${rm(c.toll)} · ` : ''}Minyak ${rm(c.fuel)}</small></span>${tags}</button>`; }).join('');
-    $('alts').querySelectorAll('.alt').forEach(b => b.onclick = () => selectRoute(+b.dataset.i));
-    $('costlbl').textContent = carLabel();
-    document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px');
-  }
+  if (!S.nav) renderRouteSheet();
   selectRoute(0, !S.nav);
   return true;
 }
@@ -748,12 +880,13 @@ function selectRoute(i, fit = true) {
   if (S.dest) { const [lo, la] = S.dest.ll; $('cmpwaze').href = `https://waze.com/ul?ll=${la},${lo}&navigate=yes`; $('cmpgmap').href = `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving`; }
   map.getSource('route')?.setData(fc([line(S.routes[i].geometry.coordinates)]));
   map.getSource('alts')?.setData(fc(S.nav ? [] : S.routes.map((r, j) => j === i ? null : line(r.geometry.coordinates, { i: j })).filter(Boolean)));
-  $('alts').querySelectorAll('.alt').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
+  if (!S.nav && S.routes[0]?.cost) renderRouteSheet();
   if (fit) { const b = new maplibregl.LngLatBounds(); S.routes[i].geometry.coordinates.forEach(c => b.extend(c));
     map.fitBounds(b, { padding: { top: 120, bottom: ($('sheet').offsetHeight || 300) + 40, left: 40, right: 80 }, pitch: 30, bearing: 0, duration: 1100 }); }
 }
 function clearRoute() {
-  S.dest = null; S.routes = []; destMk.remove();
+  S.dest = null; S.routes = []; destMk.remove(); S.stops = []; S.stopsDone = 0; S.stopsBase = 0; try { stopMarkers(); } catch {}
+  body.classList.add('idle'); setTimeout(() => { try { renderSug(); } catch {} }, 0);
   map.getSource('route')?.setData(fc([])); map.getSource('alts')?.setData(fc([]));
   body.classList.remove('preview'); hide('sheet'); show('chips'); $('q').value = ''; $('clr').classList.add('hide');
 }
@@ -772,7 +905,7 @@ async function startNav(demo) {
   const rt = S.routes[S.sel]; if (!rt) return;
   if (!demo) potStart();
   if (demo && !S.pos) S.pos = rt.geometry.coordinates[0];
-  S.nav = true; S.follow = true; loadRouteForNav(rt); logStart(rt, demo); perfStart();
+  S.nav = true; S.follow = true; S.stopsDone = 0; S.stopsBase = 0; S.via = (S.stops || [])[0] || null; loadRouteForNav(rt); logStart(rt, demo); perfStart(); addHist(S.dest);
   body.classList.remove('preview'); body.classList.add('nav');
   hide('sheet'); hide('top');
   show('banner', 'in-down'); show('navbar', 'in-up'); if (CAR.test !== false) show('salah', 'in-fade'); show('speed', 'in-fade'); show('bmute', 'in-fade'); show('breport', 'in-fade');
@@ -856,7 +989,10 @@ function navTick() {
 
   const secLeft = S.duration * (remain / (S.total || 1));
   S.eta = { sec: secLeft, remain };
-  if (S.via && S.steps.slice(0, S.stepIdx + 1).some(st => st.maneuver.type === 'arrive' && st._last === false)) { speak(`Sampai di ${S.via.name}.`, ['singgah']); S.via = null; viaMk.remove(); }
+  if (S.stops && S.stops.length) {
+    const passed = (S.stopsBase || 0) + S.steps.slice(0, S.stepIdx + 1).filter(st => st.maneuver.type === 'arrive' && st._last === false).length;
+    if (passed > (S.stopsDone || 0)) { const st = S.stops[passed - 1]; speak(`Sampai di ${st?.name || 'tempat singgah'}.`, ['singgah']); logEv('stop', st?.name); S.stopsDone = passed; S.via = S.stops[passed] || null; stopMarkers(); }
+  }
   $('etaT').innerHTML = `${clock(secLeft)}<small>tiba</small>`;
   $('etaS').textContent = `${fmtT(secLeft)} · ${fmtD(remain)}`;
   $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
@@ -871,7 +1007,7 @@ function navTick() {
 async function reroute() {
   S.lastReroute = Date.now(); S.offCount = 0;
   $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.', ['kira']);
-  if (S.via) { await routeVia(S.via, true); return; }
+  if (S.stops && S.stops.length > (S.stopsDone || 0)) { await routeVia(null, true); return; }
   const t0 = performance.now(); const ok = await fetchRoutes(S.pos, S.dest.ll, false);
   if (ok) { loadRouteForNav(S.routes[0]); logEv('route', { why: 'reroute', ms: Math.round(performance.now() - t0), dist: Math.round(S.routes[0].distance), dur: Math.round(S.routes[0].duration), geom: S.routes[0].geometry.coordinates.map(c => [+c[0].toFixed(5), +c[1].toFixed(5)]) }); }
   else logEv('routefail', { ms: Math.round(performance.now() - t0) });
@@ -1175,7 +1311,7 @@ function onMotion(e) {
   if (jolt > 7 && kmh > 15 && kmh < 140 && S.pos && now - PH.last > 4000) {
     PH.last = now; const sev = jolt > 13 ? 3 : jolt > 9.5 ? 2 : 1;
     const p = { lat: Math.round(S.pos[1] * 1e6) / 1e6, lng: Math.round(S.pos[0] * 1e6) / 1e6, s: sev };
-    PH.pts.push(p); potRender(); if (navigator.vibrate) try { navigator.vibrate(60); } catch {}
+    PH.pts.push(p); potRender(); try { localStorage.setItem('jj_holes', String(+(localStorage.getItem('jj_holes') || 0) + 1)); } catch {} if (navigator.vibrate) try { navigator.vibrate(60); } catch {}
     toast(sev >= 2 ? 'Lubang besar dikesan dan direkod' : 'Lubang dikesan dan direkod');
     SB?.from('jomjalan_potholes').insert({ lat: p.lat, lng: p.lng, severity: sev, speed_kmh: Math.round(kmh), device: DEV }).then(({ error }) => { if (error) console.warn(error.message); });
   }
@@ -1228,7 +1364,7 @@ function renderDials() {
   $('dials').querySelectorAll('button').forEach(b => b.onclick = () => { CAR.dialect = b.dataset.k; try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {} renderDials(); if (!CP.hist.length) $('cpsay').textContent = HELLO[CAR.dialect]; });
 }
 function openCP(autoListen) {
-  renderDials(); show('cp', 'in-up');
+  renderDials(); show('cp', 'in-up'); try { renderChat(); } catch {}
   if (!CP.hist.length) { $('cpsay').textContent = HELLO[CAR.dialect]; $('cpu').textContent = ''; }
   if (autoListen) listen();
 }
@@ -1268,7 +1404,7 @@ async function ask(text) {
   if (CP.busy) return;
   CP.busy = true; $('orb').classList.add('think'); if (!text.startsWith('[HASIL CARIAN]')) $('cpu').textContent = '“' + text + '”';
   if (!text.startsWith('[HASIL CARIAN]')) { $('cpact').innerHTML = ''; }
-  CP.hist.push({ role: 'user', content: text });
+  CP.hist.push({ role: 'user', content: text }); try { renderChat(); } catch {}
   let res;
   try {
     const r = await fetch(`${SB_URL}/functions/v1/jomjalan-copilot`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON },
@@ -1280,10 +1416,10 @@ async function ask(text) {
   if (res.error) {
     CP.hist.pop();
     const m = { nokey: 'Co-pilot belum diaktifkan: kunci AI belum dipasang di Supabase.', limit: 'Had guna co-pilot hari ni dah penuh. Cuba esok.', net: 'Tiada sambungan internet.' }[res.error] || 'Co-pilot ada masalah, cuba lagi.';
-    $('cpsay').textContent = m; return;
+    $('cpsay').textContent = m; CP.hist.push({ role: 'assistant', content: JSON.stringify({ say: m }) }); try { renderChat(); } catch {} return;
   }
   CP.hist.push({ role: 'assistant', content: res.raw || JSON.stringify({ say: res.say, action: res.action }) });
-  $('cpsay').textContent = res.say; speak(res.say);
+  $('cpsay').textContent = res.say; speak(res.say); if (res.action?.type !== 'search' && !text.startsWith('[HASIL CARIAN]')) CP.results = []; try { renderChat(); } catch {}
   await doAction(res.action || {});
 }
 async function doAction(a) {
@@ -1309,7 +1445,7 @@ async function doAction(a) {
     case 'end': if (S.nav) endNav(false); return;
   }
 }
-function renderCPResults() {
+function renderCPResults() { CP.sel = 0; renderChat(); return;
   $('cpres').innerHTML = CP.results.map((r, i) => `<button class="cpr" data-i="${i}"><span class="n">${i + 1}</span><span><b>${esc(r.name)}</b><small>${r.detour != null ? `+${r.detour} min lencong · ${fmtD(r.ahead)} depan` : fmtD(r.dist)}${r.open === true ? ' · <span class="o">Buka</span>' : r.open === false ? ' · <span class="c">Tutup</span>' : ''}</small></span><span class="go">${S.nav ? 'Singgah' : 'Pergi'}</span></button>`).join('');
   $('cpres').querySelectorAll('.cpr').forEach(b => b.onclick = () => doAction({ type: S.nav ? 'stop' : 'go', index: +b.dataset.i }));
 }
@@ -1328,19 +1464,25 @@ function sampleAhead() {
 async function placeSearch(a) {
   const cat = CATQ[a.cat] != null ? a.cat : 'food';
   const nm = String(a.name || '').replace(/["\\]/g, '').trim().slice(0, 40);
-  const along = a.along !== false && S.nav ? sampleAhead() : null;
+  let RC = S.coords, RCUM = S.cum, base0 = S.nav ? S.cum[S.snapIdx] : 0;
+  let along = a.along !== false && S.nav ? sampleAhead() : null;
+  if (!along && a.along && !S.nav && S.routes[S.sel]) {
+    RC = S.routes[S.sel].geometry.coordinates; RCUM = [0]; for (let i = 1; i < RC.length; i++) RCUM[i] = RCUM[i - 1] + hav(RC[i - 1], RC[i]);
+    along = []; let last = -1e9; for (let i = 0; i < RC.length; i++) if (RCUM[i] - last >= Math.max(800, RCUM[RC.length - 1] / 30)) { along.push(i); last = RCUM[i]; }
+    along = along.slice(0, 32);
+  }
   const p = S.pos || [map.getCenter().lng, map.getCenter().lat];
-  const area = along ? `(around:700,${along.map(i => `${S.coords[i][1].toFixed(5)},${S.coords[i][0].toFixed(5)}`).join(',')})` : `(around:4000,${p[1]},${p[0]})`;
+  const area = along ? `(around:700,${along.map(i => `${RC[i][1].toFixed(5)},${RC[i][0].toFixed(5)}`).join(',')})` : `(around:4000,${p[1]},${p[0]})`;
   const q = (withName) => { const f = (CATQ[cat] || (withName ? '' : CATQ.food)) + (withName && nm ? `[~"^(name|cuisine|description|brand)$"~"${nm}",i]` : '');
     return `[out:json][timeout:20];nwr${area}${f || '[amenity]'};out center tags 60;`; };
   const run = async ql => { try { const r = await fetch(CFG.overpass, { method: 'POST', body: 'data=' + encodeURIComponent(ql), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } }).then(r => r.json()); return r.elements || []; } catch { return []; } };
   let els = nm ? await run(q(true)) : [], exact = true;
   if (!els.length) { els = await run(q(false)); exact = !nm; }
-  const myAlong = along ? S.cum[S.snapIdx] : 0;
+  const myAlong = along ? base0 : 0;
   let items = els.map(e => { const t = e.tags || {}, ll = e.type === 'node' ? [e.lon, e.lat] : [e.center?.lon, e.center?.lat]; if (ll[0] == null) return null;
     const it = { name: t.name || t.brand || 'Tanpa nama', kind: t.cuisine || t.amenity || t.shop || t.tourism || '', addr: [t['addr:street'], t['addr:city']].filter(Boolean).join(', '), ll, dist: S.pos ? hav(S.pos, ll) : 0, open: isOpen(t.opening_hours), exact };
-    if (along) { let best = Infinity, bi = along[0]; for (const i of along) { const d = hav(ll, S.coords[i]); if (d < best) { best = d; bi = i; } }
-      it.ahead = Math.max(0, S.cum[bi] - myAlong); it.detour = Math.max(1, Math.round(2 * best * 1.4 / 500)); }
+    if (along) { let best = Infinity, bi = along[0]; for (const i of along) { const d = hav(ll, RC[i]); if (d < best) { best = d; bi = i; } }
+      it.ahead = Math.max(0, RCUM[bi] - myAlong); it.detour = Math.max(1, Math.round(2 * best * 1.4 / 500)); }
     return it; }).filter(Boolean);
   if (along && a.max_detour_min) items = items.filter(x => x.detour <= Math.max(2, a.max_detour_min));
   if (a.open_now) items = items.filter(x => x.open !== false);
@@ -1371,15 +1513,24 @@ function isOpen(oh, now = new Date()) {
 }
 async function routeVia(it, silent) {
   if (!S.pos || !S.dest) return;
-  const url = `${CFG.router}${S.pos[0]},${S.pos[1]};${it.ll[0]},${it.ll[1]};${S.dest.ll[0]},${S.dest.ll[1]}?overview=full&geometries=geojson&steps=true`;
-  const r = await fetch(url).then(r => r.json()).catch(() => null);
-  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan singgah tak dijumpai'); return; }
+  S.stops = S.stops || []; S.stopsDone = S.stopsDone || 0;
+  if (it) S.stops.splice(S.stopsDone, 0, { name: it.name, addr: it.addr, ll: it.ll });
+  const rest = S.stops.slice(S.stopsDone);
+  const r = await fetch(routeUrl(S.pos, rest, S.dest.ll)).then(r => r.json()).catch(() => null);
+  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan singgah tak dijumpai'); if (it) S.stops.splice(S.stopsDone, 1); return; }
   const rt = r.routes[0]; rt.cost = routeCost(rt);
-  S.via = it; viaMk.setLngLat(it.ll).addTo(map);
+  S.via = rest[0] || null; S.stopsBase = S.stopsDone; stopMarkers();
   S.routes = [rt]; S.sel = 0; map.getSource('route')?.setData(fc([line(rt.geometry.coordinates)]));
   loadRouteForNav(rt); S.lastReroute = Date.now();
   if (!silent) { toast(`Singgah di ${it.name}`); hide('cp'); }
   navTick();
+}
+const stopMks = [];
+function stopMarkers() {
+  stopMks.splice(0).forEach(m => m.remove());
+  (S.stops || []).forEach((st, i) => { if (S.nav && i < (S.stopsDone || 0)) return;
+    const el = document.createElement('div'); el.innerHTML = `<svg width="34" height="42" viewBox="0 0 40 50"><path d="M20 2C11 2 4 9 4 18c0 11 16 28 16 28s16-17 16-28C36 9 29 2 20 2z" fill="#3b3ff5"/><text x="20" y="24" text-anchor="middle" font-family="Inter,sans-serif" font-weight="800" font-size="16" fill="#ffd426">${i + 1}</text></svg>`;
+    stopMks.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(st.ll).addTo(map)); });
 }
 
 // ===== Klon suara ElevenLabs =====
@@ -1622,8 +1773,250 @@ function resetSalah() {
   $('ssave').onclick = () => { const types = [...$('schips').querySelectorAll('.sel')].map(b => b.dataset.s); logEv('salah', { ...(salahMark || {}), types, note: $('snote').value.slice(0, 300) }); hide('msalah'); toast('Ditanda. Terima kasih!'); };
 }
 
-try { $('q').placeholder = { ganu: 'Nok gi mane?', kelate: 'Nok gi mano?', utara: 'Nak pi mana?', standard: 'Nak ke mana?' }[CAR.dialect] || 'Nak ke mana?'; } catch {}
+// ===== Gaya Pop: tempat disimpan & sejarah =====
+const getJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || '') ?? d; } catch { return d; } };
+const setJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const PLACES = () => getJ('jj_places', []);
+function savePlace(kind, d) { const a = PLACES().filter(x => (kind === 'home' || kind === 'work') ? x.k !== kind : !(x.ll[0] === d.ll[0] && x.ll[1] === d.ll[1]));
+  a.push({ k: kind, name: d.name, addr: d.addr || '', ll: d.ll }); setJ('jj_places', a.slice(-30)); homeEta = null; loadHomeEta(); renderSug(); }
+function addHist(d) { if (!d) return; const a = getJ('jj_hist', []).filter(x => x.name !== d.name); a.unshift({ name: d.name, addr: d.addr || '', ll: d.ll, t: Date.now() }); setJ('jj_hist', a.slice(0, 12)); }
+const ICO = (p, c = 'currentColor', s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const PI = { home: '<path d="M3 11 12 4l9 7v9H3z"/><path d="M10 20v-5h4v5"/>', work: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V4h8v3M3 13h18"/>', star: '<path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z"/>', clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', back: '<path d="M15 5l-7 7 7 7"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', chev: '<path d="M9 5l7 7-7 7"/>', spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>', mosque: '<path d="M12 3c2 2 4 3 4 6H8c0-3 2-4 4-6zM6 21V11h12v10M10 21v-4h4v4"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', pin: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/><circle cx="12" cy="9" r="2.5"/>', vol: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/>', gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>', car: '<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v2M17 19v2"/>', hole: '<ellipse cx="12" cy="14" rx="8" ry="4"/>', coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h4.5a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3H15"/>', list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', heart: '<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', up: '<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>', fuel: '<path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M4 21h12M15 9l3 2v7a1.5 1.5 0 0 0 3 0v-8l-3-3"/>', food: '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/>' };
+function openSaved(saveFor) {
+  const pl = PLACES(), hist = getJ('jj_hist', []);
+  const row = (ic, bg, t, sub, attr) => `<button class="prow" ${attr}><span class="ic" style="background:${bg}">${ICO(PI[ic], '#15133a', 18)}</span><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>${ICO(PI.chev, '#8b8aa3', 16)}</button>`;
+  let h;
+  if (saveFor) {
+    h = `<h3>Simpan "${esc(saveFor.name)}" sebagai</h3><p class="lead">Untuk akses pantas di skrin utama.</p>` +
+      row('home', '#f9b8d9', 'Rumah', 'Ganti rumah sedia ada', 'data-sv="home"') + row('work', '#e3e4ff', 'Kerja', 'Ganti kerja sedia ada', 'data-sv="work"') + row('star', '#ffd426', 'Kegemaran', 'Tambah ke senarai', 'data-sv="fav"') + '<button class="sbtn" id="svx">Batal</button>';
+  } else {
+    const home = pl.find(x => x.k === 'home'), work = pl.find(x => x.k === 'work'), fav = pl.filter(x => x.k === 'fav');
+    h = `<h3>Disimpan</h3><p class="lead">Tempat kau dan perjalanan terkini.</p>` +
+      (home ? row('home', '#f9b8d9', 'Rumah', home.name, 'data-go="h"') : row('home', '#f9b8d9', 'Tetapkan rumah', 'Cari tempat, kemudian tekan bintang', 'data-none="1"')) +
+      (work ? row('work', '#e3e4ff', 'Kerja', work.name, 'data-go="w"') : row('work', '#e3e4ff', 'Tetapkan kerja', 'Cari tempat, kemudian tekan bintang', 'data-none="1"')) +
+      fav.map((f, i) => row('star', '#ffd426', f.name, f.addr || 'Kegemaran', `data-go="f${i}"`)).join('') +
+      (hist.length ? '<p class="lead" style="margin:16px 0 4px">Terkini</p>' + hist.slice(0, 6).map((x, i) => row('clock', '#f3f3f8', x.name, new Date(x.t).toLocaleDateString('ms-MY', { day: 'numeric', month: 'short' }), `data-go="r${i}"`)).join('') : '') + '<button class="sbtn" id="svx">Tutup</button>';
+  }
+  $('savedbox').innerHTML = h; show('msaved');
+  $('svx').onclick = () => hide('msaved');
+  $('savedbox').querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { savePlace(b.dataset.sv, saveFor); hide('msaved'); toast('Disimpan'); });
+  $('savedbox').querySelectorAll('[data-none]').forEach(b => b.onclick = () => { hide('msaved'); $('q').focus(); });
+  $('savedbox').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const g = b.dataset.go; const d = g === 'h' ? pl.find(x => x.k === 'home') : g === 'w' ? pl.find(x => x.k === 'work') : g[0] === 'f' ? pl.filter(x => x.k === 'fav')[+g.slice(1)] : hist[+g.slice(1)];
+    hide('msaved'); if (d) setDest({ name: d.name, addr: d.addr, ll: d.ll }); });
+}
+$('msaved').onclick = e => { if (e.target.id === 'msaved') hide('msaved'); };
+$('bstar').onclick = () => S.dest && openSaved(S.dest);
+
+// ===== Kad cadangan =====
+const PRAY = { names: { Fajr: 'Subuh', Dhuhr: 'Zohor', Asr: 'Asar', Maghrib: 'Maghrib', Isha: 'Isyak' }, t: null, day: '' };
+async function loadPrayer() {
+  if (!S.pos) return; const key = new Date().toDateString(); if (PRAY.day === key && PRAY.t) return;
+  try { const r = await fetch(`https://api.aladhan.com/v1/timings?latitude=${S.pos[1].toFixed(3)}&longitude=${S.pos[0].toFixed(3)}&method=17`).then(r => r.json()); PRAY.t = r.data?.timings; PRAY.day = key; renderSug(); } catch {}
+}
+function nextPrayer() {
+  if (!PRAY.t) return null; const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  for (const k of ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']) { const [h, mi] = String(PRAY.t[k] || '').split(':').map(Number); if (isNaN(h)) continue; if (h * 60 + mi >= m - 10) return { n: PRAY.names[k], at: `${String(h).padStart(2, '0')}:${String(mi).padStart(2, '0')}` }; }
+  return null;
+}
+let homeEta = null;
+async function loadHomeEta() { const home = PLACES().find(x => x.k === 'home'); if (!home || !S.pos) return;
+  try { const r = await fetch(`${CFG.router}${S.pos[0]},${S.pos[1]};${home.ll[0]},${home.ll[1]}?overview=false`).then(r => r.json()); const rt = r.routes?.[0]; if (rt) { homeEta = { min: Math.max(1, Math.round(rt.duration / 60)), km: rt.distance / 1000 }; renderSug(); } } catch {} }
+function renderSug() {
+  if (THEME !== 'pop' || S.nav || body.classList.contains('preview')) { hide('sug'); return; }
+  const h = new Date().getHours(), part = h < 12 ? 'pagi ni' : h < 15 ? 'tengah hari ni' : h < 19 ? 'petang ni' : 'malam ni';
+  const home = PLACES().find(x => x.k === 'home'), recent = getJ('jj_hist', [])[0], pr = nextPrayer();
+  let big;
+  if (home && !(S.pos && hav(S.pos, home.ll) < 300)) big = `<button class="c big" data-k="home"><span class="pk">${ICO(PI.spark, '#15133a', 12)}Cadangan</span><div><div class="t pop-d">Balik rumah</div><small>${homeEta ? `${homeEta.min} min · ${homeEta.km.toFixed(1)} km` : 'Kira laluan…'}</small></div></button>`;
+  else if (recent) big = `<button class="c big" data-k="recent"><span class="pk">${ICO(PI.clock, '#15133a', 12)}Terkini</span><div><div class="t pop-d">${esc(recent.name)}</div><small>Jom pergi lagi</small></div></button>`;
+  else big = `<button class="c big" data-k="sethome"><span class="pk">${ICO(PI.home, '#15133a', 12)}Mula di sini</span><div><div class="t pop-d">Tetapkan rumah</div><small>Cari alamat, tekan bintang</small></div></button>`;
+  const small = pr ? `<button class="c mint" data-k="pray"><span class="lab">${esc(pr.n)} ${esc(pr.at)}</span><div><div class="t pop-d" style="font-size:17px">Masjid terdekat</div><small>Waktu ikut JAKIM</small></div></button>`
+    : `<button class="c lil" data-k="saved"><span class="lab">Disimpan</span><div><div class="t pop-d" style="font-size:17px">Tempat kau</div><small>Rumah, kerja, kegemaran</small></div></button>`;
+  $('sug').innerHTML = `<div class="hd"><b>Untuk ${part}</b><span class="tag">ikut masa</span></div><div class="cards">${big}${small}</div>`;
+  $('sug').querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k;
+    if (k === 'home') setDest({ name: 'Rumah', addr: home.name, ll: home.ll }); else if (k === 'recent') setDest({ name: recent.name, addr: recent.addr, ll: recent.ll });
+    else if (k === 'sethome') $('q').focus(); else if (k === 'pray') nearby(CHIPS[0]); else if (k === 'saved') openSaved(); });
+  show('sug'); requestAnimationFrame(() => document.documentElement.style.setProperty('--sugh', $('sug').offsetHeight + 'px'));
+}
+new MutationObserver(() => body.classList.toggle('searching', !$('res').classList.contains('hide'))).observe($('res'), { attributes: true, attributeFilter: ['class'] });
+const navAct = id => document.querySelectorAll('#bnav button').forEach(b => b.classList.toggle('act', b.id === id));
+$('nvmap').onclick = () => { hide('profile'); navAct('nvmap'); if (S.pos) map.flyTo({ center: S.pos, zoom: 16, pitch: 45 }); };
+$('nvsaved').onclick = () => { hide('profile'); navAct('nvmap'); openSaved(); };
+$('nvmic').onclick = () => openCP(true);
+$('nvconv').onclick = () => openConvoy();
+$('nvprof').onclick = () => openProfile();
+
+// ===== Kad laluan (Pilihan JomJalan) =====
+function renderRouteSheet() {
+  const rs = S.routes; if (!rs.length) return; const sel = S.sel || 0, r = rs[sel], c = r.cost || routeCost(r);
+  const cheap = rs.reduce((m, x, i) => (x.cost?.total ?? 1e9) < (rs[m].cost?.total ?? 1e9) - .05 ? i : m, 0);
+  const lab = sel === 0 ? 'Pilihan JomJalan' : sel === cheap ? 'Termurah' : 'Laluan dipilih';
+  $('alts').innerHTML = `<div class="pick"><span class="pk">${ICO(PI.spark, '#15133a', 12)}${lab}</span><div class="big"><b class="pop-d">${fmtT(r.duration)}</b><span>${fmtD(r.distance)} · tiba ${clock(r.duration)}</span></div>
+    <p>~${rm(c.total)}${c.tollKm >= .05 ? ` · tol ~${rm(c.toll)}` : ' · tiada tol'} · minyak ${rm(c.fuel)}${(S.stops || []).length ? ` · ${S.stops.length} singgah` : ''}</p></div>`;
+  $('altpills').innerHTML = rs.map((x, i) => i === sel ? '' : `<button data-i="${i}">Lain: ${fmtT(x.duration)} · ${x.cost && x.cost.tollKm < .05 ? 'Tanpa tol' : '~' + rm(x.cost?.total || 0)}</button>`).join('');
+  $('altpills').querySelectorAll('button').forEach(b => b.onclick = () => selectRoute(+b.dataset.i));
+  const tot = Math.max(.01, c.total);
+  $('costbar').innerHTML = `<div class="bar"><span style="width:${100 * c.fuel / tot}%;background:#3b3ff5"></span><span style="width:${100 * c.toll / tot}%;background:#ffd426"></span></div><div class="lg"><span><i style="background:#3b3ff5"></i>Minyak ${rm(c.fuel)}</span><span><i style="background:#ffd426"></i>Tol ~${rm(c.toll)}</span></div>`;
+  $('bgo').textContent = `Jom gerak · ${fmtT(r.duration)}`;
+  $('savoid').checked = !!CAR.avoidToll; $('nstops').textContent = (S.stops || []).length ? `${S.stops.length} singgah` : 'Tambah';
+  $('costlbl').textContent = carLabel();
+  document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px');
+}
+$('savoid').onchange = () => { CAR.avoidToll = $('savoid').checked; setJ('jj_car', CAR); if (S.dest && S.pos) fetchRoutes(S.pos, S.dest.ll, true); };
+$('bplan').onclick = () => openPlan();
+
+// ===== Pelan perjalanan =====
+function openPlan() { if (!S.dest) return; show('plan', 'in-fade'); renderPlan(); }
+function renderPlan(res) {
+  const r = S.routes[S.sel], c = r?.cost, st = S.stops || [];
+  const stopRow = (n, t, sub, i) => `<div class="stopr"><span class="n pop-d">${n}</span><div><b>${esc(t)}</b><small>${esc(sub)}</small></div>${i != null ? `<button class="x" data-rm="${i}" aria-label="Buang singgahan">${ICO(PI.x, '#15133a', 14)}</button>` : ''}</div>`;
+  $('planin').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="plback" aria-label="Kembali">${ICO(PI.back, '#15133a', 18)}</button><span class="pl" style="background:#fff">${r ? 'Dikira' : 'Mengira…'}</span></div>
+    <h1 class="ttl pop-d" style="font-size:42px;margin-top:20px">Pelan<br>perjalanan</h1><p class="lead2" style="color:#15133a">Ke ${esc(S.dest.name)}${CV.code ? ` · konvoi ${esc(CV.code)}` : ''}</p>
+    <div class="tiles"><div class="tl" style="background:#3b3ff5;color:#fff"><b class="pop-d">${r ? fmtT(r.duration) : '–'}</b><span>masa memandu</span></div><div class="tl" style="background:#f9b8d9"><b class="pop-d">${c ? rm(c.total) : '–'}</b><span>minyak + tol</span></div><div class="tl" style="background:#15133a;color:#fff"><b class="pop-d">${st.length}</b><span>singgah</span></div></div>
+    ${stopRow(1, 'Mula: Lokasi kau', S.pos ? 'GPS semasa' : 'Menunggu GPS')}
+    ${st.map((x, i) => stopRow(i + 2, x.name, x.addr || 'Singgah', i)).join('')}
+    ${stopRow(st.length + 2, 'Tiba: ' + S.dest.name, r ? `Anggaran ${clock(r.duration)}` : '')}
+    <p class="lead2" style="color:#15133a;margin:8px 0 6px;font-weight:600">Tambah singgahan atas laluan</p>
+    <div class="adds"><button data-add="fuel">${ICO(PI.fuel, '#15133a', 14)} Minyak</button><button data-add="mosque">${ICO(PI.mosque, '#15133a', 14)} Masjid</button><button data-add="food">${ICO(PI.food, '#15133a', 14)} Makan</button><button data-add="toilet">Tandas</button></div>
+    <div id="planres">${res || ''}</div>
+    <div style="margin-top:auto;padding-top:12px"><button class="cta n" id="plgo">${CV.code ? 'Mula konvoi · hantar ke ahli' : 'Jom gerak'}</button></div>`;
+  $('plback').onclick = () => hide('plan');
+  $('planin').querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { S.stops.splice(+b.dataset.rm, 1); stopMarkers(); renderPlan(); await fetchRoutes(S.pos, S.dest.ll, true); renderPlan(); });
+  $('planin').querySelectorAll('[data-add]').forEach(b => b.onclick = async () => {
+    if (!S.routes[S.sel]) return toast('Tunggu laluan dikira dulu');
+    $('planres').innerHTML = '<p class="lead2" style="color:#15133a">Mencari atas laluan…</p>';
+    const items = await placeSearch({ cat: b.dataset.add, along: true, max_detour_min: 10 });
+    if (!items.length) { $('planres').innerHTML = '<p class="lead2" style="color:#15133a">Tiada tempat atas laluan. Cuba jenis lain.</p>'; return; }
+    $('planres').innerHTML = items.slice(0, 4).map((x, i) => `<button class="stopr" data-pick="${i}" style="width:100%;text-align:left"><span class="n pop-d">+</span><div><b>${esc(x.name)}</b><small>${x.detour != null ? `+${x.detour} min lencong · ${fmtD(x.ahead)} dari mula` : fmtD(x.dist)}${x.open === true ? ' · buka' : ''}</small></div></button>`).join('');
+    $('planres').querySelectorAll('[data-pick]').forEach(pk => pk.onclick = async () => { const x = items[+pk.dataset.pick]; S.stops = S.stops || []; S.stops.push({ name: x.name, addr: x.addr, ll: x.ll }); stopMarkers(); renderPlan('<p class="lead2" style="color:#15133a">Mengira semula…</p>'); await fetchRoutes(S.pos, S.dest.ll, true); renderPlan(); });
+  });
+  $('plgo').onclick = () => { if (!S.routes[S.sel]) return; hide('plan'); if (CV.code) convoySendDest(S.dest); startNav(false); };
+}
+
+// ===== Profil =====
+async function openProfile() {
+  const trips = (await tripAll() || []).filter(t => !t.demo), km = trips.reduce((a, t) => a + (t.route?.dist || 0), 0) / 1000, holes = +(localStorage.getItem('jj_holes') || 0);
+  const name = localStorage.getItem('jj_name') || 'Pemandu', car = CAR.carName || 'Kereta saya';
+  const prow = (ic, bg, t, sub, right, attr = '') => `<${right ? 'div' : 'button'} class="prow" ${attr}><span class="ic" style="background:${bg}">${ICO(PI[ic], '#15133a', 17)}</span><div><b>${t}</b><small>${sub}</small></div>${right || ICO(PI.chev, '#8b8aa3', 16)}</${right ? 'div' : 'button'}>`;
+  const tg = (id, on, lab) => `<input type="checkbox" class="tg" id="${id}" ${on ? 'checked' : ''} aria-label="${lab}">`;
+  $('profile').innerHTML = `<div class="hd"><div style="max-width:476px;margin:0 auto"><div style="display:flex;justify-content:space-between"><button class="cbtn" id="prback" aria-label="Kembali">${ICO(PI.back, '#fff', 18)}</button><button class="cbtn" id="prset" aria-label="Tetapan">${ICO(PI.gear, '#fff', 18)}</button></div>
+    <div style="display:flex;gap:14px;align-items:center;margin-top:16px"><span class="av pop-d">${esc(name.charAt(0).toUpperCase())}</span><div><div class="pop-d" style="font-size:28px;line-height:1">${esc(name)}</div><div style="font-size:13px;opacity:.7;margin-top:4px">${esc(car)} · loghat ${esc(DIAL[CAR.dialect] || 'Standard')}</div></div></div>
+    <div class="tiles"><div class="tl" style="background:#3b3ff5"><b class="pop-d">${km >= 100 ? Math.round(km).toLocaleString('ms-MY') : km.toFixed(1)}</b><span>km dipandu</span></div><div class="tl" style="background:rgba(255,255,255,.08)"><b class="pop-d">${trips.length}</b><span>perjalanan</span></div><div class="tl" style="background:#f9b8d9;color:#15133a"><b class="pop-d">${holes}</b><span>lubang dikesan</span></div></div></div></div>
+    <div class="rows">
+    ${prow('heart', '#a9ecc9', 'Tempat disimpan', `${PLACES().length} tempat`, '', 'id="prsaved"')}
+    ${prow('car', '#f9b8d9', 'Kereta saya', `${esc(car)} · ${CAR.cons} L/100km`, '', 'id="prcar"')}
+    ${prow('globe', '#e3e4ff', 'Loghat & nama', `${esc(DIAL[CAR.dialect] || 'Standard')} · ${esc(name)}`, '', 'id="prdial"')}
+    ${prow('vol', '#9a9cf7', 'Studio Suara', 'Rakaman suara sendiri & klon', '', 'id="prvoice"')}
+    ${prow('hole', '#f9b8d9', 'Kesan lubang automatik', 'Guna sensor gegaran', tg('tgpot', CAR.pot !== false, 'Kesan lubang automatik'))}
+    ${prow('coin', '#ffd426', 'Elak tol', 'Untuk semua laluan', tg('tgtoll', !!CAR.avoidToll, 'Elak tol'))}
+    ${prow('list', '#e3e4ff', 'Mod Uji Pandu', 'Log perjalanan untuk penalaan', tg('tgtest', CAR.test !== false, 'Mod Uji Pandu'))}
+    ${prow('up', '#f3f3f8', 'Log perjalanan', `${trips.length} perjalanan direkod`, '', 'id="prtrips"')}
+    ${prow('gear', '#f3f3f8', 'Tetapan lain', 'Tema, suara phone, kenalan WhatsApp', '', 'id="prmore"')}
+    <p style="font-size:12px;color:#6b6a85;margin:14px 0 0;line-height:1.5">JomJalan cuma kongsi lokasi kau kepada ahli bila kau dalam konvoi. Log Mod Uji disimpan dalam projek Supabase kau sendiri.</p>
+    <p style="font-size:11px;color:#8b8aa3;margin:8px 0 0">Versi ${APPV}</p></div>`;
+  show('profile', 'in-fade'); navAct('nvprof');
+  $('prback').onclick = () => { hide('profile'); navAct('nvmap'); };
+  $('prset').onclick = openSettings; $('prmore').onclick = openSettings;
+  $('prsaved').onclick = () => openSaved(); $('prvoice').onclick = () => $('openrec').click(); $('prtrips').onclick = () => $('opentrips').click();
+  $('prcar').onclick = () => openOnb(1, true); $('prdial').onclick = () => openOnb(2, true);
+  $('tgpot').onchange = e => { CAR.pot = e.target.checked; setJ('jj_car', CAR); };
+  $('tgtoll').onchange = e => { CAR.avoidToll = e.target.checked; setJ('jj_car', CAR); };
+  $('tgtest').onchange = e => { CAR.test = e.target.checked; setJ('jj_car', CAR); };
+}
+
+// ===== Mula guna =====
+const CARS = [['My', 'Perodua Myvi 1.5', 6.2, '#f9b8d9'], ['Ax', 'Perodua Axia', 5.0, '#a9ecc9'], ['Bz', 'Perodua Bezza', 5.4, '#e3e4ff'], ['Sg', 'Proton Saga', 6.0, '#ffd426'], ['Ps', 'Proton Persona', 6.2, '#cfe9ff'], ['X5', 'Proton X50', 6.4, '#9a9cf7'], ['X7', 'Proton X70', 7.6, '#ffd6a5'], ['Vi', 'Toyota Vios', 6.0, '#ffe3ea'], ['Ct', 'Honda City', 5.8, '#d7f5e3']];
+const OB = { step: 0, car: null, dial: null, name: '', single: false };
+function openOnb(step = 0, single = false) { OB.step = step; OB.single = single; OB.car = CARS.find(c => c[1] === CAR.carName) || null; OB.dial = CAR.dialect || 'ganu'; OB.name = localStorage.getItem('jj_name') || ''; show('onb', 'in-fade'); renderOnb(); }
+const SAMPLE_D = { ganu: 'Dalam 300 meter, belok kanan. Lubang ade depan tu, gi slow sikit deh.', kelate: 'Dalam tigo ratuh meter, belok kanae. Ado lubang depe tu, gi pelahe sikit.', utara: 'Dalam tiga ratus meter, belok kanan. Ada lubang depan tu, pi slow sikit.', standard: 'Dalam 300 meter, belok kanan. Ada lubang di hadapan, perlahan sedikit.' };
+function renderOnb() {
+  const s = OB.step, el = $('onb'); el.className = 'fpage s' + s + (s === 2 ? ' dark' : '');
+  const top = (dark) => `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="obback" aria-label="Kembali" style="${dark ? 'background:rgba(255,255,255,.08);border-color:transparent' : ''}">${ICO(PI.back, dark ? '#fff' : '#15133a', 18)}</button>${OB.single ? '' : `<button id="obskip" style="font-size:14px;font-weight:500;color:${dark ? 'rgba(255,255,255,.6)' : '#6b6a85'}">Langkau</button>`}</div>
+    ${OB.single ? '<div style="height:18px"></div>' : `<div style="margin-top:22px;font-size:12px;color:${dark ? 'rgba(255,255,255,.6)' : '#6b6a85'}">Langkah ${s} daripada 3</div><div class="stp">${[1, 2, 3].map(i => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div>`}`;
+  let h = '';
+  if (s === 0) {
+    h = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="pop-d" style="display:inline-flex;align-items:center;gap:8px;font-size:22px"><span style="width:26px;height:26px;border-radius:50%;background:#ffd426;display:grid;place-items:center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#15133a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 20V12a4 4 0 0 1 4-4h8M15 4l4 4-4 4"/></svg></span>jomjalan</span><button id="obskip" class="pl" style="border-color:rgba(255,255,255,.6);color:#fff">Langkau</button></div>
+      <div style="position:relative;flex:1;min-height:330px">
+        <div class="tilt" style="left:4px;top:24px;width:220px;transform:rotate(-5deg)"><b>Co-pilot</b> <span style="color:#6b6a85">baru tadi</span><div style="font-size:14px;font-weight:600;margin-top:6px">Mung doh bawok 2 jam. R&amp;R 8 km depan, nok rehat dok?</div></div>
+        <div class="tilt" style="right:0;top:140px;width:190px;transform:rotate(-8deg);background:#ffd426"><span class="pl" style="background:#15133a;color:#ffd426;height:24px">Lebuhraya</span> <span class="pl" style="background:#fff;height:24px;border-color:#15133a">Tanpa tol</span><div class="pop-d" style="font-size:26px;margin-top:8px">Jimat RM3</div><div style="font-size:12px">tol + minyak, dikira dulu</div></div>
+        <div class="tilt" style="left:0;top:248px;width:200px;transform:rotate(4deg);background:#f9b8d9;font-weight:600">Lubang 180 m depan</div>
+        <div class="tilt" style="right:4px;top:290px;width:150px;transform:rotate(-3deg);background:#a9ecc9;font-weight:600">Mak tertinggal 2.8 km</div>
+      </div>
+      <h1 class="pop-d" style="margin:0;font-size:50px;line-height:.95">Jalan kau,<br>cara kau.</h1>
+      <p style="margin:14px 0 22px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.85)">JomJalan bawa kau sampai, cakap loghat kau, kira tol sebelum bertolak, dan jaga geng konvoi kau.</p>
+      <button class="cta y" id="obnext">Jom mula</button>`;
+  } else if (s === 1) {
+    h = top(false) + `<h1 class="ttl pop-d">Kereta apa<br>kau bawak?</h1><p class="lead2">Kami guna ni untuk kira minyak dan tol setiap laluan.</p>
+      ${CARS.map((c, i) => `<button class="carrow ${OB.car && OB.car[1] === c[1] ? 'sel' : ''}" data-c="${i}"><span class="ab" style="background:${c[3]}">${c[0]}</span><div><b>${c[1]}</b><small>~${c[2]} L/100km · RON95</small></div>${OB.car && OB.car[1] === c[1] ? '<span class="pk2" style="background:#3b3ff5;color:#fff;border-color:#3b3ff5">Dipilih</span>' : '<span class="pk2">Pilih</span>'}</button>`).join('')}
+      <p style="font-size:12px;color:#6b6a85;text-align:center;margin:6px 0 14px">Anggaran penggunaan; boleh ubah dalam Tetapan.</p>
+      <button class="cta n" id="obnext">${OB.car ? 'Teruskan dengan ' + OB.car[1].split(' ').slice(1).join(' ') : 'Teruskan'}</button>`;
+  } else if (s === 2) {
+    const dn = OB.dial;
+    h = top(true) + `<h1 class="ttl pop-d" style="color:#fff">Ajar co-pilot<br>loghat kau</h1>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-top:14px">
+      <div class="bub l">Kau orang mana? Pilih loghat, dan beritahu nama panggilan kau.</div>
+      <div class="dchips">${Object.entries(DIAL).map(([k, n]) => `<button data-d="${k}" class="${k === dn ? 'sel' : ''}">${n}</button>`).join('')}</div>
+      <input id="obname" value="${esc(OB.name)}" placeholder="Nama panggilan" aria-label="Nama panggilan" style="height:48px;border-radius:99px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;padding:0 18px;font:500 16px Inter,sans-serif">
+      <div style="background:#3b3ff5;border-radius:18px 18px 18px 6px;padding:12px;margin-right:20px"><div style="font-size:13px;color:#fff;font-weight:500;margin-bottom:8px">Begini bunyi dia:</div>
+      <div style="background:#fff;border-radius:14px;padding:12px;color:#15133a"><div style="font-size:11px;color:#6b6a85">Contoh arahan</div><div style="font-size:15px;font-weight:600;line-height:1.4;margin-top:3px">"${esc(SAMPLE_D[dn])}"</div>
+      <button id="obplay" class="pl" style="margin-top:8px;border-color:#e3e3ee;background:#fff;color:#15133a">${ICO(PI.vol, '#15133a', 14)} Dengar</button></div></div></div>
+      <div style="margin-top:auto;padding-top:18px"><button class="cta y" id="obnext">Simpan loghat ni</button></div>`;
+  } else {
+    h = top(false) + `<h1 class="ttl pop-d">Satu langkah<br>lagi</h1><p class="lead2">JomJalan perlukan kebenaran ni untuk navigasi. Lokasi kau tak dikongsi tanpa izin kau.</p>
+      <div class="perm"><span class="ic" style="background:#e3e4ff">${ICO(PI.pin, '#15133a', 18)}</span><div><b>Lokasi tepat</b><small>Untuk navigasi dan amaran</small></div><span class="st" id="pmloc">Belum</span></div>
+      <div class="perm"><span class="ic" style="background:#ffd426">${ICO(PI.mic, '#15133a', 18)}</span><div><b>Mikrofon</b><small>Untuk cakap dengan co-pilot</small></div><span class="st" id="pmmic">Belum</span></div>
+      <div class="perm"><span class="ic" style="background:#f9b8d9">${ICO(PI.hole, '#15133a', 18)}</span><div><b>Sensor gerakan</b><small>Kesan lubang semasa memandu</small></div><span class="st ok">Sedia</span></div>
+      <div style="margin-top:auto;padding-top:18px"><button class="cta n" id="obperm">Benarkan & mula</button><button id="oblater" style="display:block;margin:12px auto 0;font-size:14px;color:#6b6a85;font-weight:500">Nanti dulu</button></div>`;
+  }
+  $('onbin').innerHTML = h;
+  const finish = () => { localStorage.setItem('jj_onb', '1'); hide('onb'); renderSug(); setPh(); greet(); };
+  const next = () => { if (OB.single) { hide('onb'); if (!$('profile').classList.contains('hide')) openProfile(); return; } OB.step++; if (OB.step > 3) finish(); else renderOnb(); };
+  if ($('obback')) $('obback').onclick = () => { if (OB.single || OB.step <= 0) { hide('onb'); return; } OB.step--; renderOnb(); };
+  if ($('obskip')) $('obskip').onclick = finish;
+  if (s === 0) $('obnext').onclick = next;
+  if (s === 1) { $('onbin').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { OB.car = CARS[+b.dataset.c]; renderOnb(); });
+    $('obnext').onclick = () => { if (OB.car) { CAR.carName = OB.car[1]; CAR.cons = OB.car[2]; setJ('jj_car', CAR); } next(); }; }
+  if (s === 2) { $('onbin').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { OB.name = $('obname').value; OB.dial = b.dataset.d; renderOnb(); });
+    $('obplay').onclick = () => { audioUnlock(); speak(SAMPLE_D[OB.dial]); };
+    $('obnext').onclick = () => { CAR.dialect = OB.dial; setJ('jj_car', CAR); const n = $('obname').value.trim(); if (n) localStorage.setItem('jj_name', n.slice(0, 16)); setPh(); next(); }; }
+  if (s === 3) {
+    $('oblater').onclick = finish;
+    $('obperm').onclick = async () => {
+      try { await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { enableHighAccuracy: true, timeout: 10000 })); $('pmloc').textContent = 'Dibenarkan'; $('pmloc').classList.add('ok'); } catch { $('pmloc').textContent = 'Ditolak'; }
+      try { const st = await navigator.mediaDevices.getUserMedia({ audio: true }); st.getTracks().forEach(t => t.stop()); $('pmmic').textContent = 'Dibenarkan'; $('pmmic').classList.add('ok'); } catch { $('pmmic').textContent = 'Ditolak'; }
+      setTimeout(finish, 700);
+    };
+  }
+}
+function greet() { const h = new Date().getHours(), n = localStorage.getItem('jj_name'); $('greet').textContent = (h < 12 ? 'Selamat pagi' : h < 15 ? 'Selamat tengah hari' : h < 19 ? 'Selamat petang' : 'Selamat malam') + (n ? ', ' + n : ''); }
+function setPh() { try { $('q').placeholder = { ganu: 'Nok gi mane?', kelate: 'Nok gi mano?', utara: 'Nak pi mana?', standard: 'Nak ke mana?' }[CAR.dialect] || 'Nak ke mana?'; } catch {} }
+
+// ===== Co-pilot: chat =====
+CP.sel = 0;
+const QUICK = ['Cari makan atas jalan', 'Bila sampai?', 'WhatsApp Mak ETA', 'Lapor polis'];
+function renderChat() {
+  const msgs = CP.hist.filter(m => !(m.role === 'user' && m.content.startsWith('[HASIL CARIAN]')));
+  let html = msgs.length ? '' : `<div class="bub l">${esc(HELLO[CAR.dialect] || HELLO.standard)}</div>`;
+  msgs.forEach((m, i) => {
+    if (m.role === 'user') { html += `<div class="bub r">${esc(m.content)}</div>`; return; }
+    let say = m.content; try { const j = JSON.parse(m.content.match(/\{[\s\S]*\}/)?.[0] || '{}'); say = j.say || say; } catch {}
+    const isLast = i === msgs.length - 1, opts = isLast && CP.results.length ? `<div class="opts">${CP.results.map((r, k) => `<button class="opt ${k === CP.sel ? 'sel' : ''}" data-o="${k}"><span class="rd"></span><div><b>${esc(r.name)}</b><small>${r.detour != null ? `+${r.detour} min lencong · ${fmtD(r.ahead)} depan` : fmtD(r.dist)}${r.open === true ? ' · buka' : r.open === false ? ' · tutup' : ''}</small></div></button>`).join('')}</div>` : '';
+    html += `<div class="bub l">${esc(say)}${opts}</div>`;
+  });
+  if (CP.busy) html += `<div class="bub l" style="opacity:.6">…</div>`;
+  $('cplog').innerHTML = html; $('cplog').scrollTop = 1e6;
+  $('cplog').querySelectorAll('[data-o]').forEach(b => b.onclick = () => { CP.sel = +b.dataset.o; renderChat(); });
+  $('cpquick').innerHTML = QUICK.map(q => `<button>${esc(q)}</button>`).join('');
+  $('cpquick').querySelectorAll('button').forEach(b => b.onclick = () => ask(b.textContent));
+  const r = CP.results[CP.sel];
+  if (r) { $('cpcta').textContent = `${S.nav ? 'Singgah' : 'Pergi ke'} ${r.name}`; show('cpcta'); $('cpcta').onclick = () => doAction({ type: S.nav ? 'stop' : 'go', index: CP.sel }); } else hide('cpcta');
+}
+
 // ===== Boot =====
+body.classList.add('idle');
+if (THEME === 'pop') { show('bnav'); renderSug(); setInterval(() => { renderSug(); loadPrayer(); }, 5 * 60e3); }
+greet();
+if (!localStorage.getItem('jj_onb')) setTimeout(() => openOnb(0), 300);
+try { $('q').placeholder = { ganu: 'Nok gi mane?', kelate: 'Nok gi mano?', utara: 'Nak pi mana?', standard: 'Nak ke mana?' }[CAR.dialect] || 'Nak ke mana?'; } catch {}
 startGPS();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
