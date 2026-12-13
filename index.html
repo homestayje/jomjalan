@@ -87,6 +87,7 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
   <button class="fab glass navonly" id="bconv" aria-label="Mod konvoi"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
   <button class="fab glass hide" id="bmute" aria-label="Suara"></button>
   <button class="fab glass hide" id="breport" aria-label="Lapor"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
+  <button class="fab glass" id="bchat" aria-label="Komuniti jalan"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><b id="chatbadge" class="hide">0</b></button>
   <button class="fab glass" id="bcenter" aria-label="Lokasi saya"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button>
 </div>
 
@@ -576,6 +577,28 @@ body.nav.t-pop #cp{bottom:0}
 #cpcta{width:100%;height:52px;border-radius:99px;background:#3b3ff5;color:#fff;font-weight:600;font-size:15px;margin:6px 0}
 body.t-pop #cpq{border-radius:99px}
 body.t-pop #dials{margin:6px 0 0}
+#bchat{position:relative}
+#chatbadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b5c;color:#fff;font:800 11px/20px Inter,system-ui;text-align:center;border:2px solid #fff}
+#chatbox{max-height:86vh;display:flex;flex-direction:column;width:100%;max-width:520px}
+.chhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.chhead h3{margin:0}.chhead small{opacity:.65;font-size:12px}
+.chx{width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.06);font-size:15px;color:inherit}
+#chlist{flex:1;min-height:180px;max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 2px 8px;overscroll-behavior:contain}
+.chempty{margin:auto;text-align:center;opacity:.6;font-size:13px;padding:24px 10px}
+.chm{display:flex;gap:9px;align-items:flex-start}
+.chm i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px Inter,system-ui;font-style:normal}
+.chm .bb{background:rgba(255,255,255,.85);border:1px solid rgba(0,0,0,.06);border-radius:4px 16px 16px 16px;padding:7px 11px;max-width:82%}
+.chm.me{flex-direction:row-reverse}.chm.me .bb{background:#3b3ff5;color:#fff;border-radius:16px 4px 16px 16px}
+.chm .bb b{font-size:12px;display:block}.chm .bb p{margin:2px 0 3px;font-size:14px;line-height:1.35;word-wrap:break-word}
+.chm .bb small{font-size:11px;opacity:.6}.chm .bb .rp{font-size:11px;opacity:.55;margin-left:6px;color:inherit;text-decoration:underline}
+#chquick{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+#chquick button{flex:none;height:34px;padding:0 12px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;font-size:12.5px;font-weight:600;color:#15133a}
+#chdrive{font-size:12px;background:#fff6d6;color:#6b5200;border-radius:10px;padding:7px 10px;margin:2px 0 6px}
+.chform{display:flex;gap:8px;align-items:center}
+.chform input{flex:1;height:48px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;padding:0 16px;font-size:15px;color:#15133a}
+.chform input:disabled{opacity:.5}
+#chsend{width:48px;height:48px;border-radius:50%;background:#3b3ff5;color:#fff;display:grid;place-items:center;flex:none}
+.chname{font-size:12px;opacity:.7;margin-top:8px}.chname button{font-weight:700;text-decoration:underline;color:inherit;font-size:12px}
 </style>
 <div id="sug" class="hide"></div>
 <nav id="bnav" class="hide" aria-label="Navigasi utama">
@@ -589,6 +612,14 @@ body.t-pop #dials{margin:6px 0 0}
 <div id="profile" class="fpage hide"></div>
 <div id="plan" class="fpage hide"><div class="in" id="planin"></div></div>
 <div id="garage" class="fpage hide" style="background:#f3f3f8;color:#15133a"><div class="in" id="garagein"></div></div>
+<div id="mchat" class="sheetm hide"><div class="box glass" id="chatbox">
+  <div class="chhead"><div><h3>Komuniti jalan</h3><small id="chsub">Pengguna JomJalan dalam 15 km</small></div><button class="chx" id="chclose" aria-label="Tutup">✕</button></div>
+  <div id="chlist"><div class="chempty">Memuatkan…</div></div>
+  <div id="chquick"></div>
+  <div id="chdrive" class="hide">Sedang memandu: guna butang pantas sahaja. Taip bila berhenti, atau minta penumpang.</div>
+  <div class="chform"><input id="chin" maxlength="200" placeholder="Tanya atau kongsi keadaan jalan…" enterkeyhint="send"><button id="chsend" aria-label="Hantar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
+  <div class="chname">Nama dipaparkan: <button id="chnamebtn"></button></div>
+</div></div>
 <div id="msaved" class="sheetm hide"><div class="box glass" id="savedbox"></div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -682,7 +713,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.12.0-3d';
+const APPV = '0.13.0-chat';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -848,13 +879,21 @@ function renderResults(items, empty, chip) {
   $('res').innerHTML = items.map((it, i) => `<button data-i="${i}">${ic}<span><b>${esc(it.name)}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></span></button>`).join('');
   $('res').querySelectorAll('button').forEach(b => b.onclick = () => setDest(items[+b.dataset.i]));
 }
+// Carian dihadkan ke Malaysia: kotak sempadan + tapis kod negara MY
+const MYBOX = [99.6, 0.85, 119.3, 7.4], KL = [101.6869, 3.139];
+const inMY = c => c && c[0] > MYBOX[0] && c[0] < MYBOX[2] && c[1] > MYBOX[1] && c[1] < MYBOX[3];
+async function geoMY(q, c, limit) {
+  const b = inMY(c) ? c : KL;
+  const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${b[1]}&lon=${b[0]}&bbox=${MYBOX.join(',')}&limit=${Math.min(limit * 3, 25)}`).then(r => r.json());
+  return (r.features || []).filter(f => (f.properties.countrycode || '').toUpperCase() === 'MY').slice(0, limit);
+}
 async function search(q) {
   const seq = ++qSeq, c = S.pos || [map.getCenter().lng, map.getCenter().lat];
   show('res', 'in-up'); $('res').innerHTML = '<div class="msg">Mencari…</div>';
   try {
-    const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${c[1]}&lon=${c[0]}&limit=7`).then(r => r.json());
+    const fs = await geoMY(q, c, 8);
     if (seq !== qSeq) return;
-    renderResults((r.features || []).map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties) + (f.properties.country && f.properties.country !== 'Malaysia' ? `, ${f.properties.country}` : ''), ll: f.geometry.coordinates })), 'Tiada hasil. Cuba nama lain.');
+    renderResults(fs.map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties), ll: f.geometry.coordinates })), 'Tiada hasil di Malaysia. Cuba ejaan lain atau tambah nama bandar (cth. "Dataran Shah Alam").');
   } catch { if (seq === qSeq) $('res').innerHTML = '<div class="msg">Gagal mencari. Semak internet.</div>'; }
 }
 
@@ -1441,7 +1480,7 @@ async function doAction(a) {
     case 'stop': { const it = CP.results[a.index]; if (!it) return; if (S.nav) return routeVia(it); return setDest(it); }
     case 'go': { let it = a.index != null ? CP.results[a.index] : null;
       if (!it && a.query) { const c = S.pos || [map.getCenter().lng, map.getCenter().lat];
-        try { const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(a.query)}&lat=${c[1]}&lon=${c[0]}&limit=1`).then(r => r.json()); const f = r.features?.[0];
+        try { const f = (await geoMY(a.query, c, 1))[0];
           if (f) it = { name: f.properties.name || a.query, addr: addrOf(f.properties), ll: f.geometry.coordinates }; } catch {} }
       if (!it) return; if (S.nav) endNav(false); hide('cp'); return setDest(it); }
     case 'whatsapp': {
@@ -2139,6 +2178,107 @@ function renderGarage() {
     if (!$('profile').classList.contains('hide')) openProfile();
   };
 }
+
+// ===== Komuniti jalan (chat ikut kawasan) =====
+const CH = { msgs: [], seen: +(localStorage.getItem('jj_chseen') || 0), ch: null, open: false, road: null, roadAt: null, R: 15000 };
+const CHQUICK = ['Kenapa jem kat sini?', 'Ada roadblock ke depan?', 'Polis / JPJ je', 'Kemalangan depan, slow', 'Jalan lancar 👍', 'Air naik / banjir', 'Ada kerja jalan'];
+const chName = () => { try { return localStorage.getItem('jj_name') || ''; } catch { return ''; } };
+const chColor = d => COLORS[[...String(d)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const ago = t => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? 'baru tadi' : s < 3600 ? Math.floor(s / 60) + ' min lalu' : Math.floor(s / 3600) + ' jam lalu'; };
+function chNear(m) {
+  if (m.dev === DEV) return true;
+  const ll = [m.lng, m.lat], me = S.pos || [map.getCenter().lng, map.getCenter().lat];
+  if (hav(me, ll) <= CH.R) return true;
+  if (S.nav && S.coords?.length) { const n = S.coords.length, st = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += st) if (hav(S.coords[i], ll) < 1500) return true; }
+  return false;
+}
+async function chLoad() {
+  if (!SB) return;
+  const me = S.pos || [map.getCenter().lng, map.getCenter().lat], d = 0.6;
+  const since = new Date(Date.now() - 3 * 3600e3).toISOString();
+  const { data, error } = await SB.from('jomjalan_chat').select('id,created_at,dev,name,text,lat,lng,road')
+    .gt('created_at', since).gte('lat', me[1] - d).lte('lat', me[1] + d).gte('lng', me[0] - d).lte('lng', me[0] + d)
+    .order('created_at', { ascending: false }).limit(100);
+  if (error) { $('chlist').innerHTML = '<div class="chempty">Gagal memuat chat. Semak internet.</div>'; return; }
+  const ids = new Set(CH.msgs.map(m => m.id));
+  CH.msgs = CH.msgs.concat((data || []).filter(m => !ids.has(m.id))).sort((a, b) => a.id - b.id);
+  chRender(); chBadge();
+}
+function chSub() {
+  if (!SB || CH.ch) return;
+  CH.ch = SB.channel('jomjalan-chat').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'jomjalan_chat' }, ({ new: m }) => {
+    if (!m || CH.msgs.some(x => x.id === m.id)) return;
+    CH.msgs.push(m); if (CH.msgs.length > 300) CH.msgs.shift();
+    if (!chNear(m)) return;
+    if (CH.open) { chRender(); chMarkSeen(); }
+    else if (m.dev !== DEV) { chBadge(); toast(`💬 ${m.name}: ${m.text.slice(0, 60)}`); }
+  }).subscribe();
+}
+function chVisible() { return CH.msgs.filter(chNear); }
+function chBadge() {
+  const n = chVisible().filter(m => m.id > CH.seen && m.dev !== DEV).length, b = $('chatbadge');
+  b.textContent = n > 9 ? '9+' : n; b.classList.toggle('hide', !n);
+}
+function chMarkSeen() { const v = chVisible(); if (v.length) { CH.seen = Math.max(CH.seen, v[v.length - 1].id); try { localStorage.setItem('jj_chseen', CH.seen); } catch {} } chBadge(); }
+function chRender() {
+  const v = chVisible(), me = S.pos;
+  $('chlist').innerHTML = v.length ? v.map(m => `<div class="chm${m.dev === DEV ? ' me' : ''}"><i style="background:${chColor(m.dev)}">${esc(initial(m.name))}</i><div class="bb"><b>${esc(m.dev === DEV ? 'Awak' : m.name)}</b><p>${esc(m.text)}</p><small>${esc(m.road ? m.road + ' · ' : '')}${me ? fmtD(hav(me, [m.lng, m.lat])) + ' · ' : ''}${ago(m.created_at)}</small>${m.dev === DEV ? '' : `<button class="rp" data-r="${m.id}">Lapor</button>`}</div></div>`).join('')
+    : '<div class="chempty">Belum ada mesej berdekatan dalam 3 jam terakhir.<br>Tanya keadaan jalan, pengguna JomJalan sekitar akan nampak.</div>';
+  $('chlist').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chReport(+b.dataset.r, b));
+  const l = $('chlist'); l.scrollTop = l.scrollHeight;
+}
+async function chRoad() {
+  if (!S.pos) return null;
+  if (CH.roadAt && hav(CH.roadAt, S.pos) < 250) return CH.road;
+  try { const r = await fetch(`${CFG.reverse}?lon=${S.pos[0]}&lat=${S.pos[1]}`).then(r => r.json()); const p = r.features?.[0]?.properties;
+    CH.road = p ? (p.street || p.name || p.city || null) : null; CH.roadAt = S.pos.slice(); } catch {}
+  return CH.road ? String(CH.road).slice(0, 60) : null;
+}
+function chAskName() {
+  const n = (prompt('Nama yang dipaparkan dalam komuniti (maks 20 huruf):', chName()) || '').trim().slice(0, 20);
+  if (n) { try { localStorage.setItem('jj_name', n); } catch {} }
+  $('chnamebtn').textContent = chName() || 'Tetapkan nama';
+  return chName();
+}
+async function chSend(text) {
+  text = String(text || '').trim().slice(0, 200);
+  if (!text) return;
+  if (!SB) return toast('Sambungan gagal dimuat');
+  if (!S.pos) return toast('Lokasi belum dikesan, chat perlukan GPS');
+  if (!inMY(S.pos)) return toast('Komuniti hanya untuk lokasi dalam Malaysia');
+  const name = chName() || chAskName(); if (!name) return;
+  $('chsend').disabled = true;
+  const road = await chRoad();
+  const { data, error } = await SB.from('jomjalan_chat').insert({ dev: DEV, name, text, lat: +S.pos[1].toFixed(4), lng: +S.pos[0].toFixed(4), road }).select('id,created_at,dev,name,text,lat,lng,road').maybeSingle();
+  $('chsend').disabled = false;
+  if (error) return toast(/cepat/.test(error.message) ? 'Tunggu sekejap sebelum hantar lagi' : /sejam/.test(error.message) ? 'Had 30 mesej sejam dicapai' : 'Gagal hantar, cuba lagi');
+  $('chin').value = '';
+  if (data && !CH.msgs.some(x => x.id === data.id)) { CH.msgs.push(data); chRender(); chMarkSeen(); }
+}
+async function chReport(id, btn) {
+  if (!confirm('Lapor mesej ini sebagai tidak sesuai/palsu? Mesej disorok selepas 3 laporan.')) return;
+  const { error } = await SB.from('jomjalan_chat_reports').insert({ msg_id: id, dev: DEV });
+  btn.textContent = error ? 'Sudah dilapor' : 'Dilapor'; btn.disabled = true;
+}
+function chDriving() { return S.nav && (S.speed || 0) * 3.6 > 8 && !S.sim; }
+function openChat() {
+  CH.open = true; show('mchat'); const b = $('chatbox'); b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up');
+  const drv = chDriving();
+  $('chin').disabled = drv; $('chdrive').classList.toggle('hide', !drv);
+  $('chnamebtn').textContent = chName() || 'Tetapkan nama';
+  $('chsub').textContent = S.nav ? 'Dalam 15 km dan sepanjang laluan awak' : 'Pengguna JomJalan dalam 15 km';
+  chRender(); chMarkSeen(); chLoad(); chSub();
+}
+function closeChat() { CH.open = false; hide('mchat'); }
+$('chquick').innerHTML = CHQUICK.map((q, i) => `<button data-q="${i}">${esc(q)}</button>`).join('');
+$('chquick').querySelectorAll('button').forEach(b => b.onclick = () => chSend(CHQUICK[+b.dataset.q]));
+$('bchat').onclick = openChat; $('chclose').onclick = closeChat;
+$('mchat').onclick = e => { if (e.target.id === 'mchat') closeChat(); };
+$('chsend').onclick = () => chSend($('chin').value);
+$('chin').onkeydown = e => { if (e.key === 'Enter') chSend($('chin').value); };
+$('chnamebtn').onclick = chAskName;
+setTimeout(() => { chSub(); chLoad(); }, 4000);
+setInterval(() => { if (!CH.open) chBadge(); }, 30000);
 
 // ===== Boot =====
 body.classList.add('idle');
