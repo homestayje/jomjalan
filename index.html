@@ -579,6 +579,12 @@ body.nav.t-pop #cp{bottom:0}
 body.t-pop #cpq{border-radius:99px}
 body.t-pop #dials{margin:6px 0 0}
 #bchat{position:relative}
+.avbox{background:#fff;border:1.5px solid #15133a;border-radius:20px;padding:14px;margin:14px 0 4px}
+.avbox p{font-size:13px;color:#4b4a66;margin:6px 0 8px;line-height:1.4}
+.avpill{font-size:10.5px;font-weight:800;background:#3b3ff5;color:#fff;border-radius:99px;padding:2px 8px}
+.avtip{display:block;font-size:11.5px;color:#6b6a85;margin-top:8px;line-height:1.35}
+.avmsg{font-size:13px;background:#eef0ff;border-radius:12px;padding:10px 12px;margin:4px 0;color:#15133a}.avmsg.err{background:#ffe3ea;color:#a3123a}
+.avbar{height:8px;border-radius:99px;background:#d8dbff;margin-top:8px;overflow:hidden}.avbar i{display:block;height:100%;background:#3b3ff5;border-radius:99px;transition:width .6s}
 body.map-lukis #map::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;opacity:.28;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 #profile .tiles.t4,.tiles.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
 .tiles.t4 .tl{border-radius:14px;padding:9px 8px}.tiles.t4 .tl b{display:block;font-size:18px}.tiles.t4 .tl span{font-size:10.5px;opacity:.85}
@@ -780,7 +786,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.15.1';
+const APPV = '0.16.0-avatar';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 if (/[?&]dbg=1/.test(location.search)) window.__map = map;
@@ -2045,7 +2051,7 @@ async function openProfile() {
   show('profile', 'in-fade'); navAct('nvprof');
   $('prback').onclick = () => { hide('profile'); stopPreview(); navAct('nvmap'); };
   $('predit').onclick = openPEdit; $('prpub').onclick = () => openPCard(PID || 'x'); $('prbk').onclick = openBackup; $('prgar').onclick = () => openGarage();
-  requestAnimationFrame(() => preview3d($('prcv'), CAR.body || 'hatch', CAR.color || '#ff4d6d'));
+  requestAnimationFrame(() => preview3d($('prcv'), CAR.body || 'hatch', CAR.color || '#ff4d6d', CAR.glb && CAR.useGlb !== false ? { url: CAR.glb, rot: CAR.glbRot || 0 } : null));
   $('prset').onclick = openSettings; $('prmore').onclick = openSettings;
   $('prsaved').onclick = () => openSaved(); $('prvoice').onclick = () => $('openrec').click(); $('prtrips').onclick = () => $('opentrips').click();
   $('prcar').onclick = () => openGarage(); $('prdial').onclick = () => openOnb(2, true);
@@ -2187,8 +2193,62 @@ function makeCar(type, color) {
   return g;
 }
 function lights(scene) { const T = window.THREE; scene.add(new T.HemisphereLight('#ffffff', '#b9bcd6', .95)); const d = new T.DirectionalLight('#ffffff', .85); d.position.set(3, 8, 5); scene.add(d); }
+// --- Avatar kereta sendiri: pemuat GLB ringkas (tanpa Draco/meshopt) ---
+const GLB = { cache: {}, LEN: 4.2 };
+async function loadGLB(url) {
+  if (GLB.cache[url]) return GLB.cache[url];
+  const p = (async () => {
+    const T = window.THREE, buf = await fetch(url).then(r => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); });
+    const dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('bukan GLB');
+    let off = 12, gj = null, bin = null;
+    while (off < buf.byteLength) { const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true), s = off + 8;
+      if (type === 0x4E4F534A) gj = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, s, len))); else if (type === 0x004E4942) bin = buf.slice(s, s + len); off = s + len; }
+    if (!gj) throw new Error('GLB rosak');
+    if ((gj.extensionsRequired || []).length) throw new Error('Format GLB tak disokong: ' + gj.extensionsRequired.join(','));
+    const NC = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, CT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
+    const acc = i => { const a = gj.accessors[i], bv = gj.bufferViews[a.bufferView], C = CT[a.componentType], n = NC[a.type], bpe = C.BYTES_PER_ELEMENT;
+      const start = (bv.byteOffset || 0) + (a.byteOffset || 0), stride = bv.byteStride || n * bpe;
+      let out; if (stride === n * bpe) out = new C(bin, start, a.count * n);
+      else { out = new C(a.count * n); const v = new DataView(bin); const rd = { 5120: 'getInt8', 5121: 'getUint8', 5122: 'getInt16', 5123: 'getUint16', 5125: 'getUint32', 5126: 'getFloat32' }[a.componentType];
+        for (let k = 0; k < a.count; k++) for (let c = 0; c < n; c++) out[k * n + c] = v[rd](start + k * stride + c * bpe, true); }
+      return { arr: out, n, norm: !!a.normalized }; };
+    const texCache = {}, tex = ti => { if (texCache[ti]) return texCache[ti]; const t = gj.textures[ti], img = gj.images[t.source]; const tx = new T.Texture();
+      if (img.bufferView != null) { const bv = gj.bufferViews[img.bufferView], u = URL.createObjectURL(new Blob([new Uint8Array(bin, bv.byteOffset || 0, bv.byteLength)], { type: img.mimeType || 'image/png' }));
+        const im = new Image(); im.onload = () => { tx.image = im; tx.needsUpdate = true; map.triggerRepaint && map.triggerRepaint(); }; im.src = u; }
+      tx.flipY = false; tx.encoding = T.sRGBEncoding; return (texCache[ti] = tx); };
+    const mats = (gj.materials || []).map(m => { const pb = m.pbrMetallicRoughness || {}, f = pb.baseColorFactor || [1, 1, 1, 1];
+      const mt = new T.MeshStandardMaterial({ color: new T.Color(f[0], f[1], f[2]), roughness: .62, metalness: .05, flatShading: true, side: m.doubleSided ? T.DoubleSide : T.FrontSide });
+      if (pb.baseColorTexture) mt.map = tex(pb.baseColorTexture.index); return mt; });
+    const root = new T.Group();
+    const build = (ni, parent) => { const nd = gj.nodes[ni], o = new T.Group();
+      if (nd.matrix) o.applyMatrix4(new T.Matrix4().fromArray(nd.matrix)); else { if (nd.translation) o.position.fromArray(nd.translation); if (nd.rotation) o.quaternion.fromArray(nd.rotation); if (nd.scale) o.scale.fromArray(nd.scale); }
+      if (nd.mesh != null) for (const pr of gj.meshes[nd.mesh].primitives) { if (pr.mode != null && pr.mode !== 4) continue; const g = new T.BufferGeometry();
+        const at = { POSITION: 'position', NORMAL: 'normal', TEXCOORD_0: 'uv', COLOR_0: 'color' };
+        for (const [k, nm] of Object.entries(at)) if (pr.attributes[k] != null) { const a = acc(pr.attributes[k]); g.setAttribute(nm, new T.BufferAttribute(a.arr, a.n, a.norm)); }
+        if (pr.indices != null) g.setIndex(new T.BufferAttribute(acc(pr.indices).arr, 1));
+        if (!g.attributes.normal) g.computeVertexNormals();
+        const mt = pr.material != null ? mats[pr.material] : new T.MeshStandardMaterial({ color: '#cccccc', flatShading: true });
+        if (g.attributes.color) mt.vertexColors = true; o.add(new T.Mesh(g, mt)); }
+      (nd.children || []).forEach(c => build(c, o)); parent.add(o); };
+    const scn = gj.scenes?.[gj.scene || 0]; (scn ? scn.nodes : gj.nodes.map((_, i) => i)).forEach(n => build(n, root));
+    // normalkan: panjang 4.2 m, roda atas tanah, pusat di tengah
+    root.updateMatrixWorld(true); const bb = new T.Box3().setFromObject(root), sz = bb.getSize(new T.Vector3()), ctr = bb.getCenter(new T.Vector3());
+    const wrap = new T.Group(); root.position.set(-ctr.x, -bb.min.y, -ctr.z); wrap.add(root);
+    const len = Math.max(sz.x, sz.z) || 1; if (sz.x > sz.z) root.parent.rotation.y = 0; wrap.scale.setScalar(GLB.LEN / len);
+    wrap.userData.alongX = sz.x > sz.z; return wrap;
+  })();
+  GLB.cache[url] = p; p.catch(() => delete GLB.cache[url]); return p;
+}
+// Kereta pengguna: avatar GLB jika ada, kalau tak bentuk generik
+function carObject(o) {
+  o = o || {}; const T = window.THREE;
+  if (o.glbObj) { const g = new T.Group(), c = o.glbObj.clone(true); g.add(c); g.rotation.y = ((o.rot || 0) + (o.glbObj.userData.alongX ? 0 : 90)) * Math.PI / 180 - Math.PI / 2; return g; }
+  return makeCar(o.body || 'hatch', o.color || '#ff4d6d');
+}
+const carLen = glb => glb ? GLB.LEN : BODY[CAR.body || 'hatch'].L;
+
 // --- di atas peta (custom layer) ---
-const C3 = { on: false, car: null, scene: null };
+const C3 = { on: false, car: null, scene: null, glb: false };
 function car3dLayer() {
   return { id: 'car3d', type: 'custom', renderingMode: '3d',
     onAdd(m, gl) { const T = window.THREE; this.cam = new T.Camera(); this.scene = new T.Scene(); lights(this.scene);
@@ -2196,7 +2256,7 @@ function car3dLayer() {
     render(gl, matrix) {
       if (!PK.cur || !C3.car) return; const T = window.THREE;
       const mc = maplibregl.MercatorCoordinate.fromLngLat(PK.cur, 0), lat = PK.cur[1] * Math.PI / 180;
-      const mpp = 40075016.686 * Math.cos(lat) / (512 * Math.pow(2, map.getZoom())), len = BODY[CAR.body || 'hatch'].L;
+      const mpp = 40075016.686 * Math.cos(lat) / (512 * Math.pow(2, map.getZoom())), len = carLen(C3.glb);
       const k = Math.max(1, 66 * mpp / len), s = mc.meterInMercatorCoordinateUnits() * k;
       const rot = new T.Matrix4().makeRotationAxis(new T.Vector3(1, 0, 0), Math.PI / 2), yaw = new T.Matrix4().makeRotationY(Math.PI - (PK.curH || 0) * Math.PI / 180);
       const l = new T.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new T.Vector3(s, -s, s)).multiply(rot).multiply(yaw);
@@ -2205,7 +2265,9 @@ function car3dLayer() {
     } };
 }
 function setCar3d() { if (!C3.scene && !map.getLayer('car3d')) return; const sc = C3.scene || map.getLayer('car3d')?.implementation?.scene; if (!sc) return;
-  if (C3.car) sc.remove(C3.car); C3.car = makeCar(CAR.body || 'hatch', CAR.color || '#ff4d6d'); sc.add(C3.car); map.triggerRepaint(); }
+  const put = (obj, glb) => { if (C3.car) sc.remove(C3.car); C3.car = obj; C3.glb = glb; sc.add(obj); map.triggerRepaint(); };
+  put(makeCar(CAR.body || 'hatch', CAR.color || '#ff4d6d'), false);
+  if (CAR.glb && CAR.useGlb !== false) loadGLB(CAR.glb).then(o => put(carObject({ glbObj: o, rot: CAR.glbRot || 0 }), true)).catch(() => {}); }
 function enable3dCar() {
   if (!window.THREE || CAR.car3d === false) return;
   try { if (!map.getLayer('car3d')) map.addLayer(car3dLayer()); C3.on = true; puckEl.style.visibility = 'hidden'; } catch { C3.on = false; puckEl.style.visibility = ''; }
@@ -2213,8 +2275,8 @@ function enable3dCar() {
 function disable3dCar() { try { if (map.getLayer('car3d')) map.removeLayer('car3d'); } catch {} C3.on = false; C3.car = null; C3.scene = null; puckEl.style.visibility = ''; }
 // --- pratonton berpusing (Garaj / mula guna) ---
 const PV = { rd: null, raf: 0 };
-function preview3d(canvas, type, color) {
-  try { preview3dGL(canvas, type, color); } catch { stopPreview(); try { preview2d(canvas, type, color); } catch {} }
+function preview3d(canvas, type, color, glb) {
+  try { preview3dGL(canvas, type, color, glb); } catch { stopPreview(); try { preview2d(canvas, type, color); } catch {} }
 }
 // Ganti 2D bila telefon/emulator tiada WebGL (cth. BlueStacks): lukis kereta pandangan sisi
 function preview2d(canvas, type, color) {
@@ -2235,48 +2297,102 @@ function preview2d(canvas, type, color) {
   for (const cx of [x0 + L * .22, x0 + L * .78]) { g.fillStyle = '#15133a'; g.beginPath(); g.arc(cx, base, r, 0, Math.PI * 2); g.fill(); g.fillStyle = '#d9d9e6'; g.beginPath(); g.arc(cx, base, r * .45, 0, Math.PI * 2); g.fill(); }
   canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = null;
 }
-function preview3dGL(canvas, type, color) {
+function preview3dGL(canvas, type, color, glb) {
   const T = window.THREE; if (!T || !canvas) throw new Error('tiada three');
   if (PV.rd) { PV.rd.dispose(); cancelAnimationFrame(PV.raf); }
   const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200;
   const rd = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rd.setSize(w, h, false); PV.rd = rd;
   const sc = new T.Scene(); lights(sc); const cam = new T.PerspectiveCamera(30, w / h, .1, 100);
-  const car = makeCar(type, color); sc.add(car);
-  const shadow = new T.Mesh(new T.CircleGeometry(BODY[type].L * .62, 32), new T.MeshBasicMaterial({ color: '#15133a', transparent: true, opacity: .12 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005; shadow.scale.set(.62, 1, 1); sc.add(shadow);
-  const d = BODY[type].L * 1.75; let ang = .9, drag = null;
+  let car = makeCar(type, color); sc.add(car); const L0 = glb ? GLB.LEN : BODY[type].L;
+  if (glb && glb.url) { car.visible = false; loadGLB(glb.url).then(o => { if (PV.rd !== rd) return; sc.remove(car); car = carObject({ glbObj: o, rot: glb.rot || 0 }); sc.add(car); }).catch(() => { car.visible = true; }); }
+  const shadow = new T.Mesh(new T.CircleGeometry(L0 * .62, 32), new T.MeshBasicMaterial({ color: '#15133a', transparent: true, opacity: .12 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005; shadow.scale.set(.62, 1, 1); sc.add(shadow);
+  const d = L0 * 1.75; let ang = .9, drag = null;
   canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
   canvas.onpointermove = e => { if (drag != null) { ang -= (e.clientX - drag) * .012; drag = e.clientX; } };
   canvas.onpointerup = () => { drag = null; };
-  const step = () => { if (drag == null) ang += .006; cam.position.set(Math.sin(ang) * d, d * .42, Math.cos(ang) * d); cam.lookAt(0, .6, 0); shadow.rotation.z = ang * 0; car.rotation.y = 0; rd.render(sc, cam); PV.raf = requestAnimationFrame(step); };
+  const step = () => { if (drag == null) ang += .006; cam.position.set(Math.sin(ang) * d, d * .42, Math.cos(ang) * d); cam.lookAt(0, .6, 0); rd.render(sc, cam); PV.raf = requestAnimationFrame(step); };
   step();
 }
 function stopPreview() { cancelAnimationFrame(PV.raf); PV.raf = 0; }
 
 // ===== Garaj (skrin) =====
-const GA = { body: null, color: null, car: null };
+const GA = { body: null, color: null, car: null, glb: null, rot: 0, use: true, job: null };
 function openGarage() {
   GA.body = CAR.body || 'hatch'; GA.color = CAR.color || '#ff4d6d'; GA.car = CARS.find(c => c[1] === CAR.carName) || null;
-  show('garage', 'in-fade'); renderGarage();
+  GA.glb = CAR.glb || null; GA.rot = CAR.glbRot || 0; GA.use = CAR.useGlb !== false;
+  show('garage', 'in-fade'); renderGarage(); avResume();
+}
+// --- Avatar AI: upload gambar -> model 3D ---
+const AVFN = () => `${SB_URL}/functions/v1/jomjalan-avatar`;
+async function avCall(body) {
+  const r = await fetch(AVFN(), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON }, body: JSON.stringify({ secret: SECRET, ...body }) });
+  let j = {}; try { j = await r.json(); } catch {} if (!r.ok) { const e = new Error(j.detail || j.error || ('HTTP ' + r.status)); e.code = j.error; throw e; } return j;
+}
+async function photoJpeg(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const s = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); if (Math.min(c.width, c.height) < 256) throw new Error('Gambar terlalu kecil');
+  return c.toDataURL('image/jpeg', .86);
+}
+async function avUpload(file) {
+  try {
+    GA.job = { status: 'uploading', progress: 0 }; avPaint();
+    if (!PID) await profSync(true); if (!PID) throw new Error('Profil belum disegerak, semak internet');
+    const image = await photoJpeg(file), j = await avCall({ action: 'create', image });
+    GA.job = { id: j.id, status: 'running', progress: 0 }; try { localStorage.setItem('jj_avjob', j.id); } catch {} avPaint(); avPoll();
+  } catch (e) { GA.job = { status: 'failed', error: e.code === 'nokey' ? 'Ciri ini belum diaktifkan (kunci AI 3D belum dipasang).' : String(e.message || e) }; avPaint(); }
+}
+function avResume() { let id = null; try { id = localStorage.getItem('jj_avjob'); } catch {} if (id && (!GA.job || GA.job.id !== id)) { GA.job = { id, status: 'running', progress: 0 }; avPaint(); avPoll(); } }
+async function avPoll() {
+  clearTimeout(GA.t); const id = GA.job?.id; if (!id) return;
+  try { const j = await avCall({ action: 'status', id }); if (GA.job?.id !== id) return; GA.job = { id, ...j };
+    if (j.status === 'done') { try { localStorage.removeItem('jj_avjob'); } catch {}
+      GA.glb = j.model_url; GA.rot = 0; GA.use = true; CAR.glb = GA.glb; CAR.glbRot = 0; CAR.useGlb = true; setJ('jj_car', CAR); profSync();
+      toast('Avatar kereta siap!'); if (!$('garage').classList.contains('hide')) renderGarage(); try { setCar3d(); } catch {} return; }
+    if (j.status === 'failed') { try { localStorage.removeItem('jj_avjob'); } catch {} avPaint(); return; }
+  } catch {}
+  avPaint(); GA.t = setTimeout(avPoll, 5000);
+}
+function avPaint() {
+  const el = $('avjob'); if (!el) return; const j = GA.job;
+  if (!j) { el.innerHTML = ''; return; }
+  if (j.status === 'failed') { el.innerHTML = `<div class="avmsg err">${esc(j.error || 'Gagal menjana avatar')}. Cuba gambar lain: satu kereta, sudut depan-sisi, cahaya terang.</div>`; return; }
+  if (j.status === 'done') { el.innerHTML = ''; return; }
+  const pc = j.status === 'uploading' ? 3 : Math.max(5, j.progress || 0);
+  el.innerHTML = `<div class="avmsg">${j.status === 'uploading' ? 'Menghantar gambar…' : 'AI sedang membina model 3D kereta awak… (1–3 minit, boleh tutup skrin ni)'}<div class="avbar"><i style="width:${pc}%"></i></div></div>`;
 }
 function renderGarage() {
   $('garagein').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="gaback" aria-label="Kembali">${ICO(PI.back, '#15133a', 18)}</button><b style="font-size:16px">Garaj</b><span style="width:44px"></span></div>
     <div class="gstage"><canvas id="gacanvas" aria-label="Pratonton kereta 3D, seret untuk pusing"></canvas><span class="ghint">Seret untuk pusing</span></div>
-    <h1 class="ttl pop-d" style="font-size:28px;margin-top:16px">${esc(GA.car ? GA.car[1] : BODY[GA.body].n)}</h1>
+    <h1 class="ttl pop-d" style="font-size:28px;margin-top:16px">${GA.glb && GA.use ? 'Avatar saya' : esc(GA.car ? GA.car[1] : BODY[GA.body].n)}</h1>
     <p class="lead2">${BODY[GA.body].n}${GA.car ? ` · ~${GA.car[2]} L/100km` : ''}</p>
-    <div class="glab">Warna</div><div class="gcol">${CARCOLORS.map(c => `<button data-col="${c}" class="${c === GA.color ? 'sel' : ''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div>
+    <div class="avbox"><div style="display:flex;align-items:center;gap:8px"><b>Avatar kereta saya</b><span class="avpill">AI · Beta</span></div>
+      <p>Upload gambar kereta awak sendiri. AI tukar jadi model 3D low-poly untuk peta, profil dan konvoi.</p>
+      ${GA.glb ? `<label class="srow2" style="margin:6px 0"><span>Guna avatar saya</span><input type="checkbox" class="tg" id="gause" ${GA.use ? 'checked' : ''}></label>
+        <div style="display:flex;gap:8px;margin-bottom:8px"><button class="pl pebtn" id="garot">Pusing arah 90°</button><button class="pl pebtn" id="gadel" style="color:#e0244a;border-color:#e0244a">Buang avatar</button></div>` : ''}
+      <div id="avjob"></div>
+      <label class="cta y" style="display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;margin-top:6px">${ICO('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', '#15133a', 18)}${GA.glb ? 'Jana semula dari gambar' : 'Upload gambar kereta'}<input type="file" id="gafile" accept="image/*" hidden></label>
+      <small class="avtip">Tip: satu kereta sahaja, sudut depan-sisi, cahaya terang, latar tak serabut. Had 3 avatar sebulan.</small></div>
+    ${GA.glb && GA.use ? '' : `<div class="glab">Warna</div><div class="gcol">`}${GA.glb && GA.use ? '' : CARCOLORS.map(c => `<button data-col="${c}" class="${c === GA.color ? 'sel' : ''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('') + '</div>'}
     <div class="glab">Jenis badan</div><div class="gbody">${Object.entries(BODY).map(([k, b]) => `<button data-b="${k}" class="${k === GA.body ? 'sel' : ''}">${b.n}</button>`).join('')}</div>
     <div class="glab">Model (untuk kira minyak)</div><div class="gmodel">${CARS.map((c, i) => `<button data-m="${i}" class="${GA.car && GA.car[1] === c[1] ? 'sel' : ''}">${esc(c[1].replace(/^(Perodua|Proton|Toyota|Honda) /, ''))}</button>`).join('')}</div>
     <label class="srow2" style="margin-top:8px"><span>Kereta 3D atas peta</span><input type="checkbox" class="tg" id="ga3d" ${CAR.car3d !== false ? 'checked' : ''}></label>
     <p style="font-size:12px;color:#6b6a85;margin:10px 0 0">Model generik ikut jenis badan, bukan model rasmi pengeluar.</p>
     <div style="margin-top:auto;padding-top:16px"><button class="cta n" id="gasave">Simpan kereta</button></div>`;
-  preview3d($('gacanvas'), GA.body, GA.color);
-  $('gaback').onclick = () => { stopPreview(); hide('garage'); };
+  preview3d($('gacanvas'), GA.body, GA.color, GA.glb && GA.use ? { url: GA.glb, rot: GA.rot } : null);
+  avPaint();
+  $('gafile').onchange = e => { const f = e.target.files?.[0]; if (f) avUpload(f); };
+  if ($('gause')) $('gause').onchange = e => { GA.use = e.target.checked; renderGarage(); };
+  if ($('garot')) $('garot').onclick = () => { GA.rot = (GA.rot + 90) % 360; renderGarage(); };
+  if ($('gadel')) $('gadel').onclick = () => { if (!confirm('Buang avatar kereta ni? Awak boleh jana semula nanti (ikut had bulanan).')) return; GA.glb = null; GA.use = false; renderGarage(); };
+  $('gaback').onclick = () => { stopPreview(); clearTimeout(GA.t); hide('garage'); };
   $('garagein').querySelectorAll('[data-col]').forEach(b => b.onclick = () => { GA.color = b.dataset.col; renderGarage(); });
   $('garagein').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { GA.body = b.dataset.b; renderGarage(); });
   $('garagein').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { GA.car = CARS[+b.dataset.m]; GA.body = GA.car[4] || GA.body; renderGarage(); });
   $('gasave').onclick = () => {
     CAR.body = GA.body; CAR.color = GA.color; CAR.car3d = $('ga3d').checked; if (GA.car) { CAR.carName = GA.car[1]; CAR.cons = GA.car[2]; }
-    setJ('jj_car', CAR); stopPreview(); hide('garage'); toast('Kereta disimpan');
+    CAR.glb = GA.glb || null; CAR.glbRot = GA.rot || 0; CAR.useGlb = !!GA.use;
+    setJ('jj_car', CAR); stopPreview(); hide('garage'); toast('Kereta disimpan'); profSync();
     if (CAR.car3d) { enable3dCar(); setCar3d(); } else disable3dCar();
     if (!$('profile').classList.contains('hide')) openProfile();
   };
@@ -2286,7 +2402,7 @@ function renderGarage() {
 const SECRET = (() => { try { let s = localStorage.getItem('jj_secret'); if (!s) { const a = new Uint8Array(18); crypto.getRandomValues(a); s = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('jj_secret', s); } return s; } catch { return null; } })();
 let PID = (() => { try { return localStorage.getItem('jj_pid'); } catch { return null; } })();
 const PROFS = {};
-const PCOLS = 'pid,name,area,bio,avatar,color,photo,car_name,car_body,car_color,km,trips,holes,convoys,voice,helpful,created_at';
+const PCOLS = 'pid,name,area,bio,avatar,color,photo,car_name,car_body,car_color,car_glb,car_glb_rot,km,trips,holes,convoys,voice,helpful,created_at';
 const AVEMO = ['😎', '🧔', '👩', '🧕', '👨‍🦱', '👵', '🐯', '🦅', '🐢', '🏍️', '🚗', '🌴', '⭐', '🔥', '⚡', '☕'];
 const AVCOL = ['#3b3ff5', '#ffd426', '#f9b8d9', '#a9ecc9', '#9a9cf7', '#ff8a3d', '#15133a', '#ff4d6d'];
 const LEVELS = [[0, 'Pemandu Baru'], [50, 'Pengembara'], [300, 'Perantau'], [1000, 'Raja Jalan'], [5000, 'Legenda Lebuhraya']];
@@ -2318,7 +2434,7 @@ async function profSync(now) {
   if (!now) { clearTimeout(profT); profT = setTimeout(() => profSync(true), 1500); return PID; }
   const pr = myProf(), st = await localStats();
   const body = { name: localStorage.getItem('jj_name') || 'Pemandu', area: pr.area || '', bio: pr.bio || '', avatar: pr.avatar || '', color: pr.color || '', photo: pr.photo || '',
-    car_name: CAR.carName || 'Kereta', car_body: CAR.body || 'hatch', car_color: CAR.color || '#ff4d6d', ...st };
+    car_name: CAR.carName || 'Kereta', car_body: CAR.body || 'hatch', car_color: CAR.color || '#ff4d6d', car_glb: CAR.glb && CAR.useGlb !== false ? CAR.glb : '', car_glb_rot: CAR.glbRot || 0, ...st };
   const { data, error } = await SB.rpc('jomjalan_profile_save', { p_secret: SECRET, p: body });
   if (error || !data) return null;
   PID = data; try { localStorage.setItem('jj_pid', PID); } catch {}
@@ -2395,7 +2511,7 @@ async function openPCard(pid) {
     ${statTiles(p)}${badgesHTML(p)}
     <button class="sbtn" id="pcclose">Tutup</button>`;
   $('pcclose').onclick = closePCard;
-  if ($('pccv')) requestAnimationFrame(() => preview3d($('pccv'), p.car_body, p.car_color || '#3b3ff5'));
+  if ($('pccv')) requestAnimationFrame(() => preview3d($('pccv'), p.car_body, p.car_color || '#3b3ff5', p.car_glb ? { url: p.car_glb, rot: p.car_glb_rot || 0 } : null));
 }
 function closePCard() { hide('mpcard'); stopPreview(); }
 $('mpcard').onclick = e => { if (e.target.id === 'mpcard') closePCard(); };
@@ -2418,12 +2534,14 @@ function openBackup() {
     if (!confirm(`Guna profil "${data.name}" dalam telefon ini? Profil semasa telefon ini akan diganti.`)) return;
     try { localStorage.setItem('jj_secret', s); localStorage.setItem('jj_pid', data.pid); localStorage.setItem('jj_name', data.name); } catch {}
     setJ('jj_prof', { area: data.area || '', bio: data.bio || '', avatar: data.avatar || '', color: data.color || '', photo: data.photo || '' });
+    if (data.car_glb) { CAR.glb = data.car_glb; CAR.glbRot = data.car_glb_rot || 0; CAR.useGlb = true; }
     if (data.car_body) { CAR.body = data.car_body; CAR.color = data.car_color || CAR.color; CAR.carName = data.car_name || CAR.carName; setJ('jj_car', CAR); }
     toast('Profil dipulihkan'); setTimeout(() => location.reload(), 700);
   };
 }
 $('mbackup').onclick = e => { if (e.target.id === 'mbackup') hide('mbackup'); };
 setTimeout(() => profSync(true), 3500);
+setTimeout(() => { try { avResume(); } catch {} }, 6000);
 
 // ===== Komuniti jalan (chat ikut kawasan) =====
 const CH = { msgs: [], seen: +(localStorage.getItem('jj_chseen') || 0), ch: null, open: false, road: null, roadAt: null, R: 15000 };
