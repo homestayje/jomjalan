@@ -68,6 +68,7 @@ body.nav .maplibregl-ctrl-attrib,body.preview .maplibregl-ctrl-attrib{display:no
     <div id="srow">
       <input id="q" type="search" placeholder="Nak ke mana?" autocomplete="off" enterkeyhint="search" aria-label="Cari destinasi">
       <button id="clr" class="ibtn hide" aria-label="Kosongkan"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button id="bset" class="ibtn" aria-label="Tetapan kereta"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <div id="chips"></div>
   </div>
@@ -82,6 +83,7 @@ body.nav .fabs{bottom:calc(132px + var(--sb))}
 body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 </style>
 <div class="fabs">
+  <button class="fab glass" id="bconv" aria-label="Mod konvoi"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M16 14.2a5.5 5.5 0 0 1 6 5.8"/></svg></button>
   <button class="fab glass hide" id="bmute" aria-label="Suara"></button>
   <button class="fab glass hide" id="breport" aria-label="Lapor"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg></button>
   <button class="fab glass" id="bcenter" aria-label="Lokasi saya"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button>
@@ -109,6 +111,7 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
   <div id="shead"><div><h2 id="dname">Destinasi</h2><div id="daddr"></div></div>
     <button class="ibtn" id="bcancel" aria-label="Batal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="alts"></div>
+  <button id="costset">Kos dikira untuk: <span id="costlbl"></span> · Ubah</button>
   <button id="bgo">Jom Gerak <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button id="bdemo">Cuba demo pemanduan</button>
 </div>
@@ -167,7 +170,88 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
 </div></div>
 <div id="toast" class="glass hide"></div>
 
+<style>
+/* settings, convoy, alerts */
+.sheetm{position:fixed;inset:0;z-index:9;background:rgba(15,25,45,.28);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.sheetm .box{width:100%;max-width:600px;border-radius:30px;padding:20px 18px calc(18px + var(--sb));background:rgba(255,255,255,.86);max-height:88vh;overflow-y:auto}
+.sheetm h3{margin:0 0 4px;font-size:22px;font-weight:800;letter-spacing:-.4px}
+.sheetm .lead{color:var(--mute);font-size:14px;font-weight:600;margin:0 0 16px}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:6px}
+.fld input,.fld select{width:100%;height:50px;border-radius:16px;border:1px solid rgba(15,30,60,.1);background:#fff;padding:0 14px;font:700 16px "Plus Jakarta Sans",sans-serif;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.seg button{height:56px;border-radius:16px;background:#fff;border:2px solid transparent;font-weight:700;font-size:14px;line-height:1.2}
+.seg button small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.seg button.sel{border-color:var(--a1);background:#f2f6ff}
+.tog{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fff;margin-bottom:14px}
+.tog div{flex:1}.tog b{display:block;font-size:15px}.tog small{color:var(--mute);font-size:13px;font-weight:600}
+.tog input{width:48px;height:28px;accent-color:var(--a1)}
+.pbtn{width:100%;height:56px;border-radius:18px;background:var(--grad);color:#fff;font-weight:800;font-size:17px;box-shadow:0 10px 24px rgba(80,90,255,.3)}
+.sbtn{width:100%;height:50px;margin-top:10px;border-radius:16px;background:rgba(15,30,60,.06);font-weight:800}
+.note{font-size:12px;color:var(--soft);font-weight:600;margin-top:12px;line-height:1.45}
+.alt .cost{display:block;margin-top:6px;font-size:13px;font-weight:700;color:var(--ink)}
+.alt .cost small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+.alt em.g{color:var(--green);background:rgba(18,161,80,.1)}
+.alt em.p{color:#a34cff;background:rgba(163,76,255,.1)}
+#costset{display:block;margin:-6px 0 12px;font-size:12px;font-weight:700;color:var(--a1)}
+#cpill{position:fixed;z-index:5;left:12px;top:calc(var(--cpt,170px) + var(--st));border-radius:999px;padding:6px 14px 6px 6px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:13px}
+body.nav #cpill{--cpt:128px}
+#cpill .dots{display:flex}
+#cpill .dots i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;margin-left:-8px;display:grid;place-items:center;color:#fff;font-size:11px;font-style:normal;font-weight:800}
+#cpill .dots i:first-child{margin-left:0}
+.mem{display:grid;place-items:center}
+.mem i{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:800;font-style:normal;font-size:14px;box-shadow:0 4px 12px rgba(31,53,99,.3)}
+.mem span{margin-top:3px;font-size:11px;font-weight:800;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:9px;white-space:nowrap}
+#mlist{margin:4px 0 14px}
+#mlist div{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(15,30,60,.06);font-weight:700}
+#mlist i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-style:normal;font-size:12px;font-weight:800}
+#mlist small{margin-left:auto;color:var(--mute);font-weight:700}
+#code{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;padding:14px;border-radius:18px;background:#fff;margin-bottom:12px}
+#alert{position:fixed;z-index:7;left:10px;right:10px;max-width:600px;margin:0 auto;top:calc(116px + var(--st));border-radius:22px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:800;background:rgba(255,255,255,.88)}
+#alert i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+#alert small{display:block;color:var(--mute);font-weight:700;font-size:13px}
+#alert .act{margin-left:auto;flex:none;height:40px;padding:0 14px;border-radius:12px;background:var(--grad);color:#fff;font-weight:800;font-size:14px}
+#phchip{position:fixed;z-index:4;left:14px;bottom:calc(214px + var(--sb));border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:var(--mute);display:flex;align-items:center;gap:6px}
+#phchip b{width:8px;height:8px;border-radius:50%;background:var(--green)}
+</style>
+<div id="mset" class="sheetm hide"><div class="box glass">
+  <h3>Kereta saya</h3>
+  <p class="lead">Untuk kira kos minyak setiap laluan</p>
+  <span class="fld"><span>Jenis minyak</span></span>
+  <div class="seg" id="fuelseg"></div>
+  <label class="fld" style="margin-top:14px"><span>Penggunaan minyak (liter / 100 km)</span><input id="fcons" type="number" inputmode="decimal" step="0.1" min="2" max="30"></label>
+  <label class="fld"><span>Kadar tol anggaran (RM / km lebuhraya)</span><input id="frate" type="number" inputmode="decimal" step="0.01" min="0" max="1"></label>
+  <label class="tog"><div><b>Kesan lubang automatik</b><small>Guna sensor gegaran phone semasa navigasi</small></div><input id="fpot" type="checkbox"></label>
+  <button class="pbtn" id="fsave">Simpan</button>
+  <p class="note" id="fnote"></p>
+</div></div>
+
+<div id="mconv" class="sheetm hide"><div class="box glass">
+  <div id="cjoin">
+    <h3>Mod Konvoi</h3>
+    <p class="lead">Nampak kereta keluarga atau kawan secara live, dan dapat amaran bila ada yang tertinggal</p>
+    <label class="fld"><span>Nama awak (dipaparkan kepada ahli)</span><input id="cname" maxlength="16" placeholder="cth. Abang Long"></label>
+    <button class="pbtn" id="ccreate">Cipta konvoi baru</button>
+    <label class="fld" style="margin-top:18px"><span>Atau masukkan kod konvoi</span><input id="cjcode" maxlength="5" placeholder="cth. K7Q2M" style="text-transform:uppercase;letter-spacing:3px"></label>
+    <button class="sbtn" id="cjoinb">Sertai</button>
+  </div>
+  <div id="cin" class="hide">
+    <h3>Konvoi aktif</h3>
+    <p class="lead">Kongsi kod atau link ni kepada ahli</p>
+    <div id="code">-----</div>
+    <button class="pbtn" id="cshare">Kongsi link konvoi</button>
+    <div id="mlist"></div>
+    <button class="sbtn" id="cleave" style="color:var(--red)">Keluar konvoi</button>
+  </div>
+  <button class="sbtn" id="cclose">Tutup</button>
+</div></div>
+
+<button id="cpill" class="glass hide" aria-label="Konvoi"><span class="dots"></span><span id="ctext">Konvoi</span></button>
+<div id="alert" class="glass hide"></div>
+<div id="phchip" class="glass hide"><b></b>Pengesan lubang aktif</div>
+
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 // ===== Config (tukar ke server sendiri untuk production) =====
@@ -235,6 +319,12 @@ map.on('load', () => {
   map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: L, paint: { 'line-color': '#ffffff', 'line-width': 13 } }, firstSymbol);
   map.addLayer({ id: 'route-l', type: 'line', source: 'route', layout: L, paint: { 'line-width': 8,
     'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#3d7bff', 1, '#7a5cff'] } }, firstSymbol);
+  map.addSource('pot', { type: 'geojson', data: fc([]) });
+  map.addLayer({ id: 'pot-l', type: 'circle', source: 'pot', minzoom: 12.5, paint: {
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, 3, 17, 8],
+    'circle-color': ['match', ['get', 's'], 3, '#e11d48', 2, '#ff7a1a', '#f5b400'],
+    'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-opacity': .9 } }, firstSymbol);
+  map.on('moveend', potLoadSoon); potLoadSoon();
   map.on('click', 'alts-l', e => { const i = e.features[0]?.properties?.i; if (i != null) selectRoute(+i); });
   loadReports();
 });
@@ -325,8 +415,8 @@ async function search(q) {
 }
 
 // ===== Destination & routes =====
-async function setDest(d) {
-  S.dest = d; hide('res'); $('q').blur(); $('q').value = d.name; $('clr').classList.remove('hide');
+async function setDest(d, fromConvoy) {
+  S.dest = d; if (!fromConvoy) convoySendDest(d); hide('res'); $('q').blur(); $('q').value = d.name; $('clr').classList.remove('hide');
   destMk.setLngLat(d.ll).addTo(map);
   $('dname').textContent = d.name; $('daddr').textContent = d.addr || '';
   $('alts').innerHTML = '<div class="alt"><b>…</b><span>Mengira laluan</span></div>';
@@ -336,13 +426,22 @@ async function setDest(d) {
   await fetchRoutes(S.pos, d.ll, true);
 }
 async function fetchRoutes(from, to, alternatives) {
-  const url = `${CFG.router}${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true&alternatives=${alternatives}`;
-  const r = await fetch(url).then(r => r.json()).catch(() => null);
-  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan tak dijumpai'); if (!S.nav) $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
-  S.routes = r.routes; S.sel = 0;
+  const base = `${CFG.router}${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true`;
+  const get = u => fetch(u).then(r => r.json()).then(r => r.code === 'Ok' ? r.routes : []).catch(() => []);
+  const [main, free] = await Promise.all([get(`${base}&alternatives=${alternatives}`), alternatives ? get(`${base}&exclude=toll`) : Promise.resolve([])]);
+  let routes = [...main];
+  for (const f of free.slice(0, 1)) if (!routes.some(r => Math.abs(r.distance - f.distance) < 150 && Math.abs(r.duration - f.duration) < 60)) routes.push(f);
+  if (!routes.length) { toast('Laluan tak dijumpai'); if (!S.nav) $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
+  routes.forEach(r => r.cost = routeCost(r));
+  S.routes = routes; S.sel = 0;
   if (!S.nav) {
-    $('alts').innerHTML = r.routes.map((rt, i) => `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}</span>${i ? '' : '<em>Terpantas</em>'}</button>`).join('');
+    const cheap = routes.reduce((m, r, i) => r.cost.total < routes[m].cost.total - .05 ? i : m, 0);
+    $('alts').innerHTML = routes.map((rt, i) => {
+      const c = rt.cost, tags = [i === 0 ? '<em>Terpantas</em>' : '', i === cheap && i !== 0 ? '<em class="g">Termurah</em>' : '', c.tollKm < .05 ? '<em class="p">Tanpa tol</em>' : ''].join(' ');
+      return `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}</span>
+        <span class="cost">~${rm(c.total)}<small>${c.tollKm >= .05 ? `Tol ~${rm(c.toll)} · ` : ''}Minyak ${rm(c.fuel)}</small></span>${tags}</button>`; }).join('');
     $('alts').querySelectorAll('.alt').forEach(b => b.onclick = () => selectRoute(+b.dataset.i));
+    $('costlbl').textContent = carLabel();
     document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px');
   }
   selectRoute(0, !S.nav);
@@ -374,6 +473,7 @@ function loadRouteForNav(rt) {
 }
 async function startNav(demo) {
   const rt = S.routes[S.sel]; if (!rt) return;
+  if (!demo) potStart();
   if (demo && !S.pos) S.pos = rt.geometry.coordinates[0];
   S.nav = true; S.follow = true; loadRouteForNav(rt);
   body.classList.remove('preview'); body.classList.add('nav');
@@ -387,7 +487,7 @@ async function startNav(demo) {
   if (demo) startSim(); else navTick();
 }
 function endNav(arrived) {
-  S.nav = false; stopSim();
+  S.nav = false; stopSim(); potStop(); hide('alert');
   body.classList.remove('nav');
   ['banner','navbar','speed','bmute','breport','bthen'].forEach(hide);
   show('top', 'in-down'); $('bcenter').classList.remove('on');
@@ -450,6 +550,7 @@ function navTick() {
 
   if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
 
+  convoyNav(along); potWarn();
   if (remain < 25) { speak('Anda telah tiba di destinasi.'); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
 }
 
@@ -562,6 +663,192 @@ function addReportMarker(rep) {
 // TODO production: hantar ke backend (cth. Supabase + realtime) supaya semua pengguna nampak
 function saveReport(rep) { try { const a = JSON.parse(localStorage.getItem('jj_reports') || '[]'); a.push(rep); localStorage.setItem('jj_reports', JSON.stringify(a.slice(-200))); } catch {} }
 function loadReports() { try { const t0 = Date.now() - 6*3600e3; JSON.parse(localStorage.getItem('jj_reports') || '[]').filter(r => r.t > t0).forEach(addReportMarker); } catch {} }
+
+
+// ===== Tetapan kereta & Kos Sebenar Perjalanan =====
+// Harga minyak: siaran media MOF, 10–16 Dis 2026. Kemas kini setiap minggu (APM).
+const FUELS = { ron95s: { n: 'RON95 BUDI95', p: 1.99 }, ron95: { n: 'RON95 tanpa subsidi', p: 3.42 }, ron97: { n: 'RON97', p: 3.75 }, diesel: { n: 'Diesel', p: 4.37 } };
+const FUEL_DATE = '10–16 Dis 2026';
+const CAR = Object.assign({ fuel: 'ron95s', cons: 7.0, rate: 0.12, pot: true }, (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}'); } catch { return {}; } })());
+const rm = v => 'RM' + (Math.round(v * 10) / 10).toFixed(2);
+const carLabel = () => `${FUELS[CAR.fuel].n} · ${CAR.cons} L/100km`;
+function routeCost(rt) {
+  const steps = rt.legs.flatMap(l => l.steps);
+  const tollM = steps.reduce((a, st) => a + ((st.intersections || []).some(x => (x.classes || []).includes('toll')) ? st.distance : 0), 0);
+  const fuel = rt.distance / 1000 / 100 * CAR.cons * FUELS[CAR.fuel].p;
+  const toll = Math.round(tollM / 1000 * CAR.rate * 10) / 10;
+  return { fuel, toll, tollKm: tollM / 1000, total: fuel + toll };
+}
+function openSettings() {
+  $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
+  $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
+  $('fnote').textContent = `Harga minyak ikut MOF (${FUEL_DATE}). Tol ialah anggaran ikut jarak lebuhraya bertol, bukan harga tepat plaza tol.`;
+  show('mset'); const b = $('mset').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up');
+}
+$('bset').onclick = openSettings; $('costset').onclick = openSettings;
+$('mset').onclick = e => { if (e.target.id === 'mset') hide('mset'); };
+$('fsave').onclick = () => {
+  CAR.fuel = $('fuelseg').querySelector('.sel')?.dataset.k || CAR.fuel;
+  CAR.cons = Math.min(30, Math.max(2, parseFloat($('fcons').value) || 7));
+  CAR.rate = Math.min(1, Math.max(0, parseFloat($('frate').value) || 0));
+  CAR.pot = $('fpot').checked;
+  try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
+  hide('mset'); toast('Tetapan disimpan');
+  if (S.dest && S.pos && !S.nav) fetchRoutes(S.pos, S.dest.ll, true);
+};
+
+// ===== Supabase =====
+const SB = (() => { try { return window.supabase.createClient('https://fbbxgfuclfettjhwqvwm.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZiYnhnZnVjbGZldHRqaHdxdndtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzA0NTUsImV4cCI6MjExMTQ0NjQ1NX0.zUhiTgZJqW-uSS1VhAFvqBPiXnw145zr-hkth2klXfw',
+  { auth: { persistSession: false } }); } catch { return null; } })();
+const DEV = (() => { try { let d = localStorage.getItem('jj_dev'); if (!d) { d = Math.random().toString(36).slice(2, 12); localStorage.setItem('jj_dev', d); } return d; } catch { return Math.random().toString(36).slice(2, 12); } })();
+
+// ===== Mod Konvoi =====
+const COLORS = ['#3d7bff', '#ff4d5e', '#12a150', '#ff7a1a', '#a34cff', '#0ea5b7', '#e0a800', '#db2777'];
+const CV = { code: null, ch: null, members: {}, markers: {}, warned: {}, color: COLORS[Math.floor(Math.random() * COLORS.length)], timer: null };
+const initial = n => (n || '?').trim().charAt(0).toUpperCase();
+function openConvoy() {
+  try { $('cname').value = localStorage.getItem('jj_name') || ''; } catch {}
+  $('cjoin').classList.toggle('hide', !!CV.code); $('cin').classList.toggle('hide', !CV.code);
+  renderMembers(); show('mconv'); const b = $('mconv').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up');
+}
+$('bconv').onclick = openConvoy; $('cpill').onclick = openConvoy;
+$('cclose').onclick = () => hide('mconv');
+$('mconv').onclick = e => { if (e.target.id === 'mconv') hide('mconv'); };
+const myName = () => { const n = $('cname').value.trim() || 'Saya'; try { localStorage.setItem('jj_name', n); } catch {} return n; };
+$('ccreate').onclick = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += a[Math.floor(Math.random() * a.length)]; joinConvoy(c, myName()); };
+$('cjoinb').onclick = () => { const c = $('cjcode').value.trim().toUpperCase(); if (c.length !== 5) return toast('Kod konvoi 5 huruf'); joinConvoy(c, myName()); };
+$('cshare').onclick = async () => {
+  const url = `${location.origin}${location.pathname}?k=${CV.code}`, text = `Jom konvoi guna JomJalan! Kod: ${CV.code}`;
+  try { if (navigator.share) { await navigator.share({ title: 'Konvoi JomJalan', text, url }); return; } } catch { return; }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Link disalin'); } catch { toast(url); }
+};
+$('cleave').onclick = () => leaveConvoy();
+function joinConvoy(code, name) {
+  if (!SB) return toast('Sambungan konvoi gagal dimuat');
+  if (CV.ch) leaveConvoy(true);
+  CV.code = code; CV.name = name; CV.members = {}; CV.warned = {};
+  CV.ch = SB.channel('jomjalan-konvoi-' + code, { config: { presence: { key: DEV }, broadcast: { self: false } } });
+  CV.ch.on('presence', { event: 'sync' }, () => {
+    const st = CV.ch.presenceState(); CV.members = {};
+    for (const [k, arr] of Object.entries(st)) if (k !== DEV && arr[0]) CV.members[k] = arr[arr.length - 1];
+    drawMembers(); renderMembers();
+  });
+  CV.ch.on('presence', { event: 'join' }, ({ key, newPresences }) => { if (key !== DEV && newPresences[0] && !CV.members[key]) toast(`${newPresences[0].name} sertai konvoi`); });
+  CV.ch.on('presence', { event: 'leave' }, ({ key, leftPresences }) => { if (key !== DEV && leftPresences[0]) toast(`${leftPresences[0].name} keluar konvoi`); });
+  CV.ch.on('broadcast', { event: 'dest' }, ({ payload }) => {
+    if (!payload?.ll || S.nav) return;
+    showAlert('#3d7bff', svgI('<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z"/>', 20), `${esc(payload.by)} set destinasi`, esc(payload.name), 'Ikut', () => setDest({ name: payload.name, addr: payload.addr || '', ll: payload.ll }, true), 9000);
+  });
+  CV.ch.subscribe(st => { if (st === 'SUBSCRIBED') { pushPresence(); toast(`Konvoi ${code} aktif`); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') toast('Sambungan konvoi terputus, cuba lagi'); });
+  clearInterval(CV.timer); CV.timer = setInterval(pushPresence, 3000);
+  $('code').textContent = code; $('cjoin').classList.add('hide'); $('cin').classList.remove('hide');
+  updatePill(); renderMembers();
+  try { history.replaceState(null, '', `${location.pathname}?k=${code}`); } catch {}
+}
+function leaveConvoy(silent) {
+  clearInterval(CV.timer); try { CV.ch?.untrack(); SB?.removeChannel(CV.ch); } catch {}
+  Object.values(CV.markers).forEach(m => m.remove()); CV.markers = {}; CV.members = {}; CV.ch = null; CV.code = null;
+  hide('cpill'); if (!silent) { hide('mconv'); toast('Keluar dari konvoi'); }
+  try { history.replaceState(null, '', location.pathname); } catch {}
+}
+function pushPresence() {
+  if (!CV.ch || !S.pos) return;
+  CV.ch.track({ name: CV.name, color: CV.color, ll: S.pos.map(v => Math.round(v * 1e5) / 1e5), h: Math.round(S.heading), v: Math.round(S.speed * 3.6), t: Date.now() }).catch(() => {});
+}
+function convoySendDest(d) { if (CV.ch) CV.ch.send({ type: 'broadcast', event: 'dest', payload: { by: CV.name, name: d.name, addr: d.addr, ll: d.ll } }).catch(() => {}); }
+function drawMembers() {
+  for (const k of Object.keys(CV.markers)) if (!CV.members[k]) { CV.markers[k].remove(); delete CV.markers[k]; }
+  for (const [k, m] of Object.entries(CV.members)) {
+    if (!m.ll) continue;
+    if (!CV.markers[k]) { const el = document.createElement('div'); el.className = 'mem'; CV.markers[k] = new maplibregl.Marker({ element: el, anchor: 'top' }).setLngLat(m.ll).addTo(map); }
+    CV.markers[k].getElement().innerHTML = `<i style="background:${m.color}">${esc(initial(m.name))}</i><span>${esc(m.name)}</span>`;
+    CV.markers[k].setLngLat(m.ll);
+  }
+  updatePill();
+}
+function updatePill() {
+  if (!CV.code) return hide('cpill');
+  const list = [{ name: CV.name, color: CV.color }, ...Object.values(CV.members)];
+  $('cpill').querySelector('.dots').innerHTML = list.slice(0, 4).map(m => `<i style="background:${m.color}">${esc(initial(m.name))}</i>`).join('');
+  $('ctext').textContent = `${CV.code} · ${list.length} kereta`;
+  show('cpill', 'in-fade');
+}
+function renderMembers() {
+  const rows = [`<div><i style="background:${CV.color}">${esc(initial(CV.name))}</i>${esc(CV.name || 'Saya')} (awak)</div>`].concat(Object.values(CV.members).map(m =>
+    `<div><i style="background:${m.color}">${esc(initial(m.name))}</i>${esc(m.name)}<small>${m.ll && S.pos ? fmtD(hav(S.pos, m.ll)) : '–'}${m.v != null ? ' · ' + m.v + ' km/j' : ''}</small></div>`));
+  $('mlist').innerHTML = rows.join('') + (Object.keys(CV.members).length ? '' : '<p class="note">Menunggu ahli lain sertai…</p>');
+}
+function alongOf(ll) {
+  let best = Infinity, bi = 0; const n = S.coords.length, st = Math.max(1, Math.floor(n / 1500));
+  for (let i = 0; i < n; i += st) { const d = hav(ll, S.coords[i]); if (d < best) { best = d; bi = i; } }
+  return { along: S.cum[bi], off: best };
+}
+function convoyNav(myAlong) {
+  if (!CV.code) return;
+  for (const [k, m] of Object.entries(CV.members)) {
+    if (!m.ll) continue; const { along, off } = alongOf(m.ll), gap = myAlong - along;
+    if (off < 400 && gap > 2500 && (!CV.warned[k] || Date.now() - CV.warned[k] > 5 * 60e3)) {
+      CV.warned[k] = Date.now();
+      showAlert(m.color, `<b style="color:#fff">${esc(initial(m.name))}</b>`, `${esc(m.name)} tertinggal`, `${fmtD(gap)} di belakang`, null, null, 6000);
+      speak(`${m.name} tertinggal ${spokenD(gap)} di belakang.`);
+    }
+  }
+}
+let alertT;
+function showAlert(color, icon, title, sub, actLabel, act, ms) {
+  $('alert').innerHTML = `<i style="background:${color}">${icon}</i><span>${title}<small>${sub}</small></span>${actLabel ? `<button class="act">${esc(actLabel)}</button>` : ''}`;
+  if (actLabel) $('alert').querySelector('.act').onclick = () => { hide('alert'); act(); };
+  show('alert', 'in-down'); clearTimeout(alertT); alertT = setTimeout(() => hide('alert'), ms || 5000);
+}
+{ const k = new URLSearchParams(location.search).get('k'); if (k && /^[A-Z0-9]{5}$/i.test(k)) setTimeout(() => { openConvoy(); $('cjcode').value = k.toUpperCase(); }, 600); }
+
+// ===== Pengesan Lubang Automatik =====
+const PH = { on: false, base: 9.81, last: 0, pts: [], warned: new Set() };
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+  const mag = Math.hypot(a.x, a.y, a.z); PH.base += (mag - PH.base) * .02;
+  const jolt = Math.abs(mag - PH.base), kmh = S.speed * 3.6, now = Date.now();
+  if (jolt > 7 && kmh > 15 && kmh < 140 && S.pos && now - PH.last > 4000) {
+    PH.last = now; const sev = jolt > 13 ? 3 : jolt > 9.5 ? 2 : 1;
+    const p = { lat: Math.round(S.pos[1] * 1e6) / 1e6, lng: Math.round(S.pos[0] * 1e6) / 1e6, s: sev };
+    PH.pts.push(p); potRender(); if (navigator.vibrate) try { navigator.vibrate(60); } catch {}
+    toast(sev >= 2 ? 'Lubang besar dikesan dan direkod' : 'Lubang dikesan dan direkod');
+    SB?.from('jomjalan_potholes').insert({ lat: p.lat, lng: p.lng, severity: sev, speed_kmh: Math.round(kmh), device: DEV }).then(({ error }) => { if (error) console.warn(error.message); });
+  }
+}
+function potStart() {
+  if (!CAR.pot || PH.on || !('DeviceMotionEvent' in window)) return;
+  const go = () => { window.addEventListener('devicemotion', onMotion); PH.on = true; show('phchip', 'in-fade'); };
+  if (typeof DeviceMotionEvent.requestPermission === 'function') DeviceMotionEvent.requestPermission().then(r => r === 'granted' ? go() : toast('Sensor gerakan tidak dibenarkan')).catch(() => {});
+  else go();
+}
+function potStop() { window.removeEventListener('devicemotion', onMotion); PH.on = false; hide('phchip'); }
+let potT, potKey = '';
+function potLoadSoon() { clearTimeout(potT); potT = setTimeout(potLoad, 600); }
+async function potLoad() {
+  if (!SB || map.getZoom() < 11) return;
+  const b = map.getBounds(), k = [b.getSouth(), b.getNorth(), b.getWest(), b.getEast()].map(v => v.toFixed(2)).join();
+  if (k === potKey) return; potKey = k;
+  const { data, error } = await SB.from('jomjalan_potholes').select('lat,lng,severity').gte('lat', b.getSouth() - .02).lte('lat', b.getNorth() + .02).gte('lng', b.getWest() - .02).lte('lng', b.getEast() + .02).order('created_at', { ascending: false }).limit(3000);
+  if (error || !data) return;
+  PH.pts = data.map(r => ({ lat: r.lat, lng: r.lng, s: r.severity })); potRender();
+}
+function potRender() { map.getSource('pot')?.setData(fc(PH.pts.map(p => ({ type: 'Feature', properties: { s: p.s }, geometry: { type: 'Point', coordinates: [p.lng, p.lat] } })))); }
+function potWarn() {
+  if (!S.pos || !PH.pts.length || S.speed * 3.6 < 10) return;
+  for (const p of PH.pts) {
+    const ll = [p.lng, p.lat], d = hav(S.pos, ll); if (d > 220 || d < 25) continue;
+    const key = p.lat.toFixed(4) + ',' + p.lng.toFixed(4); if (PH.warned.has(key)) continue;
+    const diff = Math.abs(((bearing(S.pos, ll) - S.heading + 540) % 360) - 180); if (diff > 25) continue;
+    const near = PH.pts.filter(q => hav(ll, [q.lng, q.lat]) < 20).length;
+    if (p.s < 2 && near < 2) continue;
+    PH.warned.add(key);
+    showAlert('#ff7a1a', svgI('<ellipse cx="12" cy="14" rx="8" ry="4"/>', 20), 'Awas, lubang di hadapan', `${fmtD(d)} · dikesan ${near} kali`, null, null, 5000);
+    speak('Awas, lubang di hadapan.'); break;
+  }
+}
 
 // ===== Boot =====
 startGPS();

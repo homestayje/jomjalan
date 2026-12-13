@@ -30,6 +30,11 @@ Untuk test di phone: deploy ke Vercel/Netlify/Cloudflare Pages (drag & drop fold
 
 Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awam. Tukar URL dalam `CFG` di atas `index.html`.
 
+## Ciri baru (Dis 2026)
+- **Kos Sebenar Perjalanan**: setiap laluan tunjuk anggaran tol + minyak; laluan "Tanpa tol" ditambah automatik. Tetapan kereta (jenis minyak, L/100km, kadar tol) di butang gear. Harga minyak ikut MOF 10–16 Dis 2026: kemas kini `FUELS` dalam index.html setiap minggu.
+- **Mod Konvoi**: cipta/sertai kod 5 huruf, kongsi link `?k=KOD`. Kedudukan ahli live (Supabase Realtime presence), destinasi boleh dikongsi, amaran bila ahli tertinggal >2.5 km.
+- **Pengesan Lubang Automatik**: sensor gegaran phone semasa navigasi (laju >15 km/j) rekod lubang ke jadual `jomjalan_potholes` (projek Supabase JomStay). Titik lubang dipaparkan atas peta; amaran suara bila lubang yang disahkan (≥2 kali dikesan atau gegaran kuat) ada di hadapan.
+
 ## Belum ada (fasa seterusnya)
 1. **Laporan dikongsi semua pengguna**: sekarang laporan disimpan dalam phone sendiri. Seterusnya: Supabase table `reports` + Realtime, auto-luput selepas beberapa jam, undi "masih ada / dah tiada".
 2. **Trafik live**: kumpul kelajuan GPS pengguna (crowdsourced) ke backend, atau guna API trafik berbayar (TomTom/HERE/Mapbox), dan warnakan jalan ikut kesesakan.
