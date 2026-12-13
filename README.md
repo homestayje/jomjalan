@@ -41,6 +41,7 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 
 - **Tema Pop (lalai, v0.10)**: gaya Riff: biru elektrik, kuning, navy; tajuk Archivo tebal, badan Inter; kad putih, butang pil, banner biru, peta rata lembut dengan laluan biru bergaris navy.
 - **Susun atur Gaya Pop (v0.11)**: mula guna 3 langkah (kereta, loghat & nama, kebenaran), nav bawah pil navy, kad cadangan ikut masa (rumah, waktu solat JAKIM via Aladhan, terkini), Disimpan, kad "Pilihan JomJalan" + pecahan kos + elak tol, Pelan perjalanan berbilang singgahan, Profil, co-pilot gaya chat.
+- **Kereta 3D (v0.12)**: model low-poly dijana dengan three.js (hatchback, sedan, SUV, MPV, pikap, motosikal), 8 warna; dilukis atas peta sebagai custom layer ikut arah; skrin Garaj dengan pratonton boleh dipusing; model ikut pilihan kereta (Myvi→hatchback, X50→SUV…). Generik, bukan model rasmi pengeluar.
 - **Tema lain**: Miniature ( bandar mainan, bangunan 3D pastel, kereta mainan, kabur tilt-shift), Colour Poly (tekstur low-poly, butang heksagon) dan Glass. Pilih di ⚙️; pilihan "Bangunan 3D" untuk mod ringan.
 
 ## Fasa 0: Mod Uji Pandu (v0.9.0-uji)

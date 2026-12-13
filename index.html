@@ -550,6 +550,14 @@ body.t-pop #cmprow a{border-radius:99px;background:#fff;border:1.5px solid #e3e3
 #plan .adds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
 #plan .adds button{height:36px;padding:0 14px;border-radius:99px;background:#fff;font-weight:600;font-size:13px;color:#15133a}
 #planres .stopr{border:2px solid #fff}#planres .stopr .n{background:#3b3ff5;color:#fff}
+/* garage */
+.gstage{position:relative;height:220px;border-radius:26px;background:radial-gradient(120% 90% at 50% 20%,#ffffff,#e3e4ff);margin-top:16px;overflow:hidden;border:1.5px solid #e9e9f2}
+.gstage canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+.ghint{position:absolute;left:12px;bottom:10px;font-size:11px;font-weight:600;color:#6b6a85;background:rgba(255,255,255,.8);padding:4px 9px;border-radius:99px}
+.glab{font-size:13px;font-weight:600;color:#6b6a85;margin:14px 0 8px}
+.gcol{display:flex;gap:10px;flex-wrap:wrap}.gcol button{width:38px;height:38px;border-radius:50%;border:2px solid #e3e3ee}.gcol button.sel{outline:3px solid #3b3ff5;outline-offset:2px}
+.gbody,.gmodel{display:flex;gap:8px;flex-wrap:wrap}.gbody button,.gmodel button{height:34px;padding:0 13px;border-radius:99px;border:1.5px solid #e3e3ee;background:#fff;font-size:13px;font-weight:600;color:#15133a}
+.gbody button.sel,.gmodel button.sel{background:#3b3ff5;color:#fff;border-color:#3b3ff5}
 /* saved */
 #msaved .box{background:#fff}
 /* co-pilot chat */
@@ -580,9 +588,11 @@ body.t-pop #dials{margin:6px 0 0}
 <div id="onb" class="fpage hide"><div class="in" id="onbin"></div></div>
 <div id="profile" class="fpage hide"></div>
 <div id="plan" class="fpage hide"><div class="in" id="planin"></div></div>
+<div id="garage" class="fpage hide" style="background:#f3f3f8;color:#15133a"><div class="in" id="garagein"></div></div>
 <div id="msaved" class="sheetm hide"><div class="box glass" id="savedbox"></div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
@@ -672,7 +682,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.11.0-pop';
+const APPV = '0.12.0-3d';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -725,6 +735,7 @@ map.on('load', () => {
     'circle-color': ['match', ['get', 's'], 3, '#e11d48', 2, '#ff7a1a', '#f5b400'],
     'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5, 'circle-opacity': .9 } }, firstSymbol);
   map.on('moveend', potLoadSoon); potLoadSoon();
+  setTimeout(() => { try { enable3dCar(); } catch {} }, 0);
   map.on('click', 'alts-l', e => { const i = e.features[0]?.properties?.i; if (i != null) selectRoute(+i); });
   loadReports();
 });
@@ -792,7 +803,7 @@ function movePuck(ll, dur, h) {
 function pkStep(now) {
   const k = Math.min(1, (now - PK.t0) / PK.dur);
   const ll = [PK.from[0] + (PK.to[0] - PK.from[0]) * k, PK.from[1] + (PK.to[1] - PK.from[1]) * k], h = PK.h0 + angD(PK.h0, PK.h1) * k;
-  PK.cur = ll; PK.curH = h; puck.setLngLat(ll).setRotation(h);
+  PK.cur = ll; PK.curH = h; puck.setLngLat(ll).setRotation(h); if (C3.on) map.triggerRepaint();
   PK.raf = k < 1 ? requestAnimationFrame(pkStep) : 0;
 }
 
@@ -1917,14 +1928,14 @@ async function openProfile() {
   $('prback').onclick = () => { hide('profile'); navAct('nvmap'); };
   $('prset').onclick = openSettings; $('prmore').onclick = openSettings;
   $('prsaved').onclick = () => openSaved(); $('prvoice').onclick = () => $('openrec').click(); $('prtrips').onclick = () => $('opentrips').click();
-  $('prcar').onclick = () => openOnb(1, true); $('prdial').onclick = () => openOnb(2, true);
+  $('prcar').onclick = () => openGarage(); $('prdial').onclick = () => openOnb(2, true);
   $('tgpot').onchange = e => { CAR.pot = e.target.checked; setJ('jj_car', CAR); };
   $('tgtoll').onchange = e => { CAR.avoidToll = e.target.checked; setJ('jj_car', CAR); };
   $('tgtest').onchange = e => { CAR.test = e.target.checked; setJ('jj_car', CAR); };
 }
 
 // ===== Mula guna =====
-const CARS = [['My', 'Perodua Myvi 1.5', 6.2, '#f9b8d9'], ['Ax', 'Perodua Axia', 5.0, '#a9ecc9'], ['Bz', 'Perodua Bezza', 5.4, '#e3e4ff'], ['Sg', 'Proton Saga', 6.0, '#ffd426'], ['Ps', 'Proton Persona', 6.2, '#cfe9ff'], ['X5', 'Proton X50', 6.4, '#9a9cf7'], ['X7', 'Proton X70', 7.6, '#ffd6a5'], ['Vi', 'Toyota Vios', 6.0, '#ffe3ea'], ['Ct', 'Honda City', 5.8, '#d7f5e3']];
+const CARS = [['My', 'Perodua Myvi 1.5', 6.2, '#f9b8d9', 'hatch'], ['Ax', 'Perodua Axia', 5.0, '#a9ecc9', 'hatch'], ['Bz', 'Perodua Bezza', 5.4, '#e3e4ff', 'sedan'], ['Az', 'Perodua Alza', 6.3, '#ffe9b0', 'mpv'], ['Sg', 'Proton Saga', 6.0, '#ffd426', 'sedan'], ['Ps', 'Proton Persona', 6.2, '#cfe9ff', 'sedan'], ['X5', 'Proton X50', 6.4, '#9a9cf7', 'suv'], ['X7', 'Proton X70', 7.6, '#ffd6a5', 'suv'], ['Vi', 'Toyota Vios', 6.0, '#ffe3ea', 'sedan'], ['Hx', 'Toyota Hilux', 8.5, '#e6e6ee', 'pickup'], ['Ct', 'Honda City', 5.8, '#d7f5e3', 'sedan'], ['Mt', 'Motosikal', 2.5, '#ffd6e6', 'moto']];
 const OB = { step: 0, car: null, dial: null, name: '', single: false };
 function openOnb(step = 0, single = false) { OB.step = step; OB.single = single; OB.car = CARS.find(c => c[1] === CAR.carName) || null; OB.dial = CAR.dialect || 'ganu'; OB.name = localStorage.getItem('jj_name') || ''; show('onb', 'in-fade'); renderOnb(); }
 const SAMPLE_D = { ganu: 'Dalam 300 meter, belok kanan. Lubang ade depan tu, gi slow sikit deh.', kelate: 'Dalam tigo ratuh meter, belok kanae. Ado lubang depe tu, gi pelahe sikit.', utara: 'Dalam tiga ratus meter, belok kanan. Ada lubang depan tu, pi slow sikit.', standard: 'Dalam 300 meter, belok kanan. Ada lubang di hadapan, perlahan sedikit.' };
@@ -1945,7 +1956,8 @@ function renderOnb() {
       <p style="margin:14px 0 22px;font-size:15px;line-height:1.5;color:rgba(255,255,255,.85)">JomJalan bawa kau sampai, cakap loghat kau, kira tol sebelum bertolak, dan jaga geng konvoi kau.</p>
       <button class="cta y" id="obnext">Jom mula</button>`;
   } else if (s === 1) {
-    h = top(false) + `<h1 class="ttl pop-d">Kereta apa<br>kau bawak?</h1><p class="lead2">Kami guna ni untuk kira minyak dan tol setiap laluan.</p>
+    h = top(false) + `<h1 class="ttl pop-d">Kereta apa<br>kau bawak?</h1><p class="lead2">Kami guna ni untuk kira minyak dan tol, dan kereta ni yang akan bergerak atas peta.</p>
+      ${OB.car && window.THREE ? '<div class="gstage" style="height:170px;margin:0 0 14px"><canvas id="obcar" aria-label="Pratonton kereta 3D"></canvas><span class="ghint">Seret untuk pusing</span></div>' : ''}
       ${CARS.map((c, i) => `<button class="carrow ${OB.car && OB.car[1] === c[1] ? 'sel' : ''}" data-c="${i}"><span class="ab" style="background:${c[3]}">${c[0]}</span><div><b>${c[1]}</b><small>~${c[2]} L/100km · RON95</small></div>${OB.car && OB.car[1] === c[1] ? '<span class="pk2" style="background:#3b3ff5;color:#fff;border-color:#3b3ff5">Dipilih</span>' : '<span class="pk2">Pilih</span>'}</button>`).join('')}
       <p style="font-size:12px;color:#6b6a85;text-align:center;margin:6px 0 14px">Anggaran penggunaan; boleh ubah dalam Tetapan.</p>
       <button class="cta n" id="obnext">${OB.car ? 'Teruskan dengan ' + OB.car[1].split(' ').slice(1).join(' ') : 'Teruskan'}</button>`;
@@ -1968,13 +1980,14 @@ function renderOnb() {
       <div style="margin-top:auto;padding-top:18px"><button class="cta n" id="obperm">Benarkan & mula</button><button id="oblater" style="display:block;margin:12px auto 0;font-size:14px;color:#6b6a85;font-weight:500">Nanti dulu</button></div>`;
   }
   $('onbin').innerHTML = h;
-  const finish = () => { localStorage.setItem('jj_onb', '1'); hide('onb'); renderSug(); setPh(); greet(); };
+  const finish = () => { stopPreview(); localStorage.setItem('jj_onb', '1'); hide('onb'); renderSug(); setPh(); greet(); };
   const next = () => { if (OB.single) { hide('onb'); if (!$('profile').classList.contains('hide')) openProfile(); return; } OB.step++; if (OB.step > 3) finish(); else renderOnb(); };
   if ($('obback')) $('obback').onclick = () => { if (OB.single || OB.step <= 0) { hide('onb'); return; } OB.step--; renderOnb(); };
   if ($('obskip')) $('obskip').onclick = finish;
   if (s === 0) $('obnext').onclick = next;
   if (s === 1) { $('onbin').querySelectorAll('[data-c]').forEach(b => b.onclick = () => { OB.car = CARS[+b.dataset.c]; renderOnb(); });
-    $('obnext').onclick = () => { if (OB.car) { CAR.carName = OB.car[1]; CAR.cons = OB.car[2]; setJ('jj_car', CAR); } next(); }; }
+    if ($('obcar')) preview3d($('obcar'), OB.car[4], CAR.color || '#ff4d6d');
+    $('obnext').onclick = () => { stopPreview(); if (OB.car) { CAR.carName = OB.car[1]; CAR.cons = OB.car[2]; CAR.body = OB.car[4]; setJ('jj_car', CAR); try { setCar3d(); } catch {} } next(); }; }
   if (s === 2) { $('onbin').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { OB.name = $('obname').value; OB.dial = b.dataset.d; renderOnb(); });
     $('obplay').onclick = () => { audioUnlock(); speak(SAMPLE_D[OB.dial]); };
     $('obnext').onclick = () => { CAR.dialect = OB.dial; setJ('jj_car', CAR); const n = $('obname').value.trim(); if (n) localStorage.setItem('jj_name', n.slice(0, 16)); setPh(); next(); }; }
@@ -2009,6 +2022,122 @@ function renderChat() {
   $('cpquick').querySelectorAll('button').forEach(b => b.onclick = () => ask(b.textContent));
   const r = CP.results[CP.sel];
   if (r) { $('cpcta').textContent = `${S.nav ? 'Singgah' : 'Pergi ke'} ${r.name}`; show('cpcta'); $('cpcta').onclick = () => doAction({ type: S.nav ? 'stop' : 'go', index: CP.sel }); } else hide('cpcta');
+}
+
+// ===== Kereta 3D low-poly (three.js, tanpa fail luar) =====
+const BODY = {
+  hatch: { n: 'Hatchback', L: 3.9, W: 1.72, belt: 1.0, p: [[0, .34], [0, 1.0], [.22, 1.42], [.95, 1.54], [2.45, 1.5], [3.05, 1.04], [3.9, .86], [3.9, .34]] },
+  sedan: { n: 'Sedan', L: 4.45, W: 1.74, belt: .98, p: [[0, .34], [0, .96], [.55, 1.05], [1.15, 1.44], [2.7, 1.44], [3.3, 1.0], [4.45, .84], [4.45, .34]] },
+  suv: { n: 'SUV', L: 4.4, W: 1.84, belt: 1.18, p: [[0, .46], [0, 1.24], [.16, 1.66], [3.05, 1.68], [3.6, 1.16], [4.4, 1.02], [4.4, .46]] },
+  mpv: { n: 'MPV', L: 4.45, W: 1.76, belt: 1.12, p: [[0, .38], [0, 1.2], [.14, 1.72], [3.25, 1.7], [4.0, 1.06], [4.45, .9], [4.45, .38]] },
+  pickup: { n: 'Pikap', L: 5.25, W: 1.85, belt: 1.12, p: [[0, .52], [0, 1.12], [2.0, 1.12], [2.0, 1.82], [3.35, 1.82], [3.9, 1.2], [5.25, 1.04], [5.25, .52]] },
+  moto: { n: 'Motosikal', L: 1.95, W: .7, belt: 9, p: [] }
+};
+const CARCOLORS = ['#ff4d6d', '#3b3ff5', '#ffd426', '#15133a', '#f5f5fa', '#a9ecc9', '#ff8a3d', '#8a8d99'];
+function clipY(poly, y, below) {
+  const out = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length];
+    const ina = below ? a[1] <= y : a[1] >= y, inb = below ? b[1] <= y : b[1] >= y;
+    if (ina) out.push(a); if (ina !== inb) { const t = (y - a[1]) / (b[1] - a[1]); out.push([a[0] + (b[0] - a[0]) * t, y]); } }
+  return out;
+}
+function makeCar(type, color) {
+  const T = window.THREE, g = new T.Group(), B = BODY[type] || BODY.hatch;
+  const mat = c => new T.MeshStandardMaterial({ color: c, flatShading: true, roughness: .55, metalness: .08 });
+  const paint = mat(color), glass = mat('#1b1f3b'), dark = mat('#22223a'), rim = mat('#d9d9e6');
+  const ext = (poly, depth, m, inset = 0) => { if (poly.length < 3) return null; const sh = new T.Shape(); poly.forEach((q, i) => i ? sh.lineTo(q[0], q[1]) : sh.moveTo(q[0], q[1]));
+    const geo = new T.ExtrudeGeometry(sh, { depth: depth, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 1 });
+    geo.translate(-B.L / 2, 0, -depth / 2); geo.rotateY(-Math.PI / 2); const me = new T.Mesh(geo, m); g.add(me); return me; };
+  if (type === 'moto') {
+    const box = (w, h, l, x, y, z, m) => { const me = new T.Mesh(new T.BoxGeometry(w, h, l), m); me.position.set(x, y, z); g.add(me); };
+    box(.32, .34, 1.1, 0, .62, 0, paint); box(.3, .14, .62, 0, .86, -.2, dark); box(.5, .06, .06, 0, 1.08, .55, dark); box(.08, .5, .08, 0, .82, .55, dark);
+    [[.72], [-.72]].forEach(([z]) => { const w = new T.Mesh(new T.CylinderGeometry(.32, .32, .12, 14), dark); w.rotation.z = Math.PI / 2; w.position.set(0, .32, z); g.add(w); });
+    box(.22, .12, .06, 0, .78, .9, mat('#fff6b0'));
+    return g;
+  }
+  ext(clipY(B.p, B.belt, true), B.W, paint);
+  const gh = clipY(B.p, B.belt, false); ext(gh, B.W * .9, glass);
+  const top = Math.max(...gh.map(q => q[1])), flat = gh.filter(q => q[1] > top - .03).map(q => q[0]);
+  if (flat.length >= 2) { const x0 = Math.min(...flat), x1 = Math.max(...flat), roof = new T.Mesh(new T.BoxGeometry(B.W * .86, .06, Math.max(.3, x1 - x0)), paint); roof.position.set(0, top + .02, (x0 + x1) / 2 - B.L / 2); g.add(roof); }
+  const r = type === 'suv' || type === 'pickup' ? .36 : .31, wz = B.L / 2 - (type === 'pickup' ? .95 : .78);
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => {
+    const w = new T.Mesh(new T.CylinderGeometry(r, r, .24, 14), dark); w.rotation.z = Math.PI / 2; w.position.set(sx * (B.W / 2 - .06), r, sz * wz); g.add(w);
+    const c = new T.Mesh(new T.CylinderGeometry(r * .5, r * .5, .25, 10), rim); c.rotation.z = Math.PI / 2; c.position.copy(w.position); g.add(c); });
+  const lamp = (c, z, y) => [-1, 1].forEach(sx => { const me = new T.Mesh(new T.BoxGeometry(.32, .12, .05), mat(c)); me.position.set(sx * (B.W / 2 - .28), y, z); g.add(me); });
+  lamp('#fff6b0', B.L / 2 + .03, B.p[B.p.length - 2][1] - .12); lamp('#ff3b5c', -B.L / 2 - .03, Math.min(B.belt, B.p[1][1]) - .12);
+  return g;
+}
+function lights(scene) { const T = window.THREE; scene.add(new T.HemisphereLight('#ffffff', '#b9bcd6', .95)); const d = new T.DirectionalLight('#ffffff', .85); d.position.set(3, 8, 5); scene.add(d); }
+// --- di atas peta (custom layer) ---
+const C3 = { on: false, car: null, scene: null };
+function car3dLayer() {
+  return { id: 'car3d', type: 'custom', renderingMode: '3d',
+    onAdd(m, gl) { const T = window.THREE; this.cam = new T.Camera(); this.scene = new T.Scene(); lights(this.scene);
+      this.rd = new T.WebGLRenderer({ canvas: m.getCanvas(), context: gl, antialias: true }); this.rd.autoClear = false; C3.scene = this.scene; setCar3d(); },
+    render(gl, matrix) {
+      if (!PK.cur || !C3.car) return; const T = window.THREE;
+      const mc = maplibregl.MercatorCoordinate.fromLngLat(PK.cur, 0), lat = PK.cur[1] * Math.PI / 180;
+      const mpp = 40075016.686 * Math.cos(lat) / (512 * Math.pow(2, map.getZoom())), len = BODY[CAR.body || 'hatch'].L;
+      const k = Math.max(1, 66 * mpp / len), s = mc.meterInMercatorCoordinateUnits() * k;
+      const rot = new T.Matrix4().makeRotationAxis(new T.Vector3(1, 0, 0), Math.PI / 2), yaw = new T.Matrix4().makeRotationY(Math.PI - (PK.curH || 0) * Math.PI / 180);
+      const l = new T.Matrix4().makeTranslation(mc.x, mc.y, mc.z).scale(new T.Vector3(s, -s, s)).multiply(rot).multiply(yaw);
+      this.cam.projectionMatrix = new T.Matrix4().fromArray(matrix).multiply(l);
+      this.rd.resetState(); this.rd.render(this.scene, this.cam);
+    } };
+}
+function setCar3d() { if (!C3.scene && !map.getLayer('car3d')) return; const sc = C3.scene || map.getLayer('car3d')?.implementation?.scene; if (!sc) return;
+  if (C3.car) sc.remove(C3.car); C3.car = makeCar(CAR.body || 'hatch', CAR.color || '#ff4d6d'); sc.add(C3.car); map.triggerRepaint(); }
+function enable3dCar() {
+  if (!window.THREE || CAR.car3d === false) return;
+  try { if (!map.getLayer('car3d')) map.addLayer(car3dLayer()); C3.on = true; puckEl.style.visibility = 'hidden'; } catch { C3.on = false; puckEl.style.visibility = ''; }
+}
+function disable3dCar() { try { if (map.getLayer('car3d')) map.removeLayer('car3d'); } catch {} C3.on = false; C3.car = null; C3.scene = null; puckEl.style.visibility = ''; }
+// --- pratonton berpusing (Garaj / mula guna) ---
+const PV = { rd: null, raf: 0 };
+function preview3d(canvas, type, color) {
+  const T = window.THREE; if (!T || !canvas) return;
+  if (PV.rd) { PV.rd.dispose(); cancelAnimationFrame(PV.raf); }
+  const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200;
+  const rd = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rd.setSize(w, h, false); PV.rd = rd;
+  const sc = new T.Scene(); lights(sc); const cam = new T.PerspectiveCamera(30, w / h, .1, 100);
+  const car = makeCar(type, color); sc.add(car);
+  const shadow = new T.Mesh(new T.CircleGeometry(BODY[type].L * .62, 32), new T.MeshBasicMaterial({ color: '#15133a', transparent: true, opacity: .12 })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = .005; shadow.scale.set(.62, 1, 1); sc.add(shadow);
+  const d = BODY[type].L * 1.75; let ang = .9, drag = null;
+  canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
+  canvas.onpointermove = e => { if (drag != null) { ang -= (e.clientX - drag) * .012; drag = e.clientX; } };
+  canvas.onpointerup = () => { drag = null; };
+  const step = () => { if (drag == null) ang += .006; cam.position.set(Math.sin(ang) * d, d * .42, Math.cos(ang) * d); cam.lookAt(0, .6, 0); shadow.rotation.z = ang * 0; car.rotation.y = 0; rd.render(sc, cam); PV.raf = requestAnimationFrame(step); };
+  step();
+}
+function stopPreview() { cancelAnimationFrame(PV.raf); PV.raf = 0; }
+
+// ===== Garaj (skrin) =====
+const GA = { body: null, color: null, car: null };
+function openGarage() {
+  GA.body = CAR.body || 'hatch'; GA.color = CAR.color || '#ff4d6d'; GA.car = CARS.find(c => c[1] === CAR.carName) || null;
+  show('garage', 'in-fade'); renderGarage();
+}
+function renderGarage() {
+  $('garagein').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="gaback" aria-label="Kembali">${ICO(PI.back, '#15133a', 18)}</button><b style="font-size:16px">Garaj</b><span style="width:44px"></span></div>
+    <div class="gstage"><canvas id="gacanvas" aria-label="Pratonton kereta 3D, seret untuk pusing"></canvas><span class="ghint">Seret untuk pusing</span></div>
+    <h1 class="ttl pop-d" style="font-size:28px;margin-top:16px">${esc(GA.car ? GA.car[1] : BODY[GA.body].n)}</h1>
+    <p class="lead2">${BODY[GA.body].n}${GA.car ? ` · ~${GA.car[2]} L/100km` : ''}</p>
+    <div class="glab">Warna</div><div class="gcol">${CARCOLORS.map(c => `<button data-col="${c}" class="${c === GA.color ? 'sel' : ''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div>
+    <div class="glab">Jenis badan</div><div class="gbody">${Object.entries(BODY).map(([k, b]) => `<button data-b="${k}" class="${k === GA.body ? 'sel' : ''}">${b.n}</button>`).join('')}</div>
+    <div class="glab">Model (untuk kira minyak)</div><div class="gmodel">${CARS.map((c, i) => `<button data-m="${i}" class="${GA.car && GA.car[1] === c[1] ? 'sel' : ''}">${esc(c[1].replace(/^(Perodua|Proton|Toyota|Honda) /, ''))}</button>`).join('')}</div>
+    <label class="srow2" style="margin-top:8px"><span>Kereta 3D atas peta</span><input type="checkbox" class="tg" id="ga3d" ${CAR.car3d !== false ? 'checked' : ''}></label>
+    <p style="font-size:12px;color:#6b6a85;margin:10px 0 0">Model generik ikut jenis badan, bukan model rasmi pengeluar.</p>
+    <div style="margin-top:auto;padding-top:16px"><button class="cta n" id="gasave">Simpan kereta</button></div>`;
+  preview3d($('gacanvas'), GA.body, GA.color);
+  $('gaback').onclick = () => { stopPreview(); hide('garage'); };
+  $('garagein').querySelectorAll('[data-col]').forEach(b => b.onclick = () => { GA.color = b.dataset.col; renderGarage(); });
+  $('garagein').querySelectorAll('[data-b]').forEach(b => b.onclick = () => { GA.body = b.dataset.b; renderGarage(); });
+  $('garagein').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { GA.car = CARS[+b.dataset.m]; GA.body = GA.car[4] || GA.body; renderGarage(); });
+  $('gasave').onclick = () => {
+    CAR.body = GA.body; CAR.color = GA.color; CAR.car3d = $('ga3d').checked; if (GA.car) { CAR.carName = GA.car[1]; CAR.cons = GA.car[2]; }
+    setJ('jj_car', CAR); stopPreview(); hide('garage'); toast('Kereta disimpan');
+    if (CAR.car3d) { enable3dCar(); setCar3d(); } else disable3dCar();
+    if (!$('profile').classList.contains('hide')) openProfile();
+  };
 }
 
 // ===== Boot =====
