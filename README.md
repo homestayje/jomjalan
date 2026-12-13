@@ -37,6 +37,8 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 
 - **Co-pilot AI berloghat** (butang mic): Ganu, Kelate, Utara atau Standard. Cari tempat sepanjang laluan ("nasi dagang buka sekarang, jangan lencong jauh"), singgah (waypoint), WhatsApp ETA, lapor, tamat navigasi. Backend: Edge Function `jomjalan-copilot` (projek Supabase JomStay, kod dalam `supabase/functions/`). Perlu secret `ANTHROPIC_API_KEY` atau `GEMINI_API_KEY`. Had: 80 permintaan/peranti/hari, 3000/hari semua.
 
+- **Suara sendiri**: (1) Rakam 31 klip arahan dalam app (⚙️ → Rakam suara saya), disimpan dalam phone (IndexedDB), dicantum masa navigasi; (2) Klon ElevenLabs melalui Edge Function `jomjalan-tts` (secret `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, pilihan `ELEVENLABS_MODEL`). Had 400/peranti/hari.
+
 ## Belum ada (fasa seterusnya)
 1. **Laporan dikongsi semua pengguna**: sekarang laporan disimpan dalam phone sendiri. Seterusnya: Supabase table `reports` + Realtime, auto-luput selepas beberapa jam, undi "masih ada / dah tiada".
 2. **Trafik live**: kumpul kelajuan GPS pengguna (crowdsourced) ke backend, atau guna API trafik berbayar (TomTom/HERE/Mapbox), dan warnakan jalan ikut kesesakan.

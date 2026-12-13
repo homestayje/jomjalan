@@ -223,7 +223,10 @@ body.nav #cpill{--cpt:128px}
   <div class="seg" id="fuelseg"></div>
   <label class="fld" style="margin-top:14px"><span>Penggunaan minyak (liter / 100 km)</span><input id="fcons" type="number" inputmode="decimal" step="0.1" min="2" max="30"></label>
   <label class="fld"><span>Kadar tol anggaran (RM / km lebuhraya)</span><input id="frate" type="number" inputmode="decimal" step="0.01" min="0" max="1"></label>
-  <label class="fld"><span>Suara navigasi dan co-pilot</span><select id="fvoice"></select></label>
+  <label class="fld"><span>Enjin suara</span><select id="fengine"><option value="phone">Suara phone</option><option value="clone">Klon suara saya (ElevenLabs)</option></select></label>
+  <label class="tog"><div><b>Guna rakaman suara saya</b><small>Untuk arahan belokan & amaran (percuma, tanpa internet)</small></div><input id="fmyrec" type="checkbox"></label>
+  <button class="sbtn" id="openrec" style="margin:-4px 0 14px">Rakam suara saya</button>
+  <label class="fld"><span>Suara phone (bila tiada rakaman / klon)</span><select id="fvoice"></select></label>
   <div class="seg" style="margin-bottom:14px">
     <label class="fld" style="margin:0"><span>Laju: <b id="fratev">1.0</b>x</span><input id="frate2" type="range" min="0.7" max="1.4" step="0.05" style="height:36px;padding:0"></label>
     <label class="fld" style="margin:0"><span>Nada: <b id="fpitchv">1.0</b></span><input id="fpitch" type="range" min="0.6" max="1.5" step="0.05" style="height:36px;padding:0"></label>
@@ -294,6 +297,24 @@ body.nav #cp{bottom:calc(118px + var(--sb))}
     <button type="button" id="cpmic" aria-label="Cakap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button type="submit" id="cpsend" aria-label="Hantar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
 </div>
+<style>
+#mrec .row{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid rgba(15,30,60,.06)}
+#mrec .row div{flex:1}#mrec .row b{display:block;font-size:15px}#mrec .row small{color:var(--mute);font-size:12px;font-weight:700}
+#mrec .row .ok{color:var(--green)}
+#mrec .rb{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(15,30,60,.06)}
+#mrec .rb.rec{background:var(--red);color:#fff;animation:orbp .8s ease-in-out infinite alternate}
+#mrec .rb.r{color:var(--red)}
+#recprog{height:8px;border-radius:9px;background:rgba(15,30,60,.08);overflow:hidden;margin:4px 0 10px}#recprog i{display:block;height:100%;background:var(--grad);width:0}
+</style>
+<div id="mrec" class="sheetm hide"><div class="box glass">
+  <h3>Rakam suara saya</h3>
+  <p class="lead">Tekan ● dan sebut ayat (boleh dalam loghat sendiri). Rakaman berhenti sendiri selepas 5 saat atau tekan ■.</p>
+  <div id="recprog"><i></i></div><div id="reccount" class="note" style="margin:0 0 6px"></div>
+  <div id="reclist"></div>
+  <button class="sbtn" id="recdemo">Dengar contoh arahan</button>
+  <button class="sbtn" id="recclose">Siap</button>
+  <button class="sbtn" id="recclear" style="color:var(--red);background:none">Padam semua rakaman</button>
+</div></div>
 <button id="cpill" class="glass hide" aria-label="Konvoi"><span class="dots"></span><span id="ctext">Konvoi</span></button>
 <div id="alert" class="glass hide"></div>
 <div id="phchip" class="glass hide"><b></b>Pengesan lubang aktif</div>
@@ -531,7 +552,7 @@ async function startNav(demo) {
   map.getSource('alts')?.setData(fc([]));
   try { S.wake = await navigator.wakeLock?.request('screen'); } catch {}
   unlockVoice();
-  speak(`Jom gerak. Perjalanan ${fmtT(rt.duration).replace('j', 'jam').replace('min', 'minit')}.`);
+  audioUnlock(); speak(`Jom gerak. Perjalanan ${fmtT(rt.duration).replace('j', 'jam').replace('min', 'minit')}.`, ['mula']);
   if (demo) startSim(); else navTick();
 }
 function endNav(arrived) {
@@ -584,16 +605,17 @@ function navTick() {
   else hide('bthen');
 
   const key = S.stepIdx + 1, kmh = S.speed * 3.6;
-  const say = (tier, txt) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt); } };
+  const say = (tier, txt, keys) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt, keys); } };
+  const tk = turnKey(next);
   if (next.maneuver.type !== 'arrive' || dNext > 60) {
-    if (kmh > 60 && dNext <= 1200 && dNext > 700) say('far', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
-    else if (dNext <= 400 && dNext > 150) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
-    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^./, c => c.toUpperCase()));
+    if (kmh > 60 && dNext <= 1200 && dNext > 700) say('far', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
+    else if (dNext <= 400 && dNext > 150) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
+    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^./, c => c.toUpperCase()), tk && [tk]);
   }
 
   const secLeft = S.duration * (remain / (S.total || 1));
   S.eta = { sec: secLeft, remain };
-  if (S.via && S.steps.slice(0, S.stepIdx + 1).some(st => st.maneuver.type === 'arrive' && st._last === false)) { speak(`Sampai di ${S.via.name}.`); S.via = null; viaMk.remove(); }
+  if (S.via && S.steps.slice(0, S.stepIdx + 1).some(st => st.maneuver.type === 'arrive' && st._last === false)) { speak(`Sampai di ${S.via.name}.`, ['singgah']); S.via = null; viaMk.remove(); }
   $('etaT').innerHTML = `${clock(secLeft)}<small>tiba</small>`;
   $('etaS').textContent = `${fmtT(secLeft)} · ${fmtD(remain)}`;
   $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
@@ -602,12 +624,12 @@ function navTick() {
   if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
 
   convoyNav(along); potWarn();
-  if (remain < 25) { speak('Anda telah tiba di destinasi.'); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
+  if (remain < 25) { speak('Anda telah tiba di destinasi.', ['tiba']); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
 }
 
 async function reroute() {
   S.lastReroute = Date.now(); S.offCount = 0;
-  $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.');
+  $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.', ['kira']);
   if (S.via) { await routeVia(S.via, true); return; }
   const ok = await fetchRoutes(S.pos, S.dest.ll, false);
   if (ok) loadRouteForNav(S.routes[0]);
@@ -655,9 +677,30 @@ let voice = null, VOICES = [];
 function pickVoice() { try { VOICES = speechSynthesis.getVoices(); const saved = (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}').voice; } catch { return null; } })();
   voice = (saved && VOICES.find(x => x.voiceURI === saved)) || VOICES.find(x => /^ms/i.test(x.lang)) || VOICES.find(x => /^id/i.test(x.lang)) || null; } catch {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+// ===== Enjin suara: rakaman saya / klon ElevenLabs / phone =====
+const AC = (() => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } })();
+let curSrc = null, speakSeq = 0;
+const audioUnlock = () => { try { if (AC && AC.state !== 'running') AC.resume(); } catch {} };
+document.addEventListener('pointerdown', audioUnlock, { passive: true });
+function stopAudio() { try { curSrc?.stop(); } catch {} curSrc = null; }
+async function playBuffers(bufs, seq) {
+  for (const b of bufs) { if (seq !== speakSeq) return;
+    await new Promise(res => { try { const src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.onended = res; curSrc = src; src.start(); } catch { res(); } }); }
+}
+function speak(t, keys) {
+  if (S.muted) return;
+  const seq = ++speakSeq; stopAudio(); try { speechSynthesis.cancel(); } catch {}
+  (async () => {
+    try {
+      if (CAR.myrec && keys && keys.length && keys.every(Boolean) && AC) { const bufs = await getClips(keys); if (seq !== speakSeq) return; if (bufs) return playBuffers(bufs, seq); }
+      if (CAR.vmode === 'clone' && AC && !TTS.off) { const b = await ttsClone(t); if (seq !== speakSeq) return; if (b) return playBuffers([b], seq); }
+    } catch {}
+    if (seq === speakSeq) phoneSpeak(t);
+  })();
+}
 function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }
-function speak(t) {
-  if (S.muted || !('speechSynthesis' in window)) return;
+function phoneSpeak(t) {
+  if (!('speechSynthesis' in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'ms-MY';
     u.rate = (typeof CAR !== 'undefined' && CAR.vrate) || 1; u.pitch = (typeof CAR !== 'undefined' && CAR.vpitch) || 1;
@@ -736,6 +779,7 @@ function routeCost(rt) {
 function openSettings() {
   $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
   $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  $('fengine').value = CAR.vmode || 'phone'; $('fmyrec').checked = !!CAR.myrec; updRecBtn();
   fillVoices(); $('frate2').value = CAR.vrate || 1; $('fpitch').value = CAR.vpitch || 1; $('fratev').textContent = (+$('frate2').value).toFixed(2); $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
   $('fcontacts').value = CAR.contacts || ''; $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
   $('fnote').textContent = `Harga minyak ikut MOF (${FUEL_DATE}). Tol ialah anggaran ikut jarak lebuhraya bertol, bukan harga tepat plaza tol.`;
@@ -750,7 +794,9 @@ function fillVoices() {
 }
 $('frate2').oninput = () => $('fratev').textContent = (+$('frate2').value).toFixed(2);
 $('fpitch').oninput = () => $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
-$('ftest').onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance({ ganu: 'Dalam tigo ratus meter, belok kanan. Jalan molek je ni.', kelate: 'Dalam tigo ratuh meter, belok kanae. Jale lancar jah.', utara: 'Dalam tiga ratus meter, belok kanan. Jalan lancaq ja.', standard: 'Dalam tiga ratus meter, belok kanan ke Jalan Sultan Ismail.' }[CAR.dialect || 'standard']);
+$('ftest').onclick = async () => { audioUnlock();
+  if ($('fengine').value === 'clone') { const seq = ++speakSeq; stopAudio(); TTS.off = false; const b = await ttsClone('Dalam tiga ratus meter, belok kanan. Ini suara klon saya.'); if (b) return playBuffers([b], seq); return; }
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance({ ganu: 'Dalam tigo ratus meter, belok kanan. Jalan molek je ni.', kelate: 'Dalam tigo ratuh meter, belok kanae. Jale lancar jah.', utara: 'Dalam tiga ratus meter, belok kanan. Jalan lancaq ja.', standard: 'Dalam tiga ratus meter, belok kanan ke Jalan Sultan Ismail.' }[CAR.dialect || 'standard']);
   const v = VOICES.find(x => x.voiceURI === $('fvoice').value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ms-MY'; u.rate = +$('frate2').value; u.pitch = +$('fpitch').value; speechSynthesis.speak(u); } catch { toast('Suara tak disokong'); } };
 $('bset').onclick = openSettings; $('costset').onclick = openSettings;
 $('mset').onclick = e => { if (e.target.id === 'mset') hide('mset'); };
@@ -758,6 +804,7 @@ $('fsave').onclick = () => {
   CAR.fuel = $('fuelseg').querySelector('.sel')?.dataset.k || CAR.fuel;
   CAR.cons = Math.min(30, Math.max(2, parseFloat($('fcons').value) || 7));
   CAR.rate = Math.min(1, Math.max(0, parseFloat($('frate').value) || 0));
+  CAR.vmode = $('fengine').value; CAR.myrec = $('fmyrec').checked; TTS.off = false;
   CAR.voice = $('fvoice').value || null; CAR.vrate = +$('frate2').value; CAR.vpitch = +$('fpitch').value; voice = VOICES.find(x => x.voiceURI === CAR.voice) || voice;
   CAR.pot = $('fpot').checked; CAR.contacts = $('fcontacts').value.slice(0, 800);
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
@@ -859,7 +906,7 @@ function convoyNav(myAlong) {
     if (off < 400 && gap > 2500 && (!CV.warned[k] || Date.now() - CV.warned[k] > 5 * 60e3)) {
       CV.warned[k] = Date.now();
       showAlert(m.color, `<b style="color:#fff">${esc(initial(m.name))}</b>`, `${esc(m.name)} tertinggal`, `${fmtD(gap)} di belakang`, null, null, 6000);
-      speak(`${m.name} tertinggal ${spokenD(gap)} di belakang.`);
+      speak(`${m.name} tertinggal ${spokenD(gap)} di belakang.`, CAR.vmode === 'clone' ? null : ['tertinggal']);
     }
   }
 }
@@ -913,7 +960,7 @@ function potWarn() {
     if (p.s < 2 && near < 2) continue;
     PH.warned.add(key);
     showAlert('#ff7a1a', svgI('<ellipse cx="12" cy="14" rx="8" ry="4"/>', 20), 'Awas, lubang di hadapan', `${fmtD(d)} · dikesan ${near} kali`, null, null, 5000);
-    speak('Awas, lubang di hadapan.'); break;
+    speak('Awas, lubang di hadapan.', ['lubang']); break;
   }
 }
 
@@ -1086,6 +1133,113 @@ async function routeVia(it, silent) {
   if (!silent) { toast(`Singgah di ${it.name}`); hide('cp'); }
   navTick();
 }
+
+// ===== Klon suara ElevenLabs =====
+const TTS = { cache: new Map(), off: false, warned: false };
+async function ttsClone(text) {
+  const k = text.trim(); if (!k || !AC) return null;
+  if (TTS.cache.has(k)) return TTS.cache.get(k);
+  try {
+    const r = await fetch(`${SB_URL}/functions/v1/jomjalan-tts`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + SB_ANON, apikey: SB_ANON }, body: JSON.stringify({ text: k, device: DEV }) });
+    if (!r.ok) { const e = await r.json().catch(() => ({}));
+      if (!TTS.warned) { TTS.warned = true; toast(e.error === 'nokey' ? 'Klon suara belum diaktifkan di Supabase' : e.error === 'limit' ? 'Had klon suara hari ni penuh' : 'Klon suara gagal, guna suara phone'); }
+      if (e.error === 'nokey') TTS.off = true; return null; }
+    const buf = await AC.decodeAudioData(await r.arrayBuffer());
+    TTS.cache.set(k, buf); if (TTS.cache.size > 80) TTS.cache.delete(TTS.cache.keys().next().value);
+    return buf;
+  } catch { return null; }
+}
+
+// ===== Rakaman suara saya =====
+const PROMPTS = [
+  ['mula', 'Jom gerak!'], ['kira', 'Mengira semula laluan'], ['dalam', 'Dalam…'],
+  ['d50', '50 meter'], ['d100', '100 meter'], ['d200', '200 meter'], ['d300', '300 meter'], ['d400', '400 meter'], ['d500', '500 meter'], ['d800', '800 meter'], ['d1000', '1 kilometer'], ['d2000', '2 kilometer'],
+  ['kiri', 'belok kiri'], ['kanan', 'belok kanan'], ['skiri', 'belok sedikit ke kiri'], ['skanan', 'belok sedikit ke kanan'], ['terus', 'jalan terus'], ['uturn', 'buat pusingan U'],
+  ['b1', 'Di bulatan, ambil susur keluar pertama'], ['b2', 'Di bulatan, ambil susur keluar kedua'], ['b3', 'Di bulatan, ambil susur keluar ketiga'], ['b4', 'Di bulatan, ambil susur keluar keempat'],
+  ['xkiri', 'ambil susur keluar sebelah kiri'], ['xkanan', 'ambil susur keluar sebelah kanan'], ['lkiri', 'ambil lorong kiri'], ['lkanan', 'ambil lorong kanan'], ['masuk', 'masuk ke jalan utama'],
+  ['tiba', 'Dah sampai destinasi'], ['singgah', 'Dah sampai tempat singgah'], ['lubang', 'Awas, lubang depan tu!'], ['tertinggal', 'Ada geng konvoi tertinggal belakang']
+];
+const VDB = (() => { let pr; return () => pr || (pr = new Promise((res, rej) => { const r = indexedDB.open('jomjalan', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); })();
+const idb = async (mode, fn) => { const db = await VDB(); return new Promise(res => { const tx = db.transaction('clips', mode), st = tx.objectStore('clips'); const q = fn(st); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); };
+const clipGet = k => idb('readonly', st => st.get(k)).catch(() => null);
+const clipPut = (k, v) => idb('readwrite', st => st.put(v, k)).catch(() => null);
+const clipKeys = () => idb('readonly', st => st.getAllKeys()).catch(() => []);
+const clipClear = () => idb('readwrite', st => st.clear()).catch(() => null);
+const clipCache = new Map();
+async function getClips(keys) {
+  const out = [];
+  for (const k of keys) {
+    if (!clipCache.has(k)) { const b = await clipGet(k); if (!b) return null; try { clipCache.set(k, await AC.decodeAudioData(await b.arrayBuffer())); } catch { return null; } }
+    out.push(clipCache.get(k));
+  }
+  return out;
+}
+function turnKey(st) {
+  const m = st.maneuver, mod = m.modifier || '', t = m.type;
+  if (t === 'arrive') return st._last === false ? 'singgah' : 'tiba';
+  if (t === 'roundabout' || t === 'rotary' || t === 'roundabout turn') return m.exit >= 1 && m.exit <= 4 ? 'b' + m.exit : null;
+  if (t === 'off ramp') return mod.includes('left') ? 'xkiri' : mod.includes('right') ? 'xkanan' : null;
+  if (t === 'fork') return mod.includes('left') ? 'lkiri' : mod.includes('right') ? 'lkanan' : null;
+  if (t === 'merge' || t === 'on ramp') return 'masuk';
+  if (t === 'depart' || t === 'exit roundabout' || t === 'exit rotary') return null;
+  return { left: 'kiri', 'sharp left': 'kiri', right: 'kanan', 'sharp right': 'kanan', 'slight left': 'skiri', 'slight right': 'skanan', straight: 'terus', uturn: 'uturn' }[mod] || null;
+}
+function distKey(m) { const B = [50, 100, 200, 300, 400, 500, 800, 1000, 2000]; let b = B[0]; for (const x of B) if (Math.abs(x - m) < Math.abs(b - m)) b = x; return 'd' + b; }
+
+let recHave = new Set(), recState = null;
+async function updRecBtn() { recHave = new Set(await clipKeys() || []); $('openrec').textContent = `Rakam suara saya (${PROMPTS.filter(p => recHave.has(p[0])).length}/${PROMPTS.length})`; }
+async function renderRec() {
+  await updRecBtn(); const n = PROMPTS.filter(p => recHave.has(p[0])).length;
+  $('recprog').firstElementChild.style.width = `${100 * n / PROMPTS.length}%`;
+  $('reccount').textContent = `${n} daripada ${PROMPTS.length} klip dirakam`;
+  $('reclist').innerHTML = PROMPTS.map(([k, t]) => { const on = recState?.k === k, has = recHave.has(k);
+    return `<div class="row"><div><b>${esc(t)}</b><small class="${has ? 'ok' : ''}">${on ? 'Sedang merakam…' : has ? 'Dah dirakam' : 'Belum'}</small></div>
+      <button class="rb ${on ? 'rec' : 'r'}" data-r="${k}" aria-label="Rakam">${on ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>' : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="7"/></svg>'}</button>
+      <button class="rb" data-p="${k}" aria-label="Main" ${has ? '' : 'disabled style="opacity:.35"'}><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></button></div>`; }).join('');
+  $('reclist').querySelectorAll('[data-r]').forEach(b => b.onclick = () => recordClip(b.dataset.r));
+  $('reclist').querySelectorAll('[data-p]').forEach(b => b.onclick = () => playKeys([b.dataset.p]));
+}
+async function playKeys(keys) { audioUnlock(); const bufs = await getClips(keys); if (!bufs) return toast('Klip belum lengkap'); const seq = ++speakSeq; stopAudio(); playBuffers(bufs, seq); }
+async function recordClip(k) {
+  audioUnlock();
+  if (recState) { const same = recState.k === k; recState.mr.stop(); if (same) return; await new Promise(r => setTimeout(r, 300)); }
+  let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch { return toast('Benarkan mikrofon untuk merakam'); }
+  let mr; try { mr = new MediaRecorder(stream); } catch { stream.getTracks().forEach(t => t.stop()); return toast('Phone ni tak sokong rakaman'); }
+  const chunks = [];
+  mr.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+  mr.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop()); clearTimeout(recState?.t); recState = null;
+    const blob = new Blob(chunks, { type: mr.mimeType || 'audio/webm' });
+    const wav = await trimToWav(blob);
+    if (!wav) { toast('Tak dengar suara, cuba lagi lebih dekat'); return renderRec(); }
+    await clipPut(k, wav); clipCache.delete(k); await renderRec(); playKeys([k]);
+  };
+  recState = { k, mr, t: setTimeout(() => mr.state === 'recording' && mr.stop(), 5000) };
+  mr.start(); renderRec();
+}
+async function trimToWav(blob) {
+  try {
+    const buf = await AC.decodeAudioData(await blob.arrayBuffer()), d = buf.getChannelData(0), sr = buf.sampleRate;
+    let peak = 0; for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+    if (peak < .02) return null;
+    const th = Math.max(.012, peak * .06); let a = 0, b = d.length - 1;
+    while (a < d.length && Math.abs(d[a]) < th) a++; while (b > a && Math.abs(d[b]) < th) b--;
+    a = Math.max(0, a - Math.round(sr * .06)); b = Math.min(d.length - 1, b + Math.round(sr * .12));
+    const gain = Math.min(3, .9 / peak), n = b - a + 1, out = new DataView(new ArrayBuffer(44 + n * 2));
+    const w = (o, str) => { for (let i = 0; i < str.length; i++) out.setUint8(o + i, str.charCodeAt(i)); };
+    w(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); w(8, 'WAVE'); w(12, 'fmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+    out.setUint32(24, sr, true); out.setUint32(28, sr * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, d[a + i] * gain)); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+    return new Blob([out], { type: 'audio/wav' });
+  } catch { return null; }
+}
+$('openrec').onclick = () => { renderRec(); show('mrec'); const b = $('mrec').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up'); };
+$('recclose').onclick = () => { if (recState) recState.mr.stop(); hide('mrec'); };
+$('mrec').onclick = e => { if (e.target.id === 'mrec') { if (recState) recState.mr.stop(); hide('mrec'); } };
+$('recdemo').onclick = () => playKeys(['dalam', 'd400', 'kanan']);
+$('recclear').onclick = async () => { const b = $('recclear');
+  if (!b.dataset.c) { b.dataset.c = '1'; b.textContent = 'Tekan sekali lagi untuk padam semua (tak boleh undo)'; setTimeout(() => { delete b.dataset.c; b.textContent = 'Padam semua rakaman'; }, 4000); return; }
+  delete b.dataset.c; b.textContent = 'Padam semua rakaman'; await clipClear(); clipCache.clear(); renderRec(); toast('Semua rakaman dipadam'); };
 
 // ===== Boot =====
 startGPS();
