@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>JomJalan – Navigasi</title>
+<meta name="theme-color" content="#0f2a3d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{--navy:#0f2a3d;--navy2:#173b55;--cyan:#16b7ff;--green:#22c55e;--red:#ef4444;--ink:#0f172a;--mute:#64748b;--card:#fff;--line:#e2e8f0;
+  --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#dfe7ee}
+#map{position:fixed;inset:0}
+button{font:inherit;cursor:pointer;border:0}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* search */
+#search{position:fixed;top:calc(12px + var(--st));left:12px;right:12px;z-index:5;max-width:520px}
+#sbox{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:6px 6px 6px 14px;box-shadow:0 6px 24px rgba(15,42,61,.18)}
+#sbox svg{flex:none}
+#q{flex:1;border:0;outline:0;font:700 16px Nunito,sans-serif;padding:10px 0;background:transparent;color:var(--ink)}
+#clr{width:40px;height:40px;border-radius:12px;background:#f1f5f9;color:var(--mute);font-size:20px}
+#res{margin-top:8px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 6px 24px rgba(15,42,61,.18);max-height:55vh;overflow-y:auto}
+#res button{display:block;width:100%;text-align:left;background:none;padding:12px 16px;border-bottom:1px solid var(--line)}
+#res button:last-child{border:0}
+#res b{display:block;font-size:16px}
+#res small{color:var(--mute);font-size:13px}
+#res .msg{padding:14px 16px;color:var(--mute)}
+
+/* fabs */
+.fabs{position:fixed;right:12px;bottom:calc(20px + var(--sb));z-index:4;display:flex;flex-direction:column;gap:10px}
+.fab{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:0 4px 16px rgba(15,42,61,.22);display:grid;place-items:center;color:var(--navy)}
+.fab.on{background:var(--cyan);color:#fff}
+body.nav .fabs{bottom:calc(112px + var(--sb))}
+body.preview .fabs{bottom:calc(var(--sheet,260px) + 16px)}
+
+/* sheet */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:22px 22px 0 0;padding:14px 16px calc(16px + var(--sb));box-shadow:0 -8px 30px rgba(15,42,61,.2);max-width:620px;margin:auto}
+#sheet h2{margin:2px 0 2px;font-size:20px;font-weight:900;line-height:1.2}
+#sheet .sub{color:var(--mute);font-size:14px;margin-bottom:12px}
+#alts{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}
+.alt{flex:1 0 120px;text-align:left;background:#f1f5f9;border-radius:14px;padding:10px 12px;border:2px solid transparent}
+.alt.sel{border-color:var(--cyan);background:#e8f7ff}
+.alt b{display:block;font-size:20px;font-weight:900}
+.alt span{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:8px}
+.btn{flex:1;height:52px;border-radius:14px;font-weight:900;font-size:17px;background:#f1f5f9;color:var(--ink)}
+.btn.go{background:var(--cyan);color:#fff;flex:2}
+.btn.small{flex:none;width:52px}
+
+/* nav banner */
+#banner{position:fixed;top:0;left:0;right:0;z-index:6;background:var(--navy);color:#fff;padding:calc(12px + var(--st)) 16px 12px;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#arrow{flex:none;width:64px;height:64px;border-radius:16px;background:var(--navy2);display:grid;place-items:center}
+#bdist{font-size:32px;font-weight:900;line-height:1}
+#btext{font-size:17px;font-weight:700;opacity:.95;line-height:1.25;margin-top:4px}
+#bthen{position:fixed;z-index:6;left:16px;top:calc(100px + var(--st));background:var(--navy2);color:#fff;border-radius:0 0 12px 12px;padding:6px 12px;font-size:14px;font-weight:700}
+
+/* nav bottom */
+#navbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-radius:22px 22px 0 0;padding:12px 16px calc(12px + var(--sb));display:flex;align-items:center;gap:12px;box-shadow:0 -8px 30px rgba(15,42,61,.2)}
+#eta{flex:1}
+#eta b{font-size:26px;font-weight:900;color:var(--green)}
+#eta span{display:block;color:var(--mute);font-size:14px;font-weight:700}
+#endnav{height:52px;padding:0 22px;border-radius:14px;background:var(--red);color:#fff;font-weight:900;font-size:17px}
+#speed{position:fixed;left:12px;z-index:4;bottom:calc(112px + var(--sb));width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid var(--navy);display:grid;place-items:center;text-align:center;box-shadow:0 4px 16px rgba(15,42,61,.22)}
+#speed b{font-size:24px;font-weight:900;line-height:1;display:block}
+#speed small{font-size:10px;color:var(--mute);font-weight:800}
+
+/* puck */
+.puck{width:44px;height:44px;display:grid;place-items:center}
+.puck svg{filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.rep{font-size:0;width:38px;height:38px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.dest-pin{width:34px;height:34px}
+
+/* report modal */
+#modal{position:fixed;inset:0;z-index:9;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center}
+#modal .box{background:#fff;width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + var(--sb))}
+#modal h3{margin:0 0 12px;font-size:20px;font-weight:900}
+#repgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#repgrid button{background:#f1f5f9;border-radius:16px;padding:14px 6px;font-weight:800;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#repgrid i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(130px + var(--sb));z-index:10;background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;max-width:90vw;text-align:center}
+.maplibregl-ctrl-bottom-left,.maplibregl-ctrl-bottom-right{bottom:0}
+body.nav .maplibregl-ctrl-attrib,body.preview .maplibregl-ctrl-attrib{display:none}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div id="search">
+  <div id="sbox">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Nak ke mana?" autocomplete="off" enterkeyhint="search">
+    <button id="clr" class="hide" aria-label="Kosongkan">×</button>
+  </div>
+  <div id="res" class="hide"></div>
+</div>
+
+<div class="fabs">
+  <button class="fab hide" id="bmute" aria-label="Suara"></button>
+  <button class="fab hide" id="breport" aria-label="Lapor">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>
+  </button>
+  <button class="fab" id="bcenter" aria-label="Lokasi saya">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>
+  </button>
+</div>
+
+<div id="sheet" class="hide">
+  <h2 id="dname">Destinasi</h2>
+  <div class="sub" id="daddr"></div>
+  <div id="alts"></div>
+  <div class="row">
+    <button class="btn small" id="bcancel" aria-label="Batal">✕</button>
+    <button class="btn" id="bdemo">Demo</button>
+    <button class="btn go" id="bgo">Jom Gerak</button>
+  </div>
+</div>
+
+<div id="banner" class="hide">
+  <div id="arrow"></div>
+  <div><div id="bdist">–</div><div id="btext">Mengira laluan…</div></div>
+</div>
+<div id="bthen" class="hide"></div>
+
+<div id="speed" class="hide"><div><b id="spd">0</b><small>km/j</small></div></div>
+<div id="navbar" class="hide">
+  <div id="eta"><b id="etaT">--:--</b><span id="etaS">– min · – km</span></div>
+  <button id="endnav">Tamat</button>
+</div>
+
+<div id="modal" class="hide"><div class="box">
+  <h3>Lapor di lokasi ini</h3>
+  <div id="repgrid"></div>
+  <button class="btn" id="mclose" style="width:100%;margin-top:12px">Batal</button>
+</div></div>
+<div id="toast" class="hide"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+{
+// ===== Config (tukar ke server sendiri untuk production) =====
+const CFG = {
+  style: 'https://tiles.openfreemap.org/styles/liberty',
+  geocode: 'https://photon.komoot.io/api/',
+  router: 'https://router.project-osrm.org/route/v1/driving/',
+  offRouteM: 50,
+  defaultCenter: [101.6869, 3.1390] // KL
+};
+
+const $ = id => document.getElementById(id);
+const body = document.body;
+const R = 6371000, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+const hav = (a, b) => { const dLa = rad(b[1]-a[1]), dLo = rad(b[0]-a[0]);
+  const h = Math.sin(dLa/2)**2 + Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dLo/2)**2; return 2*R*Math.asin(Math.sqrt(h)); };
+const bearing = (a, b) => { const y = Math.sin(rad(b[0]-a[0]))*Math.cos(rad(b[1]));
+  const x = Math.cos(rad(a[1]))*Math.sin(rad(b[1])) - Math.sin(rad(a[1]))*Math.cos(rad(b[1]))*Math.cos(rad(b[0]-a[0])); return (deg(Math.atan2(y, x)) + 360) % 360; };
+const fmtD = m => m < 950 ? `${Math.max(10, Math.round(m/10)*10)} m` : `${(m/1000).toFixed(m < 9950 ? 1 : 0)} km`;
+const fmtT = s => { const m = Math.round(s/60); return m < 60 ? `${Math.max(1,m)} min` : `${Math.floor(m/60)} j ${m%60} min`; };
+const clock = s => new Date(Date.now() + s*1000).toLocaleTimeString('ms-MY', {hour:'2-digit', minute:'2-digit', hour12:false});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT; const toast = t => { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 2600); };
+
+// ===== State =====
+const S = { pos: null, heading: 0, dest: null, routes: [], sel: 0, nav: false, follow: true,
+  coords: [], cum: [], steps: [], stepAt: [], snapIdx: 0, stepIdx: 0, said: new Set(),
+  offCount: 0, lastReroute: 0, muted: false, sim: null, watch: null, wake: null, prevPos: null };
+
+// ===== Map =====
+const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true } });
+const puckEl = document.createElement('div'); puckEl.className = 'puck';
+puckEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#16b7ff" stroke="#fff" stroke-width="4"/><path d="M20 9 28 28 20 24 12 28z" fill="#fff"/></svg>';
+const puck = new maplibregl.Marker({ element: puckEl, rotationAlignment: 'map', pitchAlignment: 'map' });
+const destEl = document.createElement('div');
+destEl.innerHTML = '<svg class="dest-pin" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7z" fill="#ef4444" stroke="#fff" stroke-width="1.5"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>';
+const destMk = new maplibregl.Marker({ element: destEl, anchor: 'bottom' });
+
+map.on('load', () => {
+  map.addSource('alts', { type: 'geojson', data: fc([]) });
+  map.addSource('route', { type: 'geojson', data: fc([]) });
+  map.addLayer({ id: 'alts-l', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#94a3b8', 'line-width': 7, 'line-opacity': .8 } });
+  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#0b6fa8', 'line-width': 12 } });
+  map.addLayer({ id: 'route-l', type: 'line', source: 'route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#16b7ff', 'line-width': 8 } });
+  map.on('click', 'alts-l', e => { const i = e.features[0]?.properties?.i; if (i != null) selectRoute(+i); });
+  loadReports();
+});
+function fc(features) { return { type: 'FeatureCollection', features }; }
+function line(coords, props = {}) { return { type: 'Feature', properties: props, geometry: { type: 'LineString', coordinates: coords } }; }
+
+// stop following when user drags the map
+map.on('dragstart', () => { if (S.nav) { S.follow = false; $('bcenter').classList.remove('on'); } });
+
+// tap map (idle) = pick destination
+map.on('click', async e => {
+  if (S.nav || body.classList.contains('preview')) return;
+  const ll = [e.lngLat.lng, e.lngLat.lat];
+  setDest({ name: 'Lokasi dipilih', addr: `${ll[1].toFixed(5)}, ${ll[0].toFixed(5)}`, ll });
+  try { const r = await fetch(`${CFG.geocode.replace('/api/', '/reverse')}?lon=${ll[0]}&lat=${ll[1]}`).then(r => r.json());
+    const p = r.features?.[0]?.properties; if (p && S.dest?.ll === ll) { S.dest.name = p.name || p.street || 'Lokasi dipilih'; S.dest.addr = addrOf(p); $('dname').textContent = S.dest.name; $('daddr').textContent = S.dest.addr; } } catch {}
+});
+
+// ===== GPS =====
+function startGPS() {
+  if (!('geolocation' in navigator)) { toast('GPS tak disokong pada peranti ini'); return; }
+  S.watch = navigator.geolocation.watchPosition(onPos, err => {
+    toast(err.code === 1 ? 'Benarkan akses lokasi untuk navigasi' : 'Isyarat GPS lemah');
+  }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
+}
+let firstFix = true;
+function onPos(p, simulated) {
+  if (S.sim && !simulated) return; // demo mode ignores real GPS
+  const ll = [p.coords.longitude, p.coords.latitude];
+  const spd = p.coords.speed ?? (S.prevPos ? hav(S.prevPos.ll, ll) / Math.max(.5, (p.timestamp - S.prevPos.t)/1000) : 0);
+  if (p.coords.heading != null && !isNaN(p.coords.heading) && spd > 1) S.heading = p.coords.heading;
+  else if (S.prevPos && hav(S.prevPos.ll, ll) > 4) S.heading = bearing(S.prevPos.ll, ll);
+  S.prevPos = { ll, t: p.timestamp || Date.now() };
+  S.pos = ll; S.speed = Math.max(0, spd || 0);
+  puck.setLngLat(ll).setRotation(S.heading).addTo(map);
+  if (firstFix) { firstFix = false; if (!S.dest) map.jumpTo({ center: ll, zoom: 15 }); }
+  if (S.nav) navTick();
+}
+
+// ===== Search =====
+const addrOf = p => [p.street && (p.housenumber ? `${p.housenumber} ${p.street}` : p.street), p.district, p.city, p.state].filter((v, i, a) => v && v !== p.name && a.indexOf(v) === i).join(', ');
+let qT, qSeq = 0;
+$('q').addEventListener('input', () => {
+  const q = $('q').value.trim(); $('clr').classList.toggle('hide', !q);
+  clearTimeout(qT); if (q.length < 2) { $('res').classList.add('hide'); return; }
+  qT = setTimeout(() => search(q), 320);
+});
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(qT); search($('q').value.trim()); } });
+$('clr').onclick = () => { $('q').value = ''; $('clr').classList.add('hide'); $('res').classList.add('hide'); $('q').focus(); };
+async function search(q) {
+  const seq = ++qSeq, c = S.pos || [map.getCenter().lng, map.getCenter().lat];
+  $('res').classList.remove('hide'); $('res').innerHTML = '<div class="msg">Mencari…</div>';
+  try {
+    const r = await fetch(`${CFG.geocode}?q=${encodeURIComponent(q)}&lat=${c[1]}&lon=${c[0]}&limit=7`).then(r => r.json());
+    if (seq !== qSeq) return;
+    const items = (r.features || []).map(f => ({ name: f.properties.name || f.properties.street || q, addr: addrOf(f.properties) + (f.properties.country && f.properties.country !== 'Malaysia' ? `, ${f.properties.country}` : ''), ll: f.geometry.coordinates }));
+    if (!items.length) { $('res').innerHTML = '<div class="msg">Tiada hasil. Cuba nama lain.</div>'; return; }
+    $('res').innerHTML = items.map((it, i) => `<button data-i="${i}"><b>${esc(it.name)}</b><small>${esc(it.addr)}${S.pos ? ' · ' + fmtD(hav(S.pos, it.ll)) : ''}</small></button>`).join('');
+    $('res').querySelectorAll('button').forEach(b => b.onclick = () => { setDest(items[+b.dataset.i]); });
+  } catch { if (seq === qSeq) $('res').innerHTML = '<div class="msg">Gagal mencari. Semak internet.</div>'; }
+}
+
+// ===== Destination & routes =====
+async function setDest(d) {
+  S.dest = d; $('res').classList.add('hide'); $('q').blur(); $('q').value = d.name; $('clr').classList.remove('hide');
+  destMk.setLngLat(d.ll).addTo(map);
+  $('dname').textContent = d.name; $('daddr').textContent = d.addr || '';
+  $('alts').innerHTML = '<div class="alt"><b>…</b><span>Mengira laluan</span></div>';
+  body.classList.add('preview'); $('sheet').classList.remove('hide');
+  requestAnimationFrame(() => document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px'));
+  if (!S.pos) { $('alts').innerHTML = '<div class="alt"><b>GPS?</b><span>Lokasi anda belum dikesan. Cuba "Demo" dari tengah peta.</span></div>'; map.flyTo({ center: d.ll, zoom: 15 }); return; }
+  await fetchRoutes(S.pos, d.ll, true);
+}
+async function fetchRoutes(from, to, alternatives) {
+  const url = `${CFG.router}${from[0]},${from[1]};${to[0]},${to[1]}?overview=full&geometries=geojson&steps=true&alternatives=${alternatives}`;
+  const r = await fetch(url).then(r => r.json()).catch(() => null);
+  if (!r || r.code !== 'Ok' || !r.routes?.length) { toast('Laluan tak dijumpai'); $('alts').innerHTML = '<div class="alt"><b>✕</b><span>Tiada laluan</span></div>'; return false; }
+  S.routes = r.routes; S.sel = 0;
+  if (!S.nav) {
+    $('alts').innerHTML = r.routes.map((rt, i) => `<button class="alt${i ? '' : ' sel'}" data-i="${i}"><b>${fmtT(rt.duration)}</b><span>${fmtD(rt.distance)} · tiba ${clock(rt.duration)}${i ? '' : ' · terpantas'}</span></button>`).join('');
+    $('alts').querySelectorAll('.alt').forEach(b => b.onclick = () => selectRoute(+b.dataset.i));
+    document.documentElement.style.setProperty('--sheet', $('sheet').offsetHeight + 'px');
+  }
+  selectRoute(0, !S.nav);
+  return true;
+}
+function selectRoute(i, fit = true) {
+  if (!S.routes[i]) return; S.sel = i;
+  map.getSource('route')?.setData(fc([line(S.routes[i].geometry.coordinates)]));
+  map.getSource('alts')?.setData(fc(S.nav ? [] : S.routes.map((r, j) => j === i ? null : line(r.geometry.coordinates, { i: j })).filter(Boolean)));
+  $('alts').querySelectorAll('.alt').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
+  if (fit) { const b = new maplibregl.LngLatBounds(); S.routes[i].geometry.coordinates.forEach(c => b.extend(c));
+    map.fitBounds(b, { padding: { top: 90, bottom: ($('sheet').offsetHeight || 260) + 30, left: 40, right: 40 }, duration: 600 }); }
+}
+function clearRoute() {
+  S.dest = null; S.routes = []; destMk.remove();
+  map.getSource('route')?.setData(fc([])); map.getSource('alts')?.setData(fc([]));
+  body.classList.remove('preview'); $('sheet').classList.add('hide'); $('q').value = ''; $('clr').classList.add('hide');
+}
+$('bcancel').onclick = clearRoute;
+
+// ===== Navigation =====
+function loadRouteForNav(rt) {
+  S.coords = rt.geometry.coordinates; S.cum = [0];
+  for (let i = 1; i < S.coords.length; i++) S.cum[i] = S.cum[i-1] + hav(S.coords[i-1], S.coords[i]);
+  S.steps = rt.legs.flatMap(l => l.steps);
+  const scale = S.cum[S.cum.length-1] / (rt.distance || 1); let acc = 0;
+  S.stepAt = S.steps.map(s => { const v = acc * scale; acc += s.distance; return v; });
+  S.total = S.cum[S.cum.length-1]; S.duration = rt.duration; S.snapIdx = 0; S.stepIdx = 0; S.said = new Set(); S.offCount = 0;
+}
+async function startNav(demo) {
+  const rt = S.routes[S.sel]; if (!rt) return;
+  if (demo && !S.pos) S.pos = rt.geometry.coordinates[0];
+  S.nav = true; S.follow = true; loadRouteForNav(rt);
+  body.classList.remove('preview'); body.classList.add('nav');
+  $('sheet').classList.add('hide'); $('search').classList.add('hide');
+  ['banner','navbar','speed','bmute','breport'].forEach(id => $(id).classList.remove('hide'));
+  $('bcenter').classList.add('on');
+  map.getSource('alts')?.setData(fc([]));
+  try { S.wake = await navigator.wakeLock?.request('screen'); } catch {}
+  unlockVoice();
+  speak(`Jom gerak. Perjalanan ${fmtT(rt.duration).replace('j', 'jam').replace('min', 'minit')}.`);
+  if (demo) startSim(); else navTick();
+}
+function endNav(arrived) {
+  S.nav = false; stopSim();
+  body.classList.remove('nav');
+  ['banner','navbar','speed','bmute','breport','bthen'].forEach(id => $(id).classList.add('hide'));
+  $('search').classList.remove('hide'); $('bcenter').classList.remove('on');
+  try { S.wake?.release(); } catch {} S.wake = null;
+  speechSynthesis?.cancel();
+  clearRoute(); map.easeTo({ pitch: 0, bearing: 0, zoom: 15, center: S.pos || map.getCenter() });
+  if (arrived) toast('Anda telah tiba di destinasi');
+}
+$('bgo').onclick = () => startNav(false);
+$('bdemo').onclick = () => startNav(true);
+$('endnav').onclick = () => endNav(false);
+
+function snap(p) {
+  const n = S.coords.length, k = Math.cos(rad(p[1])), P = c => [c[0]*111320*k, c[1]*110540], q = P(p);
+  let best = { d: Infinity, i: S.snapIdx, t: 0 };
+  const from = Math.max(0, S.snapIdx - 3), to = Math.min(n - 1, S.snapIdx + 300);
+  for (let i = from; i < to; i++) {
+    const a = P(S.coords[i]), b = P(S.coords[i+1]), dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx + dy*dy;
+    let t = L ? ((q[0]-a[0])*dx + (q[1]-a[1])*dy) / L : 0; t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(q[0]-(a[0]+t*dx), q[1]-(a[1]+t*dy));
+    if (d < best.d) best = { d, i, t };
+  }
+  S.snapIdx = best.i;
+  const segL = (S.cum[best.i+1] ?? S.cum[best.i]) - S.cum[best.i];
+  return { off: best.d, along: S.cum[best.i] + best.t * segL };
+}
+
+function navTick() {
+  if (!S.nav || !S.pos) return;
+  const { off, along } = snap(S.pos);
+  const remain = Math.max(0, S.total - along);
+
+  // off-route -> reroute
+  if (off > CFG.offRouteM) S.offCount++; else S.offCount = 0;
+  if (S.offCount >= 3 && Date.now() - S.lastReroute > 8000 && !S.sim) { reroute(); }
+
+  // current step
+  while (S.stepIdx < S.steps.length - 1 && S.stepAt[S.stepIdx + 1] <= along + 8) S.stepIdx++;
+  const next = S.steps[S.stepIdx + 1] || S.steps[S.stepIdx];
+  const dNext = Math.max(0, (S.stepAt[S.stepIdx + 1] ?? S.total) - along);
+  const ins = instr(next);
+  $('bdist').textContent = fmtD(dNext);
+  $('btext').textContent = ins.text;
+  $('arrow').innerHTML = arrowSVG(next);
+  const after = S.steps[S.stepIdx + 2];
+  if (after && dNext < 400 && (S.stepAt[S.stepIdx + 2] - S.stepAt[S.stepIdx + 1]) < 250) { $('bthen').textContent = 'Kemudian: ' + instr(after).short; $('bthen').classList.remove('hide'); }
+  else $('bthen').classList.add('hide');
+
+  // voice
+  const key = S.stepIdx + 1, kmh = S.speed * 3.6;
+  const say = (tier, txt) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt); } };
+  if (next.maneuver.type !== 'arrive' || dNext > 60) {
+    if (kmh > 60 && dNext <= 1200 && dNext > 700) say('far', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
+    else if (dNext <= 400 && dNext > 150) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`);
+    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^ambil/, 'Ambil').replace(/^./, c => c.toUpperCase()));
+  }
+
+  // ETA
+  const secLeft = S.duration * (remain / (S.total || 1));
+  $('etaT').textContent = clock(secLeft);
+  $('etaS').textContent = `${fmtT(secLeft)} · ${fmtD(remain)}`;
+  $('spd').textContent = Math.round(kmh);
+
+  // camera
+  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 55, zoom: kmh > 80 ? 15.5 : kmh > 40 ? 16.3 : 17, duration: S.sim ? 480 : 900, padding: { top: 260, bottom: 40 } });
+
+  // arrive
+  if (remain < 25) { speak('Anda telah tiba di destinasi.'); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
+}
+
+async function reroute() {
+  S.lastReroute = Date.now(); S.offCount = 0;
+  $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.');
+  const ok = await fetchRoutes(S.pos, S.dest.ll, false);
+  if (ok) loadRouteForNav(S.routes[0]);
+}
+
+// ===== Instructions (Bahasa Melayu) =====
+const MOD = { left: 'kiri', right: 'kanan', 'slight left': 'sedikit ke kiri', 'slight right': 'sedikit ke kanan', 'sharp left': 'tajam ke kiri', 'sharp right': 'tajam ke kanan', straight: 'terus', uturn: 'pusing U' };
+const ORD = ['pertama','kedua','ketiga','keempat','kelima','keenam','ketujuh','kelapan'];
+function instr(s) {
+  const m = s.maneuver, mod = MOD[m.modifier] || '', road = s.name || s.ref || '', to = road ? ` ke ${road}` : '';
+  const turn = mod === 'terus' ? 'Terus' : mod === 'pusing U' ? 'Buat pusingan U' : `Belok ${mod.startsWith('sedikit') || mod.startsWith('tajam') ? mod : mod}`;
+  let t;
+  switch (m.type) {
+    case 'depart': t = road ? `Mula ikut ${road}` : 'Mula perjalanan'; break;
+    case 'arrive': t = 'Tiba di destinasi'; break;
+    case 'roundabout': case 'rotary': case 'roundabout turn':
+      t = `Di bulatan, ambil susur keluar ${m.exit ? ORD[m.exit-1] || 'ke-' + m.exit : ''}${to}`; break;
+    case 'exit roundabout': case 'exit rotary': t = `Keluar dari bulatan${to}`; break;
+    case 'merge': t = `Masuk${to || ' ke jalan utama'}`; break;
+    case 'on ramp': t = `Ambil susur masuk${to}`; break;
+    case 'off ramp': t = `Ambil susur keluar ${mod.includes('kiri') ? 'sebelah kiri' : mod.includes('kanan') ? 'sebelah kanan' : ''}${to}`.replace('  ', ' '); break;
+    case 'fork': t = `Ambil lorong ${mod.includes('kiri') ? 'kiri' : mod.includes('kanan') ? 'kanan' : 'tengah'}${to}`; break;
+    case 'end of road': t = `Di hujung jalan, ${turn.toLowerCase()}${to}`; break;
+    case 'new name': case 'continue': t = mod && mod !== 'terus' ? `${turn}${to}` : `Terus${to}`; break;
+    default: t = mod ? `${turn}${to}` : `Teruskan${to}`;
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  return { text: t, short: t.replace(/ ke .*$/, ''), speak: t.charAt(0).toLowerCase() + t.slice(1) };
+}
+const spokenD = m => m >= 950 ? `${(Math.round(m/100)/10).toString().replace('.', ' perpuluhan ')} kilometer` : `${Math.round(m/50)*50} meter`;
+function arrowSVG(s) {
+  const m = s.maneuver, t = m.type, mod = m.modifier || 'straight';
+  const W = (inner) => `<svg width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+  if (t === 'arrive') return W('<path d="M12 40V6M12 7h20l-5 7 5 7H12" />');
+  if (t === 'roundabout' || t === 'rotary' || t === 'roundabout turn') return W('<circle cx="22" cy="20" r="8"/><path d="M22 40V28M30 20h8M34 16l4 4-4 4"/>');
+  const ang = { straight: 0, 'slight right': 40, right: 90, 'sharp right': 135, uturn: 180, 'slight left': -40, left: -90, 'sharp left': -135 }[mod] ?? 0;
+  if (mod === 'uturn') return W('<path d="M28 40V18a8 8 0 0 0-16 0v4M6 16l6 7 6-7"/>');
+  return W(`<g transform="rotate(${ang} 22 22)"><path d="M22 38V8M12 17l10-10 10 10"/></g>`);
+}
+
+// ===== Voice =====
+let voice = null;
+function pickVoice() { const v = speechSynthesis?.getVoices?.() || [];
+  voice = v.find(x => /^ms/i.test(x.lang)) || v.find(x => /^id/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }
+function speak(t) {
+  if (S.muted || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
+    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'ms-MY';
+    u.rate = 1; speechSynthesis.speak(u); } catch {}
+}
+const icoOn = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const icoOff = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 6 6M22 9l-6 6"/></svg>';
+$('bmute').innerHTML = icoOn;
+$('bmute').onclick = () => { S.muted = !S.muted; $('bmute').innerHTML = S.muted ? icoOff : icoOn; if (S.muted) speechSynthesis?.cancel(); toast(S.muted ? 'Suara dimatikan' : 'Suara dihidupkan'); };
+
+// ===== Recenter =====
+$('bcenter').onclick = () => {
+  if (S.nav) { S.follow = true; $('bcenter').classList.add('on'); navTick(); }
+  else if (S.pos) map.flyTo({ center: S.pos, zoom: 16, bearing: 0, pitch: 0 });
+  else toast('Mencari lokasi anda…');
+};
+
+// ===== Demo / simulation =====
+function startSim() {
+  const kmh = 70, dt = 500; let along = 0;
+  S.sim = setInterval(() => {
+    along += kmh / 3.6 * dt / 1000;
+    let i = 0; while (i < S.cum.length - 2 && S.cum[i+1] < along) i++;
+    const segL = S.cum[i+1] - S.cum[i] || 1, t = Math.min(1, (along - S.cum[i]) / segL);
+    const a = S.coords[i], b = S.coords[i+1] || a;
+    const ll = [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
+    onPos({ coords: { longitude: ll[0], latitude: ll[1], speed: kmh/3.6, heading: bearing(a, b), accuracy: 5 }, timestamp: Date.now() }, true);
+    if (along >= S.total) stopSim();
+  }, dt);
+}
+function stopSim() { if (S.sim) { clearInterval(S.sim); S.sim = null; } }
+
+// ===== Reports (Waze-style) =====
+const REP = [
+  { k: 'polis', n: 'Polis', c: '#2563eb', i: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/>' },
+  { k: 'kemalangan', n: 'Kemalangan', c: '#ef4444', i: '<path d="M12 3 2 20h20zM12 10v4M12 17h.01"/>' },
+  { k: 'sesak', n: 'Jalan sesak', c: '#f97316', i: '<rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 16v2M17 16v2"/>' },
+  { k: 'bahaya', n: 'Bahaya', c: '#eab308', i: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16h.01"/>' },
+  { k: 'lubang', n: 'Lubang', c: '#78716c', i: '<ellipse cx="12" cy="14" rx="8" ry="4"/>' },
+  { k: 'tutup', n: 'Jalan tutup', c: '#7c3aed', i: '<rect x="3" y="9" width="18" height="6" rx="1"/><path d="M8 9l-3 6M14 9l-3 6M20 9l-3 6"/>' }
+];
+const repIcon = (r, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${r.i}</svg>`;
+$('repgrid').innerHTML = REP.map(r => `<button data-k="${r.k}"><i style="background:${r.c}">${repIcon(r)}</i>${r.n}</button>`).join('');
+$('breport').onclick = () => $('modal').classList.remove('hide');
+$('mclose').onclick = () => $('modal').classList.add('hide');
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.add('hide'); };
+$('repgrid').querySelectorAll('button').forEach(b => b.onclick = () => {
+  if (!S.pos) return toast('Lokasi belum dikesan');
+  const rep = { k: b.dataset.k, ll: S.pos, t: Date.now() };
+  addReportMarker(rep); saveReport(rep); $('modal').classList.add('hide');
+  toast(`Terima kasih! Laporan "${REP.find(r => r.k === rep.k).n}" dihantar`);
+});
+function addReportMarker(rep) {
+  const r = REP.find(x => x.k === rep.k); if (!r) return;
+  const el = document.createElement('div'); el.className = 'rep'; el.style.background = r.c; el.innerHTML = repIcon(r, 18); el.title = r.n;
+  new maplibregl.Marker({ element: el }).setLngLat(rep.ll).addTo(map);
+}
+// TODO production: hantar ke backend (cth. Supabase table + realtime) supaya semua pengguna nampak
+function saveReport(rep) { try { const a = JSON.parse(localStorage.getItem('jj_reports') || '[]'); a.push(rep); localStorage.setItem('jj_reports', JSON.stringify(a.slice(-200))); } catch {} }
+function loadReports() { try { const day = Date.now() - 6*3600e3; JSON.parse(localStorage.getItem('jj_reports') || '[]').filter(r => r.t > day).forEach(addReportMarker); } catch {} }
+
+// ===== Boot =====
+startGPS();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
