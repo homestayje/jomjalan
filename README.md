@@ -41,6 +41,13 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 
 - **Tema**: Miniature (lalai: bandar mainan, bangunan 3D pastel, kereta mainan, kabur tilt-shift), Colour Poly (tekstur low-poly, butang heksagon) dan Glass. Pilih di ⚙️; pilihan "Bangunan 3D" untuk mod ringan.
 
+## Fasa 0: Mod Uji Pandu (v0.9.0-uji)
+- Log setiap perjalanan (GPS mentah, arahan disebut + jarak/saat sebelum belok, reroute, GPS ditolak, FPS, butang Salah!) → IndexedDB + auto-hantar ke jadual Supabase `jomjalan_trip_logs` (insert sahaja; dibaca melalui service role).
+- Arahan ikut masa: awal ~30 s, sedia ~12 s, sekarang ~4 s sebelum belok (ikut laju).
+- GPS: tolak lompatan, penapis Kalman, puck beranimasi & lekat pada laluan bila <25 m, reroute perlukan 3 bacaan + 4 s di luar laluan (ikut ketepatan GPS).
+- Isyarat tepi skrin + getaran sebelum belok; mod ringan automatik bila FPS < 35; pixelRatio dihadkan 2.
+- HUD debug (tekan meter laju), butang Banding dalam Waze/Google + catat ETA mereka.
+
 ## Belum ada (fasa seterusnya)
 1. **Laporan dikongsi semua pengguna**: sekarang laporan disimpan dalam phone sendiri. Seterusnya: Supabase table `reports` + Realtime, auto-luput selepas beberapa jam, undi "masih ada / dah tiada".
 2. **Trafik live**: kumpul kelajuan GPS pengguna (crowdsourced) ke backend, atau guna API trafik berbayar (TomTom/HERE/Mapbox), dan warnakan jalan ikut kesesakan.

@@ -115,6 +115,7 @@ body.preview .fabs{bottom:calc(var(--sheet,300px) + 18px)}
   <button id="costset">Kos dikira untuk: <span id="costlbl"></span> · Ubah</button>
   <button id="bgo">Jom Gerak <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   <button id="bdemo">Cuba demo pemanduan</button>
+  <div id="cmprow"><a id="cmpwaze" href="#" target="_blank" rel="noopener">Banding dalam Waze</a><a id="cmpgmap" href="#" target="_blank" rel="noopener">Google Maps</a></div>
 </div>
 
 <style>
@@ -224,6 +225,8 @@ body.nav #cpill{--cpt:128px}
     <button data-t="poly">Colour Poly<small>Low-poly ceria</small></button>
     <button data-t="glass">Glass<small>Kaca minimal</small></button>
   </div>
+  <label class="tog"><div><b>Mod Uji Pandu</b><small>Rakam log perjalanan, butang Salah!, HUD (tekan meter laju)</small></div><input id="ftest" type="checkbox"></label>
+  <button class="sbtn" id="opentrips" style="margin:-4px 0 14px">Log perjalanan</button>
   <label class="tog"><div><b>Bangunan 3D</b><small>Matikan untuk phone lama (mod ringan)</small></div><input id="fb3d" type="checkbox"></label>
   <p class="lead">Untuk kira kos minyak setiap laluan</p>
   <span class="fld"><span>Jenis minyak</span></span>
@@ -366,6 +369,42 @@ body.t-mini #tilt{display:block}
 #tilt .tt{top:0;height:26vh;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
 #tilt .tb{bottom:0;height:16vh;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent)}
 </style>
+<style>
+#edge{position:fixed;inset:0;z-index:3;pointer-events:none}
+#edge i{position:absolute;top:0;bottom:0;width:26px;opacity:0;transition:opacity .25s}
+#edge .l{left:0;background:linear-gradient(90deg,var(--cue,#3d7bff),transparent)}#edge .r{right:0;background:linear-gradient(270deg,var(--cue,#3d7bff),transparent)}
+#edge.prep i.on{opacity:.55;animation:cue 1.1s ease-in-out infinite}#edge.now i.on{opacity:1;width:44px;animation:cue .45s ease-in-out infinite}
+@keyframes cue{50%{opacity:.25}}
+body.t-poly #edge{--cue:#ff5a5f}body.t-mini #edge{--cue:#ff6fae}
+#salah{position:fixed;z-index:5;left:14px;bottom:calc(214px + var(--sb));height:48px;padding:0 16px;border-radius:16px;background:#ff4d5e;color:#fff;font-weight:800;font-size:15px;box-shadow:0 8px 20px rgba(255,77,94,.35)}
+body.t-mini #salah{box-shadow:0 5px 0 #d63445}body.t-poly #salah{border-radius:0;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+body.nav #phchip{bottom:calc(272px + var(--sb))}
+#msalah .chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 12px}
+#msalah .chips button{height:52px;border-radius:16px;background:#fff;font-weight:700;font-size:14px;border:2px solid transparent}
+#msalah .chips button.sel{border-color:var(--red);background:#fff1f2}
+#hud{position:fixed;z-index:5;left:12px;top:calc(160px + var(--st));padding:8px 10px;border-radius:12px;background:rgba(10,15,30,.78);color:#d7f7ff;font:600 11px/1.45 ui-monospace,Menlo,monospace;white-space:pre;pointer-events:none}
+#tlist .trow{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid rgba(15,30,60,.06)}
+#tlist .trow div{flex:1}#tlist b{display:block;font-size:15px}#tlist small{color:var(--mute);font-size:12px;font-weight:700}
+#tlist .tb{flex:none;height:40px;padding:0 12px;border-radius:12px;background:rgba(15,30,60,.06);font-weight:800;font-size:13px}
+#cmprow{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#cmprow a{font-size:13px;font-weight:700;color:var(--mute);text-decoration:none;padding:6px 10px;border-radius:10px;background:rgba(15,30,60,.05)}
+</style>
+<div id="edge" aria-hidden="true"><i class="l"></i><i class="r"></i></div>
+<button id="salah" class="hide" aria-label="Tanda masalah">Salah!</button>
+<div id="hud" class="hide"></div>
+<div id="msalah" class="sheetm hide"><div class="box glass">
+  <h3>Apa yang salah?</h3>
+  <p class="lead">Lokasi dan masa dah ditanda. Pilih jenis (atau cakap), kemudian Simpan.</p>
+  <div class="chips" id="schips"></div>
+  <label class="fld"><span>Nota (boleh cakap)</span><input id="snote" placeholder="cth. simpang tu dah lepas baru dia cakap"></label>
+  <div class="row" style="display:flex;gap:8px"><button class="sbtn" id="smic" style="flex:1;margin:0">Cakap nota</button><button class="pbtn" id="ssave" style="flex:2">Simpan</button></div>
+</div></div>
+<div id="mtrips" class="sheetm hide"><div class="box glass">
+  <h3>Log perjalanan</h3>
+  <p class="lead">Log dihantar automatik ke Supabase selepas setiap perjalanan supaya boleh dianalisis.</p>
+  <div id="tlist"></div>
+  <button class="sbtn" id="tclose">Tutup</button>
+</div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -451,7 +490,9 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70 });
+const APPV = '0.9.0-uji';
+const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
+map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
 puckEl.innerHTML = '<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#fff"/><circle cx="20" cy="20" r="13" fill="url(#pg)"/><defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><path d="M20 11 26.5 27 20 23.5 13.5 27z" fill="#fff"/></svg>';
 const puck = new maplibregl.Marker({ element: puckEl, rotationAlignment: 'map', pitchAlignment: 'map' });
@@ -520,21 +561,54 @@ map.on('click', async e => {
 function startGPS() {
   if (!('geolocation' in navigator)) { toast('GPS tak disokong pada peranti ini'); return; }
   S.watch = navigator.geolocation.watchPosition(onPos, err => {
+    logEv('gpserr', err.code); if (Date.now() - (S.gpsErrT || 0) < 30000) return; S.gpsErrT = Date.now();
     toast(err.code === 1 ? 'Benarkan akses lokasi untuk navigasi' : 'Isyarat GPS lemah');
   }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
 }
 let firstFix = true;
+const GF = { lat: null, lng: null, v: 0, t: 0 };
+const angD = (a, b) => ((b - a + 540) % 360) - 180;
 function onPos(p, simulated) {
   if (S.sim && !simulated) return;
-  const ll = [p.coords.longitude, p.coords.latitude];
-  const spd = p.coords.speed ?? (S.prevPos ? hav(S.prevPos.ll, ll) / Math.max(.5, (p.timestamp - S.prevPos.t)/1000) : 0);
-  if (p.coords.heading != null && !isNaN(p.coords.heading) && spd > 1) S.heading = p.coords.heading;
-  else if (S.prevPos && hav(S.prevPos.ll, ll) > 4) S.heading = bearing(S.prevPos.ll, ll);
-  S.prevPos = { ll, t: p.timestamp || Date.now() };
-  S.pos = ll; S.speed = Math.max(0, spd || 0);
-  puck.setLngLat(ll).setRotation(S.heading).addTo(map);
-  if (firstFix) { firstFix = false; if (!S.dest) map.flyTo({ center: ll, zoom: THEME === 'mini' ? 16.6 : 16, pitch: THEME === 'mini' ? 58 : 45, duration: 1800 }); }
-  if (S.nav) navTick();
+  const c = p.coords, t = p.timestamp || Date.now(), acc = Math.max(3, c.accuracy || 10), raw = [c.longitude, c.latitude];
+  if (!simulated) logGps(p);
+  // tolak bacaan GPS yang melompat / tak tepat
+  if (S.prevPos && !simulated) {
+    const dt = Math.max(.2, (t - S.prevPos.t) / 1000), jump = hav(S.prevPos.ll, raw);
+    const maxJump = (Math.max(S.speed || 0, c.speed || 0) * 1.5 + 20) * dt + acc + 25;
+    if ((acc > 60 && S.nav && S.speed > 3) || jump > maxJump) { logEv('gpsrej', { acc: Math.round(acc), jump: Math.round(jump) }); S.rej = (S.rej || 0) + 1; if (S.rej < 4) return; }
+  }
+  S.rej = 0;
+  // penapis Kalman ringkas
+  let ll = raw;
+  if (!simulated) {
+    if (GF.lat == null || t - GF.t > 10000) { GF.lat = raw[1]; GF.lng = raw[0]; GF.v = acc * acc; }
+    else { const dt = (t - GF.t) / 1000, q = Math.max(S.speed || 0, 3) ** 2 * dt * dt; GF.v += q; const k = GF.v / (GF.v + acc * acc);
+      GF.lat += k * (raw[1] - GF.lat); GF.lng += k * (raw[0] - GF.lng); GF.v *= (1 - k); }
+    GF.t = t; ll = [GF.lng, GF.lat];
+  }
+  const spd = c.speed != null && c.speed >= 0 ? c.speed : (S.prevPos ? hav(S.prevPos.ll, ll) / Math.max(.5, (t - S.prevPos.t) / 1000) : 0);
+  S.speedS = S.speedS == null ? spd : S.speedS * .6 + spd * .4;
+  if (c.heading != null && !isNaN(c.heading) && spd > 2) S.heading = c.heading;
+  else if (S.prevPos && hav(S.prevPos.ll, ll) > 8) S.heading = bearing(S.prevPos.ll, ll);
+  S.dtFix = S.prevPos ? Math.min(1.5, Math.max(.3, (t - S.prevPos.t) / 1000)) : .8;
+  S.prevPos = { ll, t }; S.pos = ll; S.speed = Math.max(0, S.speedS || 0); S.acc = acc;
+  if (firstFix) { firstFix = false; puck.setLngLat(ll).addTo(map); PK.cur = ll; if (!S.dest) map.flyTo({ center: ll, zoom: THEME === 'mini' ? 16.6 : 16, pitch: THEME === 'mini' ? 58 : 45, duration: 1800 }); }
+  if (S.nav) navTick(); else movePuck(ll, S.dtFix, S.heading);
+  hudTick();
+}
+// puck beranimasi antara bacaan GPS (licin, tak melompat)
+const PK = { from: null, to: null, t0: 0, dur: 800, h0: 0, h1: 0, raf: 0, cur: null, curH: 0 };
+function movePuck(ll, dur, h) {
+  PK.from = PK.cur || ll; PK.to = ll; PK.t0 = performance.now(); PK.dur = Math.max(250, dur * 1000); PK.h0 = PK.curH; PK.h1 = h ?? PK.curH;
+  if (!PK.cur) { puck.setLngLat(ll).addTo(map); PK.cur = ll; }
+  if (!PK.raf) PK.raf = requestAnimationFrame(pkStep);
+}
+function pkStep(now) {
+  const k = Math.min(1, (now - PK.t0) / PK.dur);
+  const ll = [PK.from[0] + (PK.to[0] - PK.from[0]) * k, PK.from[1] + (PK.to[1] - PK.from[1]) * k], h = PK.h0 + angD(PK.h0, PK.h1) * k;
+  PK.cur = ll; PK.curH = h; puck.setLngLat(ll).setRotation(h);
+  PK.raf = k < 1 ? requestAnimationFrame(pkStep) : 0;
 }
 
 // ===== Quick chips (Overpass, nearby) =====
@@ -623,6 +697,7 @@ async function fetchRoutes(from, to, alternatives) {
 }
 function selectRoute(i, fit = true) {
   if (!S.routes[i]) return; S.sel = i;
+  if (S.dest) { const [lo, la] = S.dest.ll; $('cmpwaze').href = `https://waze.com/ul?ll=${la},${lo}&navigate=yes`; $('cmpgmap').href = `https://www.google.com/maps/dir/?api=1&destination=${la},${lo}&travelmode=driving`; }
   map.getSource('route')?.setData(fc([line(S.routes[i].geometry.coordinates)]));
   map.getSource('alts')?.setData(fc(S.nav ? [] : S.routes.map((r, j) => j === i ? null : line(r.geometry.coordinates, { i: j })).filter(Boolean)));
   $('alts').querySelectorAll('.alt').forEach(b => b.classList.toggle('sel', +b.dataset.i === i));
@@ -649,10 +724,10 @@ async function startNav(demo) {
   const rt = S.routes[S.sel]; if (!rt) return;
   if (!demo) potStart();
   if (demo && !S.pos) S.pos = rt.geometry.coordinates[0];
-  S.nav = true; S.follow = true; loadRouteForNav(rt);
+  S.nav = true; S.follow = true; loadRouteForNav(rt); logStart(rt, demo); perfStart();
   body.classList.remove('preview'); body.classList.add('nav');
   hide('sheet'); hide('top');
-  show('banner', 'in-down'); show('navbar', 'in-up'); show('speed', 'in-fade'); show('bmute', 'in-fade'); show('breport', 'in-fade');
+  show('banner', 'in-down'); show('navbar', 'in-up'); if (CAR.test !== false) show('salah', 'in-fade'); show('speed', 'in-fade'); show('bmute', 'in-fade'); show('breport', 'in-fade');
   $('bcenter').classList.add('on');
   map.getSource('alts')?.setData(fc([]));
   try { S.wake = await navigator.wakeLock?.request('screen'); } catch {}
@@ -661,10 +736,11 @@ async function startNav(demo) {
   if (demo) startSim(); else navTick();
 }
 function endNav(arrived) {
+  logEnd(arrived ? 'tiba' : 'tamat'); perfStop(); edgeOff();
   S.via = null; try { viaMk.remove(); } catch {}
   S.nav = false; stopSim(); potStop(); hide('alert');
   body.classList.remove('nav');
-  ['banner','navbar','speed','bmute','breport','bthen'].forEach(hide);
+  ['banner','navbar','speed','bmute','breport','bthen','salah','hud'].forEach(hide);
   show('top', 'in-down'); $('bcenter').classList.remove('on');
   try { S.wake?.release(); } catch {} S.wake = null;
   try { speechSynthesis.cancel(); } catch {}
@@ -687,15 +763,22 @@ function snap(p) {
   }
   S.snapIdx = best.i;
   const segL = (S.cum[best.i+1] ?? S.cum[best.i]) - S.cum[best.i];
-  return { off: best.d, along: S.cum[best.i] + best.t * segL };
+  const A = S.coords[best.i], B = S.coords[best.i + 1] || A;
+  return { off: best.d, along: S.cum[best.i] + best.t * segL, pt: [A[0] + (B[0] - A[0]) * best.t, A[1] + (B[1] - A[1]) * best.t], segH: bearing(A, B) };
 }
 
 function navTick() {
   if (!S.nav || !S.pos) return;
-  const { off, along } = snap(S.pos);
+  const { off, along, pt, segH } = snap(S.pos);
   const remain = Math.max(0, S.total - along);
-  if (off > CFG.offRouteM) S.offCount++; else S.offCount = 0;
-  if (S.offCount >= 3 && Date.now() - S.lastReroute > 8000 && !S.sim) { reroute(); }
+  S.off = off; S.along = along;
+  // reroute: mesti jauh dari laluan (ikut ketepatan GPS) untuk 3 bacaan dan 4 saat
+  const offLim = Math.max(CFG.offRouteM, (S.acc || 10) * 1.5);
+  if (off > offLim) { S.offCount++; S.offSince = S.offSince || Date.now(); } else { S.offCount = 0; S.offSince = 0; }
+  if (S.offCount >= 3 && Date.now() - S.offSince > 4000 && Date.now() - S.lastReroute > 8000 && !S.sim) { logEv('reroute', { off: Math.round(off), acc: Math.round(S.acc || 0), kmh: Math.round(S.speed * 3.6) }); reroute(); }
+  // paparan: lekat pada laluan bila dekat (macam Waze)
+  const snapped = off < 25, disp = snapped ? pt : S.pos, dispH = snapped && S.speed > 1.5 ? segH : S.heading;
+  movePuck(disp, S.dtFix || .8, dispH);
 
   while (S.stepIdx < S.steps.length - 1 && S.stepAt[S.stepIdx + 1] <= along + 8) S.stepIdx++;
   const next = S.steps[S.stepIdx + 1] || S.steps[S.stepIdx];
@@ -710,13 +793,18 @@ function navTick() {
   else hide('bthen');
 
   const key = S.stepIdx + 1, kmh = S.speed * 3.6;
-  const say = (tier, txt, keys) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt, keys); } };
+  const say = (tier, txt, keys) => { const id = key + ':' + tier; if (!S.said.has(id)) { S.said.add(id); speak(txt, keys); logEv('say', { tier, step: key, d: Math.round(dNext), kmh: Math.round(kmh), sec: Math.round(dNext / Math.max(S.speed, 1)), txt }); } };
   const tk = turnKey(next);
+  // arahan ikut MASA (laju sebenar), bukan jarak tetap
+  const v = Math.max(S.speed, 8.3), clampN = (x, a, b) => Math.max(a, Math.min(b, x));
+  const dEarly = clampN(v * 30, 400, 2000), dPrep = clampN(v * 12, 120, 700), dNow = clampN(v * 4, 30, 160);
+  const stepLen = (S.stepAt[key] ?? S.total) - (S.stepAt[S.stepIdx] ?? 0);
   if (next.maneuver.type !== 'arrive' || dNext > 60) {
-    if (kmh > 60 && dNext <= 1200 && dNext > 700) say('far', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
-    else if (dNext <= 400 && dNext > 150) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
-    else if (dNext <= Math.max(40, S.speed * 4) && S.stepAt[key] > 0) say('now', ins.speak.replace(/^./, c => c.toUpperCase()), tk && [tk]);
+    if (dNext <= dEarly && dNext > dPrep + v * 6 && stepLen > dEarly * .8) say('early', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
+    else if (dNext <= dPrep && dNext > dNow + v * 3) say('mid', `Dalam ${spokenD(dNext)}, ${ins.speak}`, tk && ['dalam', distKey(dNext), tk]);
+    else if (dNext <= dNow && S.stepAt[key] > 0) say('now', ins.speak.replace(/^./, c => c.toUpperCase()), tk && [tk]);
   }
+  edgeCue(next, dNext, dNow, dPrep);
 
   const secLeft = S.duration * (remain / (S.total || 1));
   S.eta = { sec: secLeft, remain };
@@ -726,7 +814,7 @@ function navTick() {
   $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
   $('spd').textContent = Math.round(kmh);
 
-  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: THEME === 'mini' ? 64 : 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
+  if (S.follow) map.easeTo({ center: disp, bearing: dispH, pitch: THEME === 'mini' ? 64 : 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : Math.round((S.dtFix || .9) * 1000), easing: x => x, padding: { top: 300, bottom: 40 } });
 
   convoyNav(along); potWarn();
   if (remain < 25) { speak('Anda telah tiba di destinasi.', ['tiba']); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
@@ -736,8 +824,9 @@ async function reroute() {
   S.lastReroute = Date.now(); S.offCount = 0;
   $('btext').textContent = 'Mengira semula laluan…'; speak('Mengira semula laluan.', ['kira']);
   if (S.via) { await routeVia(S.via, true); return; }
-  const ok = await fetchRoutes(S.pos, S.dest.ll, false);
-  if (ok) loadRouteForNav(S.routes[0]);
+  const t0 = performance.now(); const ok = await fetchRoutes(S.pos, S.dest.ll, false);
+  if (ok) { loadRouteForNav(S.routes[0]); logEv('route', { why: 'reroute', ms: Math.round(performance.now() - t0), dist: Math.round(S.routes[0].distance), dur: Math.round(S.routes[0].duration), geom: S.routes[0].geometry.coordinates.map(c => [+c[0].toFixed(5), +c[1].toFixed(5)]) }); }
+  else logEv('routefail', { ms: Math.round(performance.now() - t0) });
 }
 
 // ===== Instructions (Bahasa Melayu) =====
@@ -871,7 +960,7 @@ function loadReports() { try { const t0 = Date.now() - 6*3600e3; JSON.parse(loca
 // Harga minyak: siaran media MOF, 10–16 Dis 2026. Kemas kini setiap minggu (APM).
 const FUELS = { ron95s: { n: 'RON95 BUDI95', p: 1.99 }, ron95: { n: 'RON95 tanpa subsidi', p: 3.42 }, ron97: { n: 'RON97', p: 3.75 }, diesel: { n: 'Diesel', p: 4.37 } };
 const FUEL_DATE = '10–16 Dis 2026';
-const CAR = Object.assign({ fuel: 'ron95s', cons: 7.0, rate: 0.12, pot: true, theme: 'mini', b3d: true }, (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}'); } catch { return {}; } })());
+const CAR = Object.assign({ fuel: 'ron95s', cons: 7.0, rate: 0.12, pot: true, theme: 'mini', b3d: true, test: true }, (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}'); } catch { return {}; } })());
 const rm = v => 'RM' + (Math.round(v * 10) / 10).toFixed(2);
 const carLabel = () => `${FUELS[CAR.fuel].n} · ${CAR.cons} L/100km`;
 function routeCost(rt) {
@@ -885,7 +974,7 @@ function openSettings() {
   $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
   $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
   $('themeseg').querySelectorAll('button').forEach(b => { b.classList.toggle('sel', b.dataset.t === (CAR.theme || 'mini')); b.onclick = () => $('themeseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
-  $('fb3d').checked = CAR.b3d !== false;
+  $('fb3d').checked = CAR.b3d !== false; $('ftest').checked = CAR.test !== false;
   $('fengine').value = CAR.vmode || 'phone'; $('fmyrec').checked = !!CAR.myrec; updRecBtn();
   fillVoices(); $('frate2').value = CAR.vrate || 1; $('fpitch').value = CAR.vpitch || 1; $('fratev').textContent = (+$('frate2').value).toFixed(2); $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
   $('fcontacts').value = CAR.contacts || ''; $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
@@ -916,7 +1005,7 @@ $('fsave').onclick = () => {
   CAR.pot = $('fpot').checked; CAR.contacts = $('fcontacts').value.slice(0, 800);
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
   const nt = $('themeseg').querySelector('.sel')?.dataset.t || CAR.theme, nb = $('fb3d').checked, reload = nt !== (CAR.theme || 'mini') || nb !== (CAR.b3d !== false);
-  CAR.theme = nt; CAR.b3d = nb;
+  CAR.theme = nt; CAR.b3d = nb; CAR.test = $('ftest').checked;
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
   if (reload && !S.nav) { toast('Menukar tema…'); setTimeout(() => location.reload(), 400); return; }
   hide('mset'); toast(reload ? 'Tema akan bertukar selepas navigasi' : 'Tetapan disimpan');
@@ -1270,8 +1359,11 @@ const PROMPTS = [
   ['xkiri', 'ambil susur keluar sebelah kiri'], ['xkanan', 'ambil susur keluar sebelah kanan'], ['lkiri', 'ambil lorong kiri'], ['lkanan', 'ambil lorong kanan'], ['masuk', 'masuk ke jalan utama'],
   ['tiba', 'Dah sampai destinasi'], ['singgah', 'Dah sampai tempat singgah'], ['lubang', 'Awas, lubang depan tu!'], ['tertinggal', 'Ada geng konvoi tertinggal belakang']
 ];
-const VDB = (() => { let pr; return () => pr || (pr = new Promise((res, rej) => { const r = indexedDB.open('jomjalan', 1); r.onupgradeneeded = () => r.result.createObjectStore('clips'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); })();
-const idb = async (mode, fn) => { const db = await VDB(); return new Promise(res => { const tx = db.transaction('clips', mode), st = tx.objectStore('clips'); const q = fn(st); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); };
+const VDB = (() => { let pr; return () => pr || (pr = new Promise((res, rej) => { const r = indexedDB.open('jomjalan', 2);
+  r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips'); if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips'); };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); })();
+const idbS = async (store, mode, fn) => { const db = await VDB(); return new Promise(res => { const tx = db.transaction(store, mode), st = tx.objectStore(store); const q = fn(st); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); };
+const idb = (mode, fn) => idbS('clips', mode, fn);
 const clipGet = k => idb('readonly', st => st.get(k)).catch(() => null);
 const clipPut = (k, v) => idb('readwrite', st => st.put(v, k)).catch(() => null);
 const clipKeys = () => idb('readonly', st => st.getAllKeys()).catch(() => []);
@@ -1351,6 +1443,136 @@ $('recdemo').onclick = () => playKeys(['dalam', 'd400', 'kanan']);
 $('recclear').onclick = async () => { const b = $('recclear');
   if (!b.dataset.c) { b.dataset.c = '1'; b.textContent = 'Tekan sekali lagi untuk padam semua (tak boleh undo)'; setTimeout(() => { delete b.dataset.c; b.textContent = 'Padam semua rakaman'; }, 4000); return; }
   delete b.dataset.c; b.textContent = 'Padam semua rakaman'; await clipClear(); clipCache.clear(); renderRec(); toast('Semua rakaman dipadam'); };
+
+// ===== Mod Uji Pandu: log perjalanan =====
+const LOG = { trip: null };
+function logStart(rt, demo) {
+  if (CAR.test === false) return;
+  let cmp = []; try { cmp = JSON.parse(localStorage.getItem('jj_cmp') || '[]'); localStorage.removeItem('jj_cmp'); } catch {}
+  LOG.trip = { id: (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2)).slice(0, 8), t0: Date.now(), demo: !!demo,
+    meta: { v: APPV, ua: navigator.userAgent.slice(0, 160), theme: THEME, b3d: CAR.b3d !== false, dpr: window.devicePixelRatio, dest: S.dest?.name, destLL: S.dest?.ll, start: S.pos, cmp, voice: CAR.vmode || 'phone', myrec: !!CAR.myrec },
+    route: { dist: Math.round(rt.distance), dur: Math.round(rt.duration), geom: rt.geometry.coordinates.map(c => [+c[0].toFixed(5), +c[1].toFixed(5)]), steps: S.steps.map(st => [st.maneuver.type, st.maneuver.modifier || '', st.name || '', Math.round(st.distance), st.maneuver.location.map(v => +v.toFixed(5))]) },
+    gps: [], ev: [] };
+}
+function logGps(p) { const t = LOG.trip; if (!t) return; const c = p.coords;
+  t.gps.push([Date.now() - t.t0, Math.round(c.latitude * 1e5), Math.round(c.longitude * 1e5), Math.round(c.accuracy || 0), c.speed == null ? -1 : Math.round(c.speed * 10), c.heading == null || isNaN(c.heading) ? -1 : Math.round(c.heading)]); }
+function logEv(type, data) { const t = LOG.trip; if (!t) return; t.ev.push([Date.now() - t.t0, type, data ?? null]); }
+async function logEnd(reason) {
+  const t = LOG.trip; if (!t) return; LOG.trip = null;
+  t.meta.end = reason; t.meta.secs = Math.round((Date.now() - t.t0) / 1000); t.meta.salah = t.ev.filter(e => e[1] === 'salah').length;
+  t.meta.reroutes = t.ev.filter(e => e[1] === 'reroute').length; t.meta.at = new Date(t.t0).toISOString();
+  await tripPut(t); tripTrim();
+  if (!t.demo && t.gps.length > 15) uploadTrip(t);
+}
+const tripPut = t => idbS('trips', 'readwrite', st => st.put(t, t.id)).catch(() => null);
+const tripAll = () => idbS('trips', 'readonly', st => st.getAll()).catch(() => []);
+const tripDel = id => idbS('trips', 'readwrite', st => st.delete(id)).catch(() => null);
+async function tripTrim() { const all = (await tripAll() || []).sort((a, b) => b.t0 - a.t0); for (const t of all.slice(25)) await tripDel(t.id); }
+async function uploadTrip(t, manual) {
+  if (!SB) return;
+  const { error } = await SB.from('jomjalan_trip_logs').insert({ trip_id: t.id, device: DEV, meta: t.meta, data: { route: t.route, gps: t.gps, ev: t.ev } });
+  if (error) { if (manual) toast('Gagal hantar log: ' + error.message.slice(0, 60)); return false; }
+  t.up = true; await tripPut(t); if (manual) toast(`Log ${t.id} dihantar`); else toast(`Log perjalanan ${t.id} dihantar untuk analisis`); return true;
+}
+async function retryUploads() { if (CAR.test === false) return; for (const t of (await tripAll() || [])) if (!t.up && !t.demo && t.gps.length > 15) await uploadTrip(t); }
+setTimeout(retryUploads, 5000);
+async function renderTrips() {
+  const all = (await tripAll() || []).sort((a, b) => b.t0 - a.t0);
+  $('tlist').innerHTML = all.length ? all.map(t => `<div class="trow"><div><b>${esc(t.meta.dest || 'Perjalanan')}${t.demo ? ' (demo)' : ''}</b><small>${new Date(t.t0).toLocaleString('ms-MY', { dateStyle: 'short', timeStyle: 'short' })} · ${fmtD(t.route.dist)} · ${Math.round((t.meta.secs || 0) / 60)} min · Salah ${t.meta.salah || 0} · ID ${esc(t.id)}${t.up ? ' · dihantar' : ''}</small></div>
+    <button class="tb" data-up="${esc(t.id)}">${t.up ? 'Hantar semula' : 'Hantar'}</button></div>`).join('') : '<p class="note">Belum ada perjalanan. Log direkod bila Mod Uji Pandu hidup.</p>';
+  $('tlist').querySelectorAll('[data-up]').forEach(b => b.onclick = async () => { const t = all.find(x => x.id === b.dataset.up); if (t) { b.textContent = '…'; await uploadTrip(t, true); renderTrips(); } });
+}
+$('opentrips').onclick = () => { renderTrips(); show('mtrips'); };
+$('tclose').onclick = () => hide('mtrips');
+$('mtrips').onclick = e => { if (e.target.id === 'mtrips') hide('mtrips'); };
+
+// ===== Butang Salah! =====
+const SALAH = ['Arahan lambat', 'Arahan terlalu awal', 'Arah salah', 'Laluan pelik', 'Peta lag / tersekat', 'Lokasi melompat', 'Suara tak keluar', 'Lain-lain'];
+let salahMark = null;
+$('schips').innerHTML = SALAH.map(x => `<button data-s="${esc(x)}">${esc(x)}</button>`).join('');
+$('schips').querySelectorAll('button').forEach(b => b.onclick = () => b.classList.toggle('sel'));
+$('salah').onclick = () => {
+  salahMark = { pos: S.pos, kmh: Math.round(S.speed * 3.6), step: S.stepIdx, along: Math.round(S.along || 0), off: Math.round(S.off || 0), acc: Math.round(S.acc || 0), banner: $('btext').textContent, dist: $('bdist').textContent };
+  logEv('salah0', salahMark); resetSalah();
+  if (navigator.vibrate) try { navigator.vibrate(40); } catch {}
+  $('schips').querySelectorAll('button').forEach(b => b.classList.remove('sel')); $('snote').value = '';
+  show('msalah'); const bx = $('msalah').firstElementChild; bx.classList.remove('in-up'); void bx.offsetWidth; bx.classList.add('in-up');
+};
+$('ssave').onclick = () => {
+  const types = [...$('schips').querySelectorAll('.sel')].map(b => b.dataset.s);
+  logEv('salah', { ...(salahMark || {}), types, note: $('snote').value.slice(0, 300) }); hide('msalah'); toast('Ditanda. Terima kasih!');
+};
+$('msalah').onclick = e => { if (e.target.id === 'msalah') { if ($('msalah').querySelector('h3').textContent === 'Apa yang salah?') logEv('salah', { ...(salahMark || {}), types: [], note: '' }); hide('msalah'); resetSalah(); } };
+$('smic').onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast('Suara tak disokong');
+  const r = new SR(); r.lang = 'ms-MY'; r.interimResults = true; $('smic').textContent = 'Mendengar…';
+  r.onresult = e => { $('snote').value = [...e.results].map(x => x[0].transcript).join(''); };
+  r.onend = () => { $('smic').textContent = 'Cakap nota'; }; try { r.start(); } catch {}
+};
+
+// ===== HUD debug =====
+let hudOn = false;
+$('speed').onclick = () => { if (CAR.test === false) return; hudOn = !hudOn; hudOn ? show('hud') : hide('hud'); hudTick(); };
+$('speed').style.cursor = 'pointer';
+function hudTick() {
+  if (!hudOn) return;
+  $('hud').textContent = `GPS ±${Math.round(S.acc || 0)} m  ${Math.round((S.speed || 0) * 3.6)} km/j\nFPS ${PERF.fps || '–'}${PERF.lite ? ' (ringan)' : ''}\nLuar laluan ${Math.round(S.off || 0)} m\nKe belokan ${$('bdist').textContent}\nTolak GPS ${LOG.trip ? LOG.trip.ev.filter(e => e[1] === 'gpsrej').length : 0} · Reroute ${LOG.trip ? LOG.trip.ev.filter(e => e[1] === 'reroute').length : 0}`;
+}
+
+// ===== Prestasi: kira FPS, mod ringan automatik =====
+const PERF = { raf: 0, n: 0, t: 0, fps: 0, low: 0, lite: false };
+function perfStart() { PERF.n = 0; PERF.t = performance.now(); PERF.low = 0; if (!PERF.raf) PERF.raf = requestAnimationFrame(perfStep); }
+function perfStop() { cancelAnimationFrame(PERF.raf); PERF.raf = 0; }
+function perfStep(now) {
+  PERF.n++;
+  if (now - PERF.t >= 5000) {
+    PERF.fps = Math.round(PERF.n * 1000 / (now - PERF.t)); PERF.n = 0; PERF.t = now; logEv('fps', PERF.fps);
+    if (PERF.fps < 35) PERF.low++; else PERF.low = 0;
+    if (PERF.low >= 2 && !PERF.lite) { PERF.lite = true; $('tilt').style.display = 'none'; try { map.setLayoutProperty('b3d', 'visibility', 'none'); } catch {} logEv('lite', PERF.fps); toast('Mod ringan diaktifkan supaya peta lancar'); }
+    hudTick();
+  }
+  PERF.raf = requestAnimationFrame(perfStep);
+}
+
+// ===== Isyarat tepi skrin + getaran =====
+let edgeKey = '';
+function edgeCue(st, d, dNow, dPrep) {
+  const mod = st.maneuver.modifier || '', t = st.maneuver.type;
+  const side = t === 'arrive' ? '' : /left/.test(mod) ? 'l' : /right/.test(mod) ? 'r' : '';
+  const ph = !side ? '' : d <= dNow ? 'now' : d <= dPrep ? 'prep' : '';
+  const e = $('edge'); e.className = ph; e.querySelector('.l').classList.toggle('on', side === 'l'); e.querySelector('.r').classList.toggle('on', side === 'r');
+  const k = S.stepIdx + ':' + ph;
+  if (ph && k !== edgeKey && navigator.vibrate) { try { navigator.vibrate(ph === 'now' ? (side === 'l' ? [120, 80, 120] : [120, 80, 120, 80, 120]) : 60); } catch {} }
+  edgeKey = k;
+}
+function edgeOff() { const e = $('edge'); e.className = ''; e.querySelectorAll('i').forEach(i => i.classList.remove('on')); }
+
+// ===== Banding dengan Waze / Google: catat ETA mereka =====
+['cmpwaze', 'cmpgmap'].forEach(id => $(id).addEventListener('click', () => { const r = S.routes[S.sel]; S.cmp = { app: id === 'cmpwaze' ? 'Waze' : 'Google', t: Date.now(), our: r ? Math.round(r.duration / 60) : null, ourKm: r ? +(r.distance / 1000).toFixed(1) : null, dest: S.dest?.name }; }));
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !S.cmp || Date.now() - S.cmp.t > 15 * 60e3) return;
+  const c = S.cmp; S.cmp = null;
+  showAlert('#3d7bff', svgI('<path d="M4 12h16M12 4v16"/>', 18), `${c.app} anggar berapa minit?`, `JomJalan: ${c.our} min`, 'Isi', () => {
+    openCmp(c);
+  }, 12000);
+});
+function openCmp(c) {
+  $('snote').value = ''; $('schips').innerHTML = [5, 10, 15, 20, 30, 45, 60, 90].map(n => `<button data-n="${n}">${n} min</button>`).join('');
+  $('msalah').querySelector('h3').textContent = `${c.app} anggar berapa lama?`; $('msalah').querySelector('.lead').textContent = `JomJalan anggar ${c.our} min (${c.ourKm} km). Pilih yang paling hampir atau taip minit dalam nota.`;
+  $('schips').querySelectorAll('button').forEach(b => b.onclick = () => { $('schips').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  show('msalah');
+  $('ssave').onclick = () => {
+    const sel = $('schips').querySelector('.sel')?.dataset.n, typed = parseInt($('snote').value, 10), mins = typed || (sel ? +sel : null);
+    try { const a = JSON.parse(localStorage.getItem('jj_cmp') || '[]'); a.push({ ...c, theirs: mins, note: $('snote').value.slice(0, 120) }); localStorage.setItem('jj_cmp', JSON.stringify(a.slice(-20))); } catch {}
+    hide('msalah'); toast('Disimpan, akan dihantar bersama log seterusnya'); resetSalah();
+  };
+}
+function resetSalah() {
+  $('msalah').querySelector('h3').textContent = 'Apa yang salah?'; $('msalah').querySelector('.lead').textContent = 'Lokasi dan masa dah ditanda. Pilih jenis (atau cakap), kemudian Simpan.';
+  $('schips').innerHTML = SALAH.map(x => `<button data-s="${esc(x)}">${esc(x)}</button>`).join('');
+  $('schips').querySelectorAll('button').forEach(b => b.onclick = () => b.classList.toggle('sel'));
+  $('ssave').onclick = () => { const types = [...$('schips').querySelectorAll('.sel')].map(b => b.dataset.s); logEv('salah', { ...(salahMark || {}), types, note: $('snote').value.slice(0, 300) }); hide('msalah'); toast('Ditanda. Terima kasih!'); };
+}
 
 // ===== Boot =====
 startGPS();
