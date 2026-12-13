@@ -39,6 +39,8 @@ Server demo OSRM & Photon ada had penggunaan dan tak boleh dipakai untuk app awa
 
 - **Suara sendiri**: (1) Rakam 31 klip arahan dalam app (⚙️ → Rakam suara saya), disimpan dalam phone (IndexedDB), dicantum masa navigasi; (2) Klon ElevenLabs melalui Edge Function `jomjalan-tts` (secret `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, pilihan `ELEVENLABS_MODEL`). Had 400/peranti/hari.
 
+- **Tema**: Miniature (lalai: bandar mainan, bangunan 3D pastel, kereta mainan, kabur tilt-shift), Colour Poly (tekstur low-poly, butang heksagon) dan Glass. Pilih di ⚙️; pilihan "Bangunan 3D" untuk mod ringan.
+
 ## Belum ada (fasa seterusnya)
 1. **Laporan dikongsi semua pengguna**: sekarang laporan disimpan dalam phone sendiri. Seterusnya: Supabase table `reports` + Realtime, auto-luput selepas beberapa jam, undi "masih ada / dah tiada".
 2. **Trafik live**: kumpul kelajuan GPS pengguna (crowdsourced) ke backend, atau guna API trafik berbayar (TomTom/HERE/Mapbox), dan warnakan jalan ikut kesesakan.

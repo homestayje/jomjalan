@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Sora:wght@500;600;700;800&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 :root{
@@ -217,7 +217,14 @@ body.nav #cpill{--cpt:128px}
 #phchip b{width:8px;height:8px;border-radius:50%;background:var(--green)}
 </style>
 <div id="mset" class="sheetm hide"><div class="box glass">
-  <h3>Kereta saya</h3>
+  <h3>Tema & kereta</h3>
+  <span class="fld"><span>Tema</span></span>
+  <div class="seg" id="themeseg" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px">
+    <button data-t="mini">Miniature<small>Bandar mainan</small></button>
+    <button data-t="poly">Colour Poly<small>Low-poly ceria</small></button>
+    <button data-t="glass">Glass<small>Kaca minimal</small></button>
+  </div>
+  <label class="tog"><div><b>Bangunan 3D</b><small>Matikan untuk phone lama (mod ringan)</small></div><input id="fb3d" type="checkbox"></label>
   <p class="lead">Untuk kira kos minyak setiap laluan</p>
   <span class="fld"><span>Jenis minyak</span></span>
   <div class="seg" id="fuelseg"></div>
@@ -319,6 +326,47 @@ body.nav #cp{bottom:calc(118px + var(--sb))}
 <div id="alert" class="glass hide"></div>
 <div id="phchip" class="glass hide"><b></b>Pengesan lubang aktif</div>
 
+<style>
+/* ===== Tema Colour Poly ===== */
+body.t-poly{--ink:#1d1b4c;--mute:#5a587f;--soft:#7d7ba0;--a1:#ff5a5f;--a2:#ffc93c;--grad:#ff5a5f;--green:#0f9d7a;font-family:Sora,system-ui,sans-serif;background:#2ec4b6}
+body.t-poly input,body.t-poly textarea,body.t-poly select,body.t-poly button{font-family:Sora,sans-serif!important}
+body.t-poly .glass{background:#fff4dc;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:none;border-radius:0!important;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+body.t-poly .fab,body.t-poly #speed,body.t-poly #endnav,body.t-poly .ibtn,body.t-poly #cpmic,body.t-poly #cpsend,body.t-poly #orb,body.t-poly #arrow,body.t-poly .rb{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border-radius:0!important;box-shadow:none!important}
+body.t-poly .fab.on,body.t-poly #cpmic{background:#ff5a5f;color:#fff}
+body.t-poly #banner{background:#1d1b4c;color:#fff}body.t-poly #bdist{color:#fff}body.t-poly #btext{color:#cfd0ff}
+body.t-poly #arrow{background:#ffc93c}body.t-poly #arrow svg{stroke:#1d1b4c}
+body.t-poly #speed{background:#ffc93c}body.t-poly #endnav{background:#1d1b4c;color:#ff5a5f}
+body.t-poly #bgo,body.t-poly .pbtn,body.t-poly .alt,body.t-poly .chip,body.t-poly .fld input,body.t-poly .fld select,body.t-poly .fld textarea,body.t-poly .seg button,body.t-poly .tog,body.t-poly .cpr,body.t-poly #cpq,body.t-poly #repgrid button,body.t-poly .sbtn,body.t-poly #mclose{border-radius:0!important;box-shadow:none!important}
+body.t-poly #bgo,body.t-poly .pbtn{clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+body.t-poly .alt.sel{border-color:#1d1b4c;background:#fff}
+body.t-poly #prog{border-radius:0;background:#e3d9c3}body.t-poly #prog i{border-radius:0;background:linear-gradient(90deg,#ff5a5f 0 33%,#ffc93c 33% 66%,#2ec4b6 66%)}
+body.t-poly #bthen{background:#ff5a5f;color:#fff;clip-path:polygon(0 0,100% 0,92% 100%,0 100%)}
+body.t-poly #orb{background:#ffc93c}body.t-poly #dials button.sel{background:#1d1b4c}
+body.t-poly .rep{border-radius:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+/* ===== Tema Miniature ===== */
+body.t-mini{--ink:#4a3b32;--mute:#7a6658;--soft:#9c8878;--a1:#ff6fae;--grad:linear-gradient(180deg,#ff8cc0,#ff6fae);font-family:Fredoka,system-ui,sans-serif;background:#d6ecd0}
+body.t-mini input,body.t-mini textarea,body.t-mini select,body.t-mini button{font-family:Fredoka,sans-serif!important}
+body.t-mini .glass{background:#fff8ef;-webkit-backdrop-filter:none;backdrop-filter:none;border:0;box-shadow:0 7px 0 #e7d5c2,0 14px 28px rgba(80,60,40,.18)}
+body.t-mini .fab{border-radius:20px}
+body.t-mini .fab.on,body.t-mini #cpmic{background:#a0c4ff;color:#fff;box-shadow:0 6px 0 #7aa3e6,0 10px 18px rgba(80,60,40,.18)}
+body.t-mini #arrow{box-shadow:inset 0 -6px 0 #e0559a}
+body.t-mini #bgo,body.t-mini .pbtn{box-shadow:0 6px 0 #d94f92}
+body.t-mini #endnav{background:#ff8080;color:#fff;border-radius:20px;box-shadow:0 6px 0 #e05c5c}
+body.t-mini #bthen{background:#ffb347;color:#4a3b32;box-shadow:0 4px 0 #e39a2f}
+body.t-mini .alt{background:#fff;box-shadow:0 4px 0 #efe2d3}body.t-mini .alt.sel{border-color:#ff6fae;box-shadow:0 5px 0 #f2c3d9}
+body.t-mini .chip{box-shadow:0 4px 0 #e7d5c2}
+body.t-mini #prog i{background:#ff7eb6}
+body.t-mini #orb{background:radial-gradient(circle at 30% 30%,#ffd0e6,#ff7eb6 55%,#ff5fa2)}
+body.t-poly #cp,body.t-poly #toast,body.t-poly #alert,body.t-poly .sheetm .box,body.t-poly #modal .box,body.t-poly #res{background:#fff4dc}
+body.t-mini #cp,body.t-mini #toast,body.t-mini #alert,body.t-mini .sheetm .box,body.t-mini #modal .box,body.t-mini #res,body.t-mini #banner{background:#fff8ef}
+/* tilt-shift */
+#tilt{display:none;position:fixed;inset:0;z-index:1;pointer-events:none}
+body.t-mini #tilt{display:block}
+#tilt i{position:absolute;left:0;right:0;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#tilt .tt{top:0;height:26vh;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+#tilt .tb{bottom:0;height:16vh;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to top,#000 20%,transparent);mask-image:linear-gradient(to top,#000 20%,transparent)}
+</style>
+<div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
@@ -358,6 +406,50 @@ const S = { pos: null, heading: 0, speed: 0, dest: null, routes: [], sel: 0, nav
   coords: [], cum: [], steps: [], stepAt: [], snapIdx: 0, stepIdx: 0, said: new Set(),
   offCount: 0, lastReroute: 0, muted: false, sim: null, watch: null, wake: null, prevPos: null };
 
+// ===== Tema: glass / poly / mini =====
+const THEME = (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}').theme || 'mini'; } catch { return 'mini'; } })();
+document.body.classList.add('t-' + THEME);
+const THEMES = {
+  glass: { bld: ['#ffffff'], alt: '#9fb0cc', glow: '#5b6cff', rcase: '#ffffff', r1: '#3d7bff', r2: '#7a5cff',
+    sky: { 'sky-color': '#cfe0ff', 'horizon-color': '#f2f6ff', 'fog-color': '#f2f6ff', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 } },
+  poly: { bld: ['#fff4dc', '#ff5a5f', '#ffc93c', '#2ec4b6', '#ffffff', '#ff8a5c'], alt: '#1d1b4c66', glow: '#ffc93c', rcase: '#1d1b4c', r1: '#ffc93c', r2: '#ffb000',
+    sky: { 'sky-color': '#7fd8ff', 'horizon-color': '#c9f3ff', 'fog-color': '#c9f3ff', 'sky-horizon-blend': .5, 'horizon-fog-blend': .6, 'fog-ground-blend': .2 },
+    map: { bg: '#2ec4b6', land: '#3fd1a8', park: '#5bd99a', water: '#4ea8ff', road: '#fff4dc', major: '#ffd166', casing: '#1d1b4c40', text: '#1d1b4c', halo: '#fff4dc' } },
+  mini: { bld: ['#ff9aa2', '#ffb347', '#a0c4ff', '#caffbf', '#ffd6a5', '#bdb2ff', '#ffadad', '#9bf6ff', '#fff1e6'], alt: '#c9b7a6', glow: '#ff7eb6', rcase: '#ffffff', r1: '#ff7eb6', r2: '#ff5fa2',
+    sky: { 'sky-color': '#bfe3ff', 'horizon-color': '#fff6e8', 'fog-color': '#fff6e8', 'sky-horizon-blend': .7, 'horizon-fog-blend': .8, 'fog-ground-blend': .45 },
+    map: { bg: '#cfe8c4', land: '#d6ecd0', park: '#b6dfa5', water: '#9fd3f5', road: '#fbf6ec', major: '#ffe2a8', casing: '#e9dcc8', text: '#6b5a4c', halo: '#fff8ef' } }
+};
+function polyTex(name, pal) {
+  const n = 4, W = 128, c = document.createElement('canvas'); c.width = c.height = W * 2; const g = c.getContext('2d'); g.scale(2, 2);
+  let sd = name.length * 97 + 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const J = [...Array(n)].map(() => [...Array(n)].map(() => [(rnd() - .5) * 18, (rnd() - .5) * 18]));
+  const V = (i, j) => [i * W / n + J[i % n][j % n][0], j * W / n + J[i % n][j % n][1]];
+  const tris = [];
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = V(i, j), b = V(i + 1, j), cc = V(i, j + 1), d = V(i + 1, j + 1);
+    tris.push([[a, b, cc], pal[Math.floor(rnd() * pal.length)]], [[b, d, cc], pal[Math.floor(rnd() * pal.length)]]); }
+  for (const ox of [-W, 0, W]) for (const oy of [-W, 0, W]) for (const [t, col] of tris) {
+    g.fillStyle = g.strokeStyle = col; g.lineWidth = .8; g.beginPath(); g.moveTo(t[0][0] + ox, t[0][1] + oy); g.lineTo(t[1][0] + ox, t[1][1] + oy); g.lineTo(t[2][0] + ox, t[2][1] + oy); g.closePath(); g.fill(); g.stroke(); }
+  try { map.addImage(name, g.getImageData(0, 0, W * 2, W * 2), { pixelRatio: 2 }); } catch {}
+}
+function themeMap(T) {
+  const P = THEMES[T].map; if (!P) return;
+  if (T === 'poly') { polyTex('ptex', ['#2ec4b6', '#3fd1a8', '#27a59a', '#5bd99a', '#1f9e8f', '#48c9b0', '#36bfa3']); polyTex('pwat', ['#4ea8ff', '#3b8ef0', '#5bb3ff', '#2f83e6', '#62bcff']); }
+  for (const l of map.getStyle().layers) {
+    const sl = l['source-layer'] || '', id = l.id, set = (k, v) => { try { map.setPaintProperty(id, k, v); } catch {} };
+    if (l.type === 'background') { if (T === 'poly') set('background-pattern', 'ptex'); else set('background-color', P.bg); }
+    else if (l.type === 'fill') {
+      if (sl === 'water') { if (T === 'poly') set('fill-pattern', 'pwat'); else set('fill-color', P.water); set('fill-opacity', 1); }
+      else if (sl === 'park' || /park|wood|grass|forest|scrub/.test(id)) { set('fill-color', P.park); set('fill-opacity', T === 'poly' ? .5 : 1); }
+      else if (sl === 'landcover' || sl === 'landuse') { if (T === 'poly') set('fill-opacity', 0); else set('fill-color', P.land); }
+      else if (sl === 'building' && CAR.b3d !== false) { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
+    } else if (l.type === 'line') {
+      if (sl === 'transportation') set('line-color', /casing/.test(id) ? P.casing : /motorway|trunk|primary/.test(id) ? P.major : P.road);
+      else if (sl === 'waterway') set('line-color', P.water);
+      else if (sl === 'boundary') { try { map.setLayoutProperty(id, 'visibility', 'none'); } catch {} }
+    } else if (l.type === 'symbol') { set('text-color', P.text); set('text-halo-color', P.halo); }
+  }
+}
+
 // ===== Map =====
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70 });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -366,28 +458,41 @@ const puck = new maplibregl.Marker({ element: puckEl, rotationAlignment: 'map', 
 const destEl = document.createElement('div');
 destEl.innerHTML = '<svg width="40" height="48" viewBox="0 0 40 48"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3d7bff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs><ellipse cx="20" cy="45" rx="7" ry="2.5" fill="rgba(31,53,99,.25)"/><path d="M20 2C11 2 4 9 4 18c0 11 16 26 16 26s16-15 16-26C36 9 29 2 20 2z" fill="url(#dg)" stroke="#fff" stroke-width="3"/><circle cx="20" cy="18" r="6" fill="#fff"/></svg>';
 const destMk = new maplibregl.Marker({ element: destEl, anchor: 'bottom' });
+if (THEME === 'poly') {
+  puckEl.innerHTML = '<svg width="46" height="46" viewBox="0 0 40 40"><polygon points="20,3 33,34 20,27 7,34" fill="#ffc93c" stroke="#1d1b4c" stroke-width="3.5" stroke-linejoin="bevel"/></svg>';
+  destEl.innerHTML = '<svg width="40" height="50" viewBox="0 0 40 50"><polygon points="20,48 6,22 12,6 28,6 34,22" fill="#ff5a5f" stroke="#1d1b4c" stroke-width="3" stroke-linejoin="bevel"/><polygon points="20,12 26,18 20,24 14,18" fill="#fff4dc"/></svg>';
+} else if (THEME === 'mini') {
+  puckEl.innerHTML = '<svg width="44" height="56" viewBox="0 0 44 56"><ellipse cx="22" cy="31" rx="17" ry="24" fill="rgba(60,40,20,.18)"/><rect x="8" y="5" width="28" height="46" rx="11" fill="#ff5d73"/><rect x="8" y="5" width="28" height="46" rx="11" fill="none" stroke="#d93c55" stroke-width="2"/><rect x="12" y="14" width="20" height="10" rx="4" fill="#cfefff"/><rect x="12" y="34" width="20" height="8" rx="3" fill="#cfefff" opacity=".8"/><rect x="5" y="12" width="5" height="9" rx="2" fill="#4a3b32"/><rect x="34" y="12" width="5" height="9" rx="2" fill="#4a3b32"/><rect x="5" y="35" width="5" height="9" rx="2" fill="#4a3b32"/><rect x="34" y="35" width="5" height="9" rx="2" fill="#4a3b32"/><circle cx="14" cy="7" r="2" fill="#fff6b0"/><circle cx="30" cy="7" r="2" fill="#fff6b0"/></svg>';
+  destEl.innerHTML = '<svg width="40" height="54" viewBox="0 0 40 54"><ellipse cx="12" cy="51" rx="8" ry="3" fill="rgba(60,40,20,.25)"/><rect x="10" y="6" width="4" height="45" rx="2" fill="#7a6658"/><path d="M14 7 L36 14 L14 22 Z" fill="#ffb347" stroke="#e39a2f" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="6" r="4" fill="#ff7eb6"/></svg>';
+}
+
 
 map.on('load', () => {
   const style = map.getStyle();
   const firstSymbol = style.layers.find(l => l.type === 'symbol')?.id;
-  // 3D buildings, white
+  const T = THEME, TH = THEMES[T];
+  themeMap(T);
+  // 3D buildings (warna ikut tema)
   const vsrc = Object.entries(style.sources).find(([, v]) => v.type === 'vector')?.[0];
-  if (vsrc && !style.layers.some(l => l.type === 'fill-extrusion')) {
-    try { map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: vsrc, 'source-layer': 'building', minzoom: 14.5,
-      paint: { 'fill-extrusion-color': '#ffffff', 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14.5, 0, 15.5, .92],
-        'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol); } catch {}
+  if (CAR.b3d !== false && vsrc && !style.layers.some(l => l.type === 'fill-extrusion')) {
+    const hsh = ['%', ['+', ['to-number', ['id'], 0], ['round', ['*', ['coalesce', ['get', 'render_height'], 10], 3]]], TH.bld.length];
+    const col = TH.bld.length > 1 ? ['match', hsh, ...TH.bld.slice(1).flatMap((c, i) => [i + 1, c]), TH.bld[0]] : TH.bld[0];
+    const hgt = T === 'mini' ? ['max', ['*', ['coalesce', ['get', 'render_height'], 10], 1.15], 9] : T === 'poly' ? ['min', ['coalesce', ['get', 'render_height'], 8], 28] : ['coalesce', ['get', 'render_height'], 12];
+    try { map.addLayer({ id: 'b3d', type: 'fill-extrusion', source: vsrc, 'source-layer': 'building', minzoom: 14,
+      paint: { 'fill-extrusion-color': col, 'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 14, 0, 15, T === 'glass' ? .92 : .97],
+        'fill-extrusion-height': hgt, 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } }, firstSymbol); } catch {}
   }
-  try { map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: .38, position: [1.2, 210, 40] }); } catch {}
-  try { map.setSky({ 'sky-color': '#cfe0ff', 'horizon-color': '#f2f6ff', 'fog-color': '#f2f6ff', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .3 }); } catch {}
+  try { map.setLight({ anchor: 'viewport', color: '#ffffff', intensity: T === 'glass' ? .38 : .45, position: [1.2, 210, 40] }); } catch {}
+  try { map.setSky(TH.sky); } catch {}
 
   map.addSource('alts', { type: 'geojson', data: fc([]) });
   map.addSource('route', { type: 'geojson', data: fc([]), lineMetrics: true });
-  const L = { 'line-cap': 'round', 'line-join': 'round' };
-  map.addLayer({ id: 'alts-l', type: 'line', source: 'alts', layout: L, paint: { 'line-color': '#9fb0cc', 'line-width': 7, 'line-opacity': .75 } }, firstSymbol);
-  map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: L, paint: { 'line-color': '#5b6cff', 'line-width': 22, 'line-blur': 10, 'line-opacity': .35 } }, firstSymbol);
-  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: L, paint: { 'line-color': '#ffffff', 'line-width': 13 } }, firstSymbol);
+  const L = { 'line-cap': T === 'poly' ? 'square' : 'round', 'line-join': T === 'poly' ? 'bevel' : 'round' };
+  map.addLayer({ id: 'alts-l', type: 'line', source: 'alts', layout: L, paint: { 'line-color': TH.alt, 'line-width': 7, 'line-opacity': .8 } }, firstSymbol);
+  map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: L, paint: { 'line-color': TH.glow, 'line-width': 22, 'line-blur': 10, 'line-opacity': T === 'poly' ? 0 : .35 } }, firstSymbol);
+  map.addLayer({ id: 'route-case', type: 'line', source: 'route', layout: L, paint: { 'line-color': TH.rcase, 'line-width': T === 'poly' ? 15 : 13 } }, firstSymbol);
   map.addLayer({ id: 'route-l', type: 'line', source: 'route', layout: L, paint: { 'line-width': 8,
-    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#3d7bff', 1, '#7a5cff'] } }, firstSymbol);
+    'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, TH.r1, 1, TH.r2] } }, firstSymbol);
   map.addSource('pot', { type: 'geojson', data: fc([]) });
   map.addLayer({ id: 'pot-l', type: 'circle', source: 'pot', minzoom: 12.5, paint: {
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 12.5, 3, 17, 8],
@@ -428,7 +533,7 @@ function onPos(p, simulated) {
   S.prevPos = { ll, t: p.timestamp || Date.now() };
   S.pos = ll; S.speed = Math.max(0, spd || 0);
   puck.setLngLat(ll).setRotation(S.heading).addTo(map);
-  if (firstFix) { firstFix = false; if (!S.dest) map.flyTo({ center: ll, zoom: 16, pitch: 45, duration: 1800 }); }
+  if (firstFix) { firstFix = false; if (!S.dest) map.flyTo({ center: ll, zoom: THEME === 'mini' ? 16.6 : 16, pitch: THEME === 'mini' ? 58 : 45, duration: 1800 }); }
   if (S.nav) navTick();
 }
 
@@ -621,7 +726,7 @@ function navTick() {
   $('prog').firstElementChild.style.width = `${Math.min(100, 100 * along / (S.total || 1))}%`;
   $('spd').textContent = Math.round(kmh);
 
-  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
+  if (S.follow) map.easeTo({ center: S.pos, bearing: S.heading, pitch: THEME === 'mini' ? 64 : 60, zoom: kmh > 80 ? 15.6 : kmh > 40 ? 16.4 : 17.2, duration: S.sim ? 480 : 900, padding: { top: 300, bottom: 40 } });
 
   convoyNav(along); potWarn();
   if (remain < 25) { speak('Anda telah tiba di destinasi.', ['tiba']); setTimeout(() => endNav(true), 1500); S.nav = false; stopSim(); }
@@ -766,7 +871,7 @@ function loadReports() { try { const t0 = Date.now() - 6*3600e3; JSON.parse(loca
 // Harga minyak: siaran media MOF, 10–16 Dis 2026. Kemas kini setiap minggu (APM).
 const FUELS = { ron95s: { n: 'RON95 BUDI95', p: 1.99 }, ron95: { n: 'RON95 tanpa subsidi', p: 3.42 }, ron97: { n: 'RON97', p: 3.75 }, diesel: { n: 'Diesel', p: 4.37 } };
 const FUEL_DATE = '10–16 Dis 2026';
-const CAR = Object.assign({ fuel: 'ron95s', cons: 7.0, rate: 0.12, pot: true }, (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}'); } catch { return {}; } })());
+const CAR = Object.assign({ fuel: 'ron95s', cons: 7.0, rate: 0.12, pot: true, theme: 'mini', b3d: true }, (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}'); } catch { return {}; } })());
 const rm = v => 'RM' + (Math.round(v * 10) / 10).toFixed(2);
 const carLabel = () => `${FUELS[CAR.fuel].n} · ${CAR.cons} L/100km`;
 function routeCost(rt) {
@@ -779,6 +884,8 @@ function routeCost(rt) {
 function openSettings() {
   $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
   $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  $('themeseg').querySelectorAll('button').forEach(b => { b.classList.toggle('sel', b.dataset.t === (CAR.theme || 'mini')); b.onclick = () => $('themeseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  $('fb3d').checked = CAR.b3d !== false;
   $('fengine').value = CAR.vmode || 'phone'; $('fmyrec').checked = !!CAR.myrec; updRecBtn();
   fillVoices(); $('frate2').value = CAR.vrate || 1; $('fpitch').value = CAR.vpitch || 1; $('fratev').textContent = (+$('frate2').value).toFixed(2); $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
   $('fcontacts').value = CAR.contacts || ''; $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
@@ -808,7 +915,11 @@ $('fsave').onclick = () => {
   CAR.voice = $('fvoice').value || null; CAR.vrate = +$('frate2').value; CAR.vpitch = +$('fpitch').value; voice = VOICES.find(x => x.voiceURI === CAR.voice) || voice;
   CAR.pot = $('fpot').checked; CAR.contacts = $('fcontacts').value.slice(0, 800);
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
-  hide('mset'); toast('Tetapan disimpan');
+  const nt = $('themeseg').querySelector('.sel')?.dataset.t || CAR.theme, nb = $('fb3d').checked, reload = nt !== (CAR.theme || 'mini') || nb !== (CAR.b3d !== false);
+  CAR.theme = nt; CAR.b3d = nb;
+  try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
+  if (reload && !S.nav) { toast('Menukar tema…'); setTimeout(() => location.reload(), 400); return; }
+  hide('mset'); toast(reload ? 'Tema akan bertukar selepas navigasi' : 'Tetapan disimpan');
   if (S.dest && S.pos && !S.nav) fetchRoutes(S.pos, S.dest.ll, true);
 };
 
