@@ -780,7 +780,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.15.0-lukis';
+const APPV = '0.15.1';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 if (/[?&]dbg=1/.test(location.search)) window.__map = map;
@@ -2077,7 +2077,7 @@ function renderOnb() {
       <button class="cta y" id="obnext">Jom mula</button>`;
   } else if (s === 1) {
     h = top(false) + `<h1 class="ttl pop-d">Kereta apa<br>kau bawak?</h1><p class="lead2">Kami guna ni untuk kira minyak dan tol, dan kereta ni yang akan bergerak atas peta.</p>
-      ${OB.car && window.THREE ? '<div class="gstage" style="height:170px;margin:0 0 14px"><canvas id="obcar" aria-label="Pratonton kereta 3D"></canvas><span class="ghint">Seret untuk pusing</span></div>' : ''}
+      ${OB.car ? '<div class="gstage" style="height:170px;margin:0 0 14px"><canvas id="obcar" aria-label="Pratonton kereta 3D"></canvas><span class="ghint">Seret untuk pusing</span></div>' : ''}
       ${CARS.map((c, i) => `<button class="carrow ${OB.car && OB.car[1] === c[1] ? 'sel' : ''}" data-c="${i}"><span class="ab" style="background:${c[3]}">${c[0]}</span><div><b>${c[1]}</b><small>~${c[2]} L/100km · RON95</small></div>${OB.car && OB.car[1] === c[1] ? '<span class="pk2" style="background:#3b3ff5;color:#fff;border-color:#3b3ff5">Dipilih</span>' : '<span class="pk2">Pilih</span>'}</button>`).join('')}
       <p style="font-size:12px;color:#6b6a85;text-align:center;margin:6px 0 14px">Anggaran penggunaan; boleh ubah dalam Tetapan.</p>
       <button class="cta n" id="obnext">${OB.car ? 'Teruskan dengan ' + OB.car[1].split(' ').slice(1).join(' ') : 'Teruskan'}</button>`;
@@ -2214,7 +2214,29 @@ function disable3dCar() { try { if (map.getLayer('car3d')) map.removeLayer('car3
 // --- pratonton berpusing (Garaj / mula guna) ---
 const PV = { rd: null, raf: 0 };
 function preview3d(canvas, type, color) {
-  const T = window.THREE; if (!T || !canvas) return;
+  try { preview3dGL(canvas, type, color); } catch { stopPreview(); try { preview2d(canvas, type, color); } catch {} }
+}
+// Ganti 2D bila telefon/emulator tiada WebGL (cth. BlueStacks): lukis kereta pandangan sisi
+function preview2d(canvas, type, color) {
+  const w = canvas.clientWidth || 300, hh = canvas.clientHeight || 170, dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = w * dpr; canvas.height = hh * dpr; const g = canvas.getContext('2d'); if (!g) return; g.scale(dpr, dpr); g.clearRect(0, 0, w, hh);
+  const P = { hatch: [.9, .55, .3], sedan: [1, .5, .38], suv: [1, .7, .32], mpv: [1.05, .72, .22], pickup: [1.1, .62, .5], moto: [.7, .5, 0] }[type] || [.9, .55, .3];
+  const L = Math.min(w * .62, hh * 1.5) * P[0], H = Math.min(L * .3 * P[1] / .55, hh * .5), x0 = (w - L) / 2, base = hh * .72, r = L * .11;
+  g.fillStyle = 'rgba(21,19,58,.12)'; g.beginPath(); g.ellipse(w / 2, base + r * .9, L * .55, r * .35, 0, 0, Math.PI * 2); g.fill();
+  g.lineJoin = 'round'; g.lineWidth = 3; g.strokeStyle = '#15133a'; g.fillStyle = color;
+  if (type === 'moto') {
+    g.beginPath(); g.moveTo(x0 + L * .2, base - r); g.lineTo(x0 + L * .45, base - H * .55); g.lineTo(x0 + L * .75, base - H * .6); g.lineTo(x0 + L * .85, base - r); g.closePath(); g.fill(); g.stroke();
+  } else {
+    const roofS = x0 + L * (P[2] || .3) * .9, roofE = x0 + L * (type === 'pickup' ? .55 : .8);
+    g.beginPath(); g.moveTo(x0, base - r * .4); g.lineTo(x0, base - H * .5); g.lineTo(x0 + L * .12, base - H * .55); g.lineTo(roofS, base - H); g.lineTo(roofE, base - H);
+    g.lineTo(roofE + L * .1, base - H * .55); g.lineTo(x0 + L, base - H * .5); g.lineTo(x0 + L, base - r * .4); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#cfefff'; g.beginPath(); g.moveTo(roofS + 6, base - H + 6); g.lineTo(roofE - 4, base - H + 6); g.lineTo(roofE + L * .07, base - H * .58); g.lineTo(x0 + L * .16, base - H * .58); g.closePath(); g.fill(); g.stroke();
+  }
+  for (const cx of [x0 + L * .22, x0 + L * .78]) { g.fillStyle = '#15133a'; g.beginPath(); g.arc(cx, base, r, 0, Math.PI * 2); g.fill(); g.fillStyle = '#d9d9e6'; g.beginPath(); g.arc(cx, base, r * .45, 0, Math.PI * 2); g.fill(); }
+  canvas.onpointerdown = canvas.onpointermove = canvas.onpointerup = null;
+}
+function preview3dGL(canvas, type, color) {
+  const T = window.THREE; if (!T || !canvas) throw new Error('tiada three');
   if (PV.rd) { PV.rd.dispose(); cancelAnimationFrame(PV.raf); }
   const w = canvas.clientWidth || 300, h = canvas.clientHeight || 200;
   const rd = new T.WebGLRenderer({ canvas, antialias: true, alpha: true }); rd.setPixelRatio(Math.min(2, window.devicePixelRatio || 1)); rd.setSize(w, h, false); PV.rd = rd;
