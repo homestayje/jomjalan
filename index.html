@@ -578,6 +578,27 @@ body.nav.t-pop #cp{bottom:0}
 body.t-pop #cpq{border-radius:99px}
 body.t-pop #dials{margin:6px 0 0}
 #bchat{position:relative}
+#profile .tiles.t4,.tiles.t4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:14px}
+.tiles.t4 .tl{border-radius:14px;padding:9px 8px}.tiles.t4 .tl b{display:block;font-size:18px}.tiles.t4 .tl span{font-size:10.5px;opacity:.85}
+.lvchip{display:inline-block;margin-top:5px;background:#ffd426;color:#15133a;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px}
+.lvbar{height:8px;border-radius:99px;background:rgba(255,255,255,.14);margin-top:14px;overflow:hidden}.lvbar i{display:block;height:100%;background:#ffd426;border-radius:99px}
+.lvtxt{font-size:11.5px;opacity:.7;margin-top:6px}
+.bdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0 4px}
+.bdg div{border-radius:14px;padding:9px 4px;text-align:center;background:rgba(21,19,58,.05);opacity:.45;filter:grayscale(1)}
+.bdg div.on{opacity:1;filter:none;background:#fff;border:1.5px solid #15133a}
+.bdg span{font-size:24px;display:block}.bdg b{display:block;font-size:10.5px;line-height:1.15;margin-top:3px}.bdg small{display:none}
+.prcar{display:flex;align-items:center;gap:10px;margin:14px 0 0;background:#fff;border-radius:18px;padding:4px 14px 4px 4px}
+.prcar canvas,.pccar canvas{width:120px;height:78px;display:block}
+.pccar{display:flex;align-items:center;gap:8px;margin-top:12px;background:rgba(21,19,58,.04);border-radius:16px;padding:2px 12px 2px 2px;font-size:13px;font-weight:700}
+.pebtn{height:38px;padding:0 14px;border-radius:99px;border:1.5px solid #15133a;background:#fff;font-size:13px;font-weight:700;display:inline-flex;align-items:center;cursor:pointer;color:#15133a}
+.peemo{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.peemo button{aspect-ratio:1;border-radius:12px;background:#fff;font-size:20px;border:1.5px solid transparent}.peemo button.on{border-color:#3b3ff5;background:#e3e4ff}
+#pedit textarea{width:100%;border-radius:16px;border:1.5px solid #e3e3ee;padding:12px 14px;font:15px Inter,system-ui;resize:none;background:#fff;color:#15133a}
+.bkcode{font:700 17px ui-monospace,monospace;letter-spacing:1px;background:#15133a;color:#ffd426;border-radius:14px;padding:14px;text-align:center;margin:10px 0 12px;word-break:break-all}
+.chm .who{background:none;padding:0;color:inherit;font-weight:700;font-size:12px;display:inline-flex;gap:5px;align-items:center}
+.chm .who em{font-style:normal;font-size:10px;font-weight:800;background:#ffd426;color:#15133a;border-radius:99px;padding:1px 6px}
+.chm .av2{background:none;padding:0;border-radius:50%}
+.chm .hp{font-size:11px;margin-left:8px;color:inherit;opacity:.75;border:1px solid rgba(0,0,0,.12);border-radius:99px;padding:1px 7px}.chm .hp.on{background:#a9ecc9;opacity:1}
 #chatbadge{position:absolute;top:-3px;right:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#ff3b5c;color:#fff;font:800 11px/20px Inter,system-ui;text-align:center;border:2px solid #fff}
 #chatbox{max-height:86vh;display:flex;flex-direction:column;width:100%;max-width:520px}
 .chhead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
@@ -620,6 +641,9 @@ body.t-pop #dials{margin:6px 0 0}
   <div class="chform"><input id="chin" maxlength="200" placeholder="Tanya atau kongsi keadaan jalan…" enterkeyhint="send"><button id="chsend" aria-label="Hantar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button></div>
   <div class="chname">Nama dipaparkan: <button id="chnamebtn"></button></div>
 </div></div>
+<div id="pedit" class="fpage hide" style="background:#f3f3f8;color:#15133a"><div class="in" id="peditin"></div></div>
+<div id="mpcard" class="sheetm hide"><div class="box glass" id="pcardbox"></div></div>
+<div id="mbackup" class="sheetm hide"><div class="box glass" id="bkbox"></div></div>
 <div id="msaved" class="sheetm hide"><div class="box glass" id="savedbox"></div></div>
 <div id="tilt" aria-hidden="true"><i class="tt"></i><i class="tb"></i></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -713,7 +737,7 @@ function themeMap(T) {
 }
 
 // ===== Map =====
-const APPV = '0.13.0-chat';
+const APPV = '0.14.0-profil';
 const map = new maplibregl.Map({ container: 'map', style: CFG.style, center: CFG.defaultCenter, zoom: 12, attributionControl: { compact: true }, maxPitch: 70, pixelRatio: Math.min(window.devicePixelRatio || 1, 2) });
 map.on('error', e => { try { logEv('maperr', String(e?.error?.message || e?.error || '').slice(0, 120)); } catch {} });
 const puckEl = document.createElement('div'); puckEl.className = 'puck';
@@ -967,6 +991,7 @@ async function startNav(demo) {
   if (demo) startSim(); else navTick();
 }
 function endNav(arrived) {
+  setTimeout(() => profSync(), 4000);
   logEnd(arrived ? 'tiba' : 'tamat'); perfStop(); edgeOff();
   S.via = null; try { viaMk.remove(); } catch {}
   S.nav = false; stopSim(); potStop(); hide('alert');
@@ -1277,6 +1302,7 @@ function joinConvoy(code, name) {
   if (!SB) return toast('Sambungan konvoi gagal dimuat');
   if (CV.ch) leaveConvoy(true);
   CV.code = code; CV.name = name; CV.members = {}; CV.warned = {};
+  try { localStorage.setItem('jj_convoys', String(+(localStorage.getItem('jj_convoys') || 0) + 1)); } catch {} profSync();
   CV.ch = SB.channel('jomjalan-konvoi-' + code, { config: { presence: { key: DEV }, broadcast: { self: false } } });
   CV.ch.on('presence', { event: 'sync' }, () => {
     const st = CV.ch.presenceState(); CV.members = {};
@@ -1945,13 +1971,21 @@ function renderPlan(res) {
 // ===== Profil =====
 async function openProfile() {
   const trips = (await tripAll() || []).filter(t => !t.demo), km = trips.reduce((a, t) => a + (t.route?.dist || 0), 0) / 1000, holes = +(localStorage.getItem('jj_holes') || 0);
-  const name = localStorage.getItem('jj_name') || 'Pemandu', car = CAR.carName || 'Kereta saya';
+  const name = localStorage.getItem('jj_name') || 'Pemandu', car = CAR.carName || 'Kereta saya', pr = myProf();
+  const st = await localStats(), me = { ...pr, name, ...st, helpful: PROFS[PID]?.helpful || 0 }; me.km = Math.max(me.km, +(PROFS[PID]?.km || 0)); me.trips = Math.max(me.trips, PROFS[PID]?.trips || 0);
+  const lv = levelOf(me.km);
   const prow = (ic, bg, t, sub, right, attr = '') => `<${right ? 'div' : 'button'} class="prow" ${attr}><span class="ic" style="background:${bg}">${ICO(PI[ic], '#15133a', 17)}</span><div><b>${t}</b><small>${sub}</small></div>${right || ICO(PI.chev, '#8b8aa3', 16)}</${right ? 'div' : 'button'}>`;
   const tg = (id, on, lab) => `<input type="checkbox" class="tg" id="${id}" ${on ? 'checked' : ''} aria-label="${lab}">`;
   $('profile').innerHTML = `<div class="hd"><div style="max-width:476px;margin:0 auto"><div style="display:flex;justify-content:space-between"><button class="cbtn" id="prback" aria-label="Kembali">${ICO(PI.back, '#fff', 18)}</button><button class="cbtn" id="prset" aria-label="Tetapan">${ICO(PI.gear, '#fff', 18)}</button></div>
-    <div style="display:flex;gap:14px;align-items:center;margin-top:16px"><span class="av pop-d">${esc(name.charAt(0).toUpperCase())}</span><div><div class="pop-d" style="font-size:28px;line-height:1">${esc(name)}</div><div style="font-size:13px;opacity:.7;margin-top:4px">${esc(car)} · loghat ${esc(DIAL[CAR.dialect] || 'Standard')}</div></div></div>
-    <div class="tiles"><div class="tl" style="background:#3b3ff5"><b class="pop-d">${km >= 100 ? Math.round(km).toLocaleString('ms-MY') : km.toFixed(1)}</b><span>km dipandu</span></div><div class="tl" style="background:rgba(255,255,255,.08)"><b class="pop-d">${trips.length}</b><span>perjalanan</span></div><div class="tl" style="background:#f9b8d9;color:#15133a"><b class="pop-d">${holes}</b><span>lubang dikesan</span></div></div></div></div>
+    <button id="predit" style="display:flex;gap:14px;align-items:center;margin-top:16px;background:none;color:#fff;text-align:left;width:100%">${avHTML({ ...pr, name }, 68)}<div style="min-width:0;flex:1"><div class="pop-d" style="font-size:28px;line-height:1">${esc(name)}</div><span class="lvchip">${esc(lv.name)}</span><div style="font-size:12.5px;opacity:.7;margin-top:4px">${esc([pr.area, 'loghat ' + (DIAL[CAR.dialect] || 'Standard')].filter(Boolean).join(' · '))}</div></div>${ICO('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>', '#fff', 18)}</button>
+    ${pr.bio ? `<p style="margin:12px 0 0;font-size:14px;opacity:.85;line-height:1.45">${esc(pr.bio)}</p>` : ''}
+    <div class="lvbar"><i style="width:${lv.pct}%"></i></div><div class="lvtxt">${lv.next ? `${kmFmt(lv.left)} km lagi ke tahap ${esc(lv.next)}` : 'Tahap tertinggi dicapai'}</div>
+    ${statTiles(me).replace('class="tl" style="background:#ffd426;color:#15133a"', 'class="tl" style="background:rgba(255,255,255,.1);color:#fff"')}</div></div>
     <div class="rows">
+    <div class="prcar"><canvas id="prcv"></canvas><div style="flex:1"><b style="font-size:15px">${esc(car)}</b><div style="font-size:12px;color:#6b6a85">Dipaparkan dalam profil awam</div></div><button class="pl pebtn" id="prgar">Garaj</button></div>
+    <div class="glab" style="margin-top:16px">Lencana · ${BADGES.filter(b => b[3](me)).length}/${BADGES.length}</div>${badgesHTML(me, true)}
+    ${prow('star', '#ffd426', 'Lihat profil awam', 'Macam mana orang lain nampak profil awak', '', 'id="prpub"')}
+    ${prow('list', '#e3e4ff', 'Kod sandaran profil', 'Untuk tukar telefon tanpa hilang profil', '', 'id="prbk"')}
     ${prow('heart', '#a9ecc9', 'Tempat disimpan', `${PLACES().length} tempat`, '', 'id="prsaved"')}
     ${prow('car', '#f9b8d9', 'Kereta saya', `${esc(car)} · ${CAR.cons} L/100km`, '', 'id="prcar"')}
     ${prow('globe', '#e3e4ff', 'Loghat & nama', `${esc(DIAL[CAR.dialect] || 'Standard')} · ${esc(name)}`, '', 'id="prdial"')}
@@ -1964,7 +1998,9 @@ async function openProfile() {
     <p style="font-size:12px;color:#6b6a85;margin:14px 0 0;line-height:1.5">JomJalan cuma kongsi lokasi kau kepada ahli bila kau dalam konvoi. Log Mod Uji disimpan dalam projek Supabase kau sendiri.</p>
     <p style="font-size:11px;color:#8b8aa3;margin:8px 0 0">Versi ${APPV}</p></div>`;
   show('profile', 'in-fade'); navAct('nvprof');
-  $('prback').onclick = () => { hide('profile'); navAct('nvmap'); };
+  $('prback').onclick = () => { hide('profile'); stopPreview(); navAct('nvmap'); };
+  $('predit').onclick = openPEdit; $('prpub').onclick = () => openPCard(PID || 'x'); $('prbk').onclick = openBackup; $('prgar').onclick = () => openGarage();
+  requestAnimationFrame(() => preview3d($('prcv'), CAR.body || 'hatch', CAR.color || '#ff4d6d'));
   $('prset').onclick = openSettings; $('prmore').onclick = openSettings;
   $('prsaved').onclick = () => openSaved(); $('prvoice').onclick = () => $('openrec').click(); $('prtrips').onclick = () => $('opentrips').click();
   $('prcar').onclick = () => openGarage(); $('prdial').onclick = () => openOnb(2, true);
@@ -2179,6 +2215,149 @@ function renderGarage() {
   };
 }
 
+// ===== Profil pengguna (tanpa log masuk, kod sandaran) =====
+const SECRET = (() => { try { let s = localStorage.getItem('jj_secret'); if (!s) { const a = new Uint8Array(18); crypto.getRandomValues(a); s = [...a].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('jj_secret', s); } return s; } catch { return null; } })();
+let PID = (() => { try { return localStorage.getItem('jj_pid'); } catch { return null; } })();
+const PROFS = {};
+const PCOLS = 'pid,name,area,bio,avatar,color,photo,car_name,car_body,car_color,km,trips,holes,convoys,voice,helpful,created_at';
+const AVEMO = ['😎', '🧔', '👩', '🧕', '👨‍🦱', '👵', '🐯', '🦅', '🐢', '🏍️', '🚗', '🌴', '⭐', '🔥', '⚡', '☕'];
+const AVCOL = ['#3b3ff5', '#ffd426', '#f9b8d9', '#a9ecc9', '#9a9cf7', '#ff8a3d', '#15133a', '#ff4d6d'];
+const LEVELS = [[0, 'Pemandu Baru'], [50, 'Pengembara'], [300, 'Perantau'], [1000, 'Raja Jalan'], [5000, 'Legenda Lebuhraya']];
+const BADGES = [
+  ['🚗', 'Perjalanan Pertama', 'Habiskan 1 perjalanan', p => p.trips >= 1],
+  ['🛣️', 'Kaki Jalan', '10 perjalanan', p => p.trips >= 10],
+  ['💯', '100 km', 'Pandu 100 km', p => p.km >= 100],
+  ['🏆', 'Seribu Batu', 'Pandu 1,000 km', p => p.km >= 1000],
+  ['🕳️', 'Pemburu Lubang', 'Kesan 5 lubang', p => p.holes >= 5],
+  ['🤝', 'Penolong Komuniti', '5 mesej ditanda membantu', p => p.helpful >= 5],
+  ['👨‍👩‍👧', 'Kaki Konvoi', 'Sertai 1 konvoi', p => p.convoys >= 1],
+  ['🎙️', 'Suara Sendiri', 'Rakam pek suara sendiri', p => !!p.voice]];
+const levelOf = km => { let i = 0; for (let j = 0; j < LEVELS.length; j++) if (km >= LEVELS[j][0]) i = j; const nx = LEVELS[i + 1]; return { i, name: LEVELS[i][1], next: nx ? nx[1] : null, pct: nx ? Math.min(100, (km - LEVELS[i][0]) / (nx[0] - LEVELS[i][0]) * 100) : 100, left: nx ? nx[0] - km : 0 }; };
+const myProf = () => getJ('jj_prof', {});
+const kmFmt = km => km >= 100 ? Math.round(km).toLocaleString('ms-MY') : (+km || 0).toFixed(1);
+function avHTML(p, size) {
+  const s = size || 40, st = `width:${s}px;height:${s}px;border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:${p?.color || '#ffd426'};font-size:${Math.round(s * .5)}px;font-weight:800;color:#15133a`;
+  if (p?.photo) return `<span class="avx" style="${st}"><img src="${esc(p.photo)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>`;
+  return `<span class="avx" style="${st}">${esc(p?.avatar || initial(p?.name))}</span>`;
+}
+async function localStats() {
+  const trips = (await tripAll() || []).filter(t => !t.demo);
+  let voice = false; try { voice = (await idbS('clips', 'readonly', st => st.count())) > 0; } catch {}
+  return { km: Math.round(trips.reduce((a, t) => a + (t.route?.dist || 0), 0) / 100) / 10, trips: trips.length, holes: +(localStorage.getItem('jj_holes') || 0), convoys: +(localStorage.getItem('jj_convoys') || 0), voice };
+}
+let profT = 0;
+async function profSync(now) {
+  if (!SB || !SECRET) return null;
+  if (!now) { clearTimeout(profT); profT = setTimeout(() => profSync(true), 1500); return PID; }
+  const pr = myProf(), st = await localStats();
+  const body = { name: localStorage.getItem('jj_name') || 'Pemandu', area: pr.area || '', bio: pr.bio || '', avatar: pr.avatar || '', color: pr.color || '', photo: pr.photo || '',
+    car_name: CAR.carName || 'Kereta', car_body: CAR.body || 'hatch', car_color: CAR.color || '#ff4d6d', ...st };
+  const { data, error } = await SB.rpc('jomjalan_profile_save', { p_secret: SECRET, p: body });
+  if (error || !data) return null;
+  PID = data; try { localStorage.setItem('jj_pid', PID); } catch {}
+  PROFS[PID] = { ...(PROFS[PID] || {}), pid: PID, ...body, created_at: PROFS[PID]?.created_at };
+  return PID;
+}
+async function fetchProfs(pids) {
+  const need = [...new Set(pids)].filter(p => p && !PROFS[p]); if (!need.length || !SB) return false;
+  const { data } = await SB.from('jomjalan_profiles').select(PCOLS).in('pid', need.slice(0, 50));
+  (data || []).forEach(p => PROFS[p.pid] = p); need.forEach(p => { if (!PROFS[p]) PROFS[p] = { pid: p, missing: true }; });
+  return true;
+}
+function badgesHTML(p, all) {
+  return `<div class="bdg">${BADGES.map(b => { const ok = b[3](p); return ok || all ? `<div class="${ok ? 'on' : ''}" title="${esc(b[2])}"><span>${b[0]}</span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></div>` : ''; }).join('')}</div>`;
+}
+function statTiles(p) {
+  return `<div class="tiles t4"><div class="tl" style="background:#3b3ff5;color:#fff"><b class="pop-d">${kmFmt(p.km)}</b><span>km</span></div><div class="tl" style="background:#ffd426;color:#15133a"><b class="pop-d">${p.trips || 0}</b><span>perjalanan</span></div><div class="tl" style="background:#f9b8d9;color:#15133a"><b class="pop-d">${p.holes || 0}</b><span>lubang</span></div><div class="tl" style="background:#a9ecc9;color:#15133a"><b class="pop-d">${p.helpful || 0}</b><span>membantu</span></div></div>`;
+}
+// --- Edit profil ---
+const PE = {};
+function openPEdit() {
+  const pr = myProf(); Object.assign(PE, { name: localStorage.getItem('jj_name') || '', area: pr.area || '', bio: pr.bio || '', avatar: pr.avatar || '', color: pr.color || '#ffd426', photo: pr.photo || '' });
+  show('pedit', 'in-fade'); renderPEdit();
+}
+function renderPEdit() {
+  $('peditin').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><button class="cbtn" id="peback" aria-label="Kembali">${ICO(PI.back, '#15133a', 18)}</button><b class="pop-d" style="font-size:20px">Edit profil</b><span style="width:44px"></span></div>
+    <div style="display:flex;flex-direction:column;align-items:center;margin:20px 0 8px">${avHTML({ ...PE, name: PE.name || '?' }, 104)}
+      <div style="display:flex;gap:8px;margin-top:12px"><label class="pl pebtn">Pilih gambar<input type="file" id="pefile" accept="image/*" hidden></label>${PE.photo ? '<button class="pl pebtn" id="pephx">Buang gambar</button>' : ''}</div></div>
+    ${PE.photo ? '' : `<div class="glab">Avatar</div><div class="peemo">${AVEMO.map(e => `<button data-e="${e}" class="${PE.avatar === e ? 'on' : ''}">${e}</button>`).join('')}<button data-e="" class="${!PE.avatar ? 'on' : ''}" style="font-size:15px;font-weight:800">${esc(initial(PE.name || '?'))}</button></div>`}
+    <div class="glab">Warna latar</div><div class="gcol">${AVCOL.map(c => `<button data-pc="${c}" class="${PE.color === c ? 'on' : ''}" style="background:${c}" aria-label="Warna ${c}"></button>`).join('')}</div>
+    <label class="fld"><span>Nama (dipaparkan dalam komuniti & konvoi)</span><input id="pename" maxlength="20" value="${esc(PE.name)}" placeholder="cth. Dinie"></label>
+    <label class="fld"><span>Kawasan</span><input id="pearea" maxlength="40" value="${esc(PE.area)}" placeholder="cth. Kuala Terengganu"></label>
+    <label class="fld"><span>Bio pendek</span><textarea id="pebio" maxlength="140" rows="3" placeholder="cth. Selalu ulang-alik KT - Kemaman">${esc(PE.bio)}</textarea></label>
+    <p style="font-size:12px;color:#6b6a85;margin:0 0 14px">Profil, gambar dan statistik (km, perjalanan) boleh dilihat pengguna lain dalam Komuniti. Lokasi tempat simpan dan log perjalanan tak dikongsi.</p>
+    <button class="pbtn" id="pesave">Simpan profil</button>`;
+  const keep = () => { PE.name = $('pename').value; PE.area = $('pearea').value; PE.bio = $('pebio').value; };
+  $('peback').onclick = () => hide('pedit');
+  $('peditin').querySelectorAll('[data-e]').forEach(b => b.onclick = () => { keep(); PE.avatar = b.dataset.e; renderPEdit(); });
+  $('peditin').querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { keep(); PE.color = b.dataset.pc; renderPEdit(); });
+  if ($('pephx')) $('pephx').onclick = () => { keep(); PE.photo = ''; renderPEdit(); };
+  $('pefile').onchange = async e => { const f = e.target.files?.[0]; if (!f) return; keep(); try { PE.photo = await squash(f); renderPEdit(); } catch { toast('Gambar tak dapat dibaca'); } };
+  $('pesave').onclick = async () => {
+    keep(); const n = PE.name.trim().slice(0, 20); if (!n) return toast('Isi nama dulu');
+    try { localStorage.setItem('jj_name', n); } catch {}
+    setJ('jj_prof', { area: PE.area.trim(), bio: PE.bio.trim(), avatar: PE.avatar, color: PE.color, photo: PE.photo });
+    $('pesave').disabled = true; const ok = await profSync(true); $('pesave').disabled = false;
+    toast(ok ? 'Profil disimpan' : 'Disimpan dalam telefon. Akan disegerak bila ada internet');
+    hide('pedit'); if (!$('profile').classList.contains('hide')) openProfile();
+    if (CH.open) { $('chnamebtn').textContent = n; chRender(); }
+  };
+}
+async function squash(file) {
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const c = document.createElement('canvas'), x = c.getContext('2d'), m = Math.min(img.width, img.height);
+  for (const [sz, q] of [[192, .82], [160, .72], [128, .62], [96, .55]]) {
+    c.width = c.height = sz; x.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, sz, sz);
+    const d = c.toDataURL('image/jpeg', q); if (d.length < 29000) return d;
+  }
+  throw new Error('besar');
+}
+// --- Kad profil awam ---
+async function openPCard(pid) {
+  if (!pid) return;
+  show('mpcard'); const box = $('pcardbox'); box.classList.remove('in-up'); void box.offsetWidth; box.classList.add('in-up');
+  box.innerHTML = '<div class="chempty">Memuatkan profil…</div>';
+  if (pid === PID) { await profSync(true); delete PROFS[pid]; }
+  if (!PROFS[pid] || PROFS[pid].missing) { delete PROFS[pid]; await fetchProfs([pid]); }
+  const p = PROFS[pid];
+  if (!p || p.missing) { box.innerHTML = '<div class="chempty">Profil tak dijumpai.</div><button class="sbtn" id="pcclose">Tutup</button>'; $('pcclose').onclick = closePCard; return; }
+  const lv = levelOf(+p.km || 0), since = p.created_at ? new Date(p.created_at).toLocaleDateString('ms-MY', { month: 'long', year: 'numeric' }) : '';
+  box.innerHTML = `<div style="display:flex;gap:14px;align-items:center">${avHTML(p, 68)}<div style="min-width:0"><div class="pop-d" style="font-size:24px;line-height:1.05">${esc(p.name)}</div><span class="lvchip">${esc(lv.name)}</span><div style="font-size:12px;opacity:.65;margin-top:4px">${esc([p.area, since && 'Sejak ' + since].filter(Boolean).join(' · '))}</div></div></div>
+    ${p.bio ? `<p style="margin:12px 0 0;font-size:14px;line-height:1.45">${esc(p.bio)}</p>` : ''}
+    ${p.car_body && BODY[p.car_body] ? `<div class="pccar"><canvas id="pccv"></canvas><span>${esc(p.car_name || '')}</span></div>` : ''}
+    ${statTiles(p)}${badgesHTML(p)}
+    <button class="sbtn" id="pcclose">Tutup</button>`;
+  $('pcclose').onclick = closePCard;
+  if ($('pccv')) requestAnimationFrame(() => preview3d($('pccv'), p.car_body, p.car_color || '#3b3ff5'));
+}
+function closePCard() { hide('mpcard'); stopPreview(); }
+$('mpcard').onclick = e => { if (e.target.id === 'mpcard') closePCard(); };
+// --- Kod sandaran ---
+function openBackup() {
+  const code = (SECRET || '').toUpperCase().match(/.{1,6}/g)?.join('-') || '';
+  $('bkbox').innerHTML = `<h3>Kod sandaran profil</h3><p class="lead">Simpan kod ni (cth. dalam WhatsApp kepada diri sendiri). Bila tukar telefon atau padam app, masukkan kod ni untuk dapat semula profil, statistik dan lencana. Jangan kongsi: sesiapa ada kod ni boleh ubah profil awak.</p>
+    <div class="bkcode">${esc(code)}</div><button class="pbtn" id="bkcopy">Salin kod</button>
+    <label class="fld" style="margin-top:18px"><span>Pulihkan profil dari telefon lama</span><input id="bkin" placeholder="Tampal kod sandaran" autocomplete="off" style="text-transform:uppercase"></label>
+    <button class="sbtn" id="bkrest">Pulihkan</button><button class="sbtn" id="bkclose">Tutup</button>`;
+  show('mbackup');
+  $('bkcopy').onclick = async () => { try { await navigator.clipboard.writeText(code); toast('Kod disalin'); } catch { toast(code); } };
+  $('bkclose').onclick = () => hide('mbackup');
+  $('bkrest').onclick = async () => {
+    const s = $('bkin').value.replace(/[^0-9a-f]/gi, '').toLowerCase();
+    if (s.length < 24) return toast('Kod tak lengkap');
+    if (s === SECRET) return toast('Ini kod telefon ini sendiri');
+    const { data, error } = await SB.rpc('jomjalan_profile_restore', { p_secret: s });
+    if (error || !data) return toast('Kod tak dijumpai');
+    if (!confirm(`Guna profil "${data.name}" dalam telefon ini? Profil semasa telefon ini akan diganti.`)) return;
+    try { localStorage.setItem('jj_secret', s); localStorage.setItem('jj_pid', data.pid); localStorage.setItem('jj_name', data.name); } catch {}
+    setJ('jj_prof', { area: data.area || '', bio: data.bio || '', avatar: data.avatar || '', color: data.color || '', photo: data.photo || '' });
+    if (data.car_body) { CAR.body = data.car_body; CAR.color = data.car_color || CAR.color; CAR.carName = data.car_name || CAR.carName; setJ('jj_car', CAR); }
+    toast('Profil dipulihkan'); setTimeout(() => location.reload(), 700);
+  };
+}
+$('mbackup').onclick = e => { if (e.target.id === 'mbackup') hide('mbackup'); };
+setTimeout(() => profSync(true), 3500);
+
 // ===== Komuniti jalan (chat ikut kawasan) =====
 const CH = { msgs: [], seen: +(localStorage.getItem('jj_chseen') || 0), ch: null, open: false, road: null, roadAt: null, R: 15000 };
 const CHQUICK = ['Kenapa jem kat sini?', 'Ada roadblock ke depan?', 'Polis / JPJ je', 'Kemalangan depan, slow', 'Jalan lancar 👍', 'Air naik / banjir', 'Ada kerja jalan'];
@@ -2186,7 +2365,7 @@ const chName = () => { try { return localStorage.getItem('jj_name') || ''; } cat
 const chColor = d => COLORS[[...String(d)].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 const ago = t => { const s = (Date.now() - new Date(t)) / 1000; return s < 60 ? 'baru tadi' : s < 3600 ? Math.floor(s / 60) + ' min lalu' : Math.floor(s / 3600) + ' jam lalu'; };
 function chNear(m) {
-  if (m.dev === DEV) return true;
+  if (chMine(m)) return true;
   const ll = [m.lng, m.lat], me = S.pos || [map.getCenter().lng, map.getCenter().lat];
   if (hav(me, ll) <= CH.R) return true;
   if (S.nav && S.coords?.length) { const n = S.coords.length, st = Math.max(1, Math.floor(n / 400)); for (let i = 0; i < n; i += st) if (hav(S.coords[i], ll) < 1500) return true; }
@@ -2196,7 +2375,7 @@ async function chLoad() {
   if (!SB) return;
   const me = S.pos || [map.getCenter().lng, map.getCenter().lat], d = 0.6;
   const since = new Date(Date.now() - 3 * 3600e3).toISOString();
-  const { data, error } = await SB.from('jomjalan_chat').select('id,created_at,dev,name,text,lat,lng,road')
+  const { data, error } = await SB.from('jomjalan_chat').select('id,created_at,dev,name,text,lat,lng,road,helpful')
     .gt('created_at', since).gte('lat', me[1] - d).lte('lat', me[1] + d).gte('lng', me[0] - d).lte('lng', me[0] + d)
     .order('created_at', { ascending: false }).limit(100);
   if (error) { $('chlist').innerHTML = '<div class="chempty">Gagal memuat chat. Semak internet.</div>'; return; }
@@ -2214,6 +2393,14 @@ function chSub() {
     else if (m.dev !== DEV) { chBadge(); toast(`💬 ${m.name}: ${m.text.slice(0, 60)}`); }
   }).subscribe();
 }
+const chMine = m => m.dev === PID || m.dev === DEV;
+async function chLike(id, btn) {
+  if (!PID) await profSync(true);
+  const { data, error } = await SB.rpc('jomjalan_chat_like', { p_secret: SECRET, p_msg: id });
+  if (error) return toast('Tak dapat tanda');
+  const m = CH.msgs.find(x => x.id === id); if (m) { m.helpful = data; m.liked = true; }
+  btn.classList.add('on'); btn.textContent = `👍 ${data}`; delete PROFS[m?.dev];
+}
 function chVisible() { return CH.msgs.filter(chNear); }
 function chBadge() {
   const n = chVisible().filter(m => m.id > CH.seen && m.dev !== DEV).length, b = $('chatbadge');
@@ -2222,10 +2409,15 @@ function chBadge() {
 function chMarkSeen() { const v = chVisible(); if (v.length) { CH.seen = Math.max(CH.seen, v[v.length - 1].id); try { localStorage.setItem('jj_chseen', CH.seen); } catch {} } chBadge(); }
 function chRender() {
   const v = chVisible(), me = S.pos;
-  $('chlist').innerHTML = v.length ? v.map(m => `<div class="chm${m.dev === DEV ? ' me' : ''}"><i style="background:${chColor(m.dev)}">${esc(initial(m.name))}</i><div class="bb"><b>${esc(m.dev === DEV ? 'Awak' : m.name)}</b><p>${esc(m.text)}</p><small>${esc(m.road ? m.road + ' · ' : '')}${me ? fmtD(hav(me, [m.lng, m.lat])) + ' · ' : ''}${ago(m.created_at)}</small>${m.dev === DEV ? '' : `<button class="rp" data-r="${m.id}">Lapor</button>`}</div></div>`).join('')
+  $('chlist').innerHTML = v.length ? v.map(m => { const mine = chMine(m), pf = PROFS[m.dev], lv = pf && !pf.missing ? levelOf(+pf.km || 0).name : '';
+    return `<div class="chm${mine ? ' me' : ''}"><button class="av2" data-p="${esc(m.dev)}" aria-label="Profil ${esc(m.name)}">${pf && !pf.missing ? avHTML(pf, 32) : `<i style="background:${chColor(m.dev)}">${esc(initial(m.name))}</i>`}</button><div class="bb"><button class="who" data-p="${esc(m.dev)}">${esc(mine ? 'Awak' : m.name)}${lv ? `<em>${esc(lv)}</em>` : ''}</button><p>${esc(m.text)}</p><small>${esc(m.road ? m.road + ' · ' : '')}${me ? fmtD(hav(me, [m.lng, m.lat])) + ' · ' : ''}${ago(m.created_at)}</small>${mine ? (m.helpful ? `<small> · 👍 ${m.helpful}</small>` : '') : `<button class="hp${m.liked ? ' on' : ''}" data-h="${m.id}">👍 ${m.helpful || 0}</button><button class="rp" data-r="${m.id}">Lapor</button>`}</div></div>`; }).join('')
     : '<div class="chempty">Belum ada mesej berdekatan dalam 3 jam terakhir.<br>Tanya keadaan jalan, pengguna JomJalan sekitar akan nampak.</div>';
   $('chlist').querySelectorAll('[data-r]').forEach(b => b.onclick = () => chReport(+b.dataset.r, b));
-  const l = $('chlist'); l.scrollTop = l.scrollHeight;
+  $('chlist').querySelectorAll('[data-h]').forEach(b => b.onclick = () => chLike(+b.dataset.h, b));
+  $('chlist').querySelectorAll('[data-p]').forEach(b => b.onclick = () => openPCard(b.dataset.p));
+  const miss = v.map(m => m.dev).filter(d => !PROFS[d]);
+  if (miss.length) fetchProfs(miss).then(ch => { if (ch && CH.open) chRender(); });
+  const l = $('chlist'); if (!CH.keepScroll) l.scrollTop = l.scrollHeight;
 }
 async function chRoad() {
   if (!S.pos) return null;
@@ -2246,11 +2438,13 @@ async function chSend(text) {
   if (!SB) return toast('Sambungan gagal dimuat');
   if (!S.pos) return toast('Lokasi belum dikesan, chat perlukan GPS');
   if (!inMY(S.pos)) return toast('Komuniti hanya untuk lokasi dalam Malaysia');
-  const name = chName() || chAskName(); if (!name) return;
+  if (!chName()) { toast('Lengkapkan profil dulu'); return openPEdit(); }
   $('chsend').disabled = true;
+  if (!PID) await profSync(true);
   const road = await chRoad();
-  const { data, error } = await SB.from('jomjalan_chat').insert({ dev: DEV, name, text, lat: +S.pos[1].toFixed(4), lng: +S.pos[0].toFixed(4), road }).select('id,created_at,dev,name,text,lat,lng,road').maybeSingle();
-  $('chsend').disabled = false;
+  let { data, error } = await SB.rpc('jomjalan_chat_post', { p_secret: SECRET, p_text: text, p_lat: +S.pos[1].toFixed(4), p_lng: +S.pos[0].toFixed(4), p_road: road || '' });
+  if (error && /profil/.test(error.message)) { await profSync(true); ({ data, error } = await SB.rpc('jomjalan_chat_post', { p_secret: SECRET, p_text: text, p_lat: +S.pos[1].toFixed(4), p_lng: +S.pos[0].toFixed(4), p_road: road || '' })); }
+  $('chsend').disabled = false; if (Array.isArray(data)) data = data[0];
   if (error) return toast(/cepat/.test(error.message) ? 'Tunggu sekejap sebelum hantar lagi' : /sejam/.test(error.message) ? 'Had 30 mesej sejam dicapai' : 'Gagal hantar, cuba lagi');
   $('chin').value = '';
   if (data && !CH.msgs.some(x => x.id === data.id)) { CH.msgs.push(data); chRender(); chMarkSeen(); }
@@ -2276,7 +2470,7 @@ $('bchat').onclick = openChat; $('chclose').onclick = closeChat;
 $('mchat').onclick = e => { if (e.target.id === 'mchat') closeChat(); };
 $('chsend').onclick = () => chSend($('chin').value);
 $('chin').onkeydown = e => { if (e.key === 'Enter') chSend($('chin').value); };
-$('chnamebtn').onclick = chAskName;
+$('chnamebtn').onclick = openPEdit;
 setTimeout(() => { chSub(); chLoad(); }, 4000);
 setInterval(() => { if (!CH.open) chBadge(); }, 30000);
 
