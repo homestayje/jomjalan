@@ -223,6 +223,12 @@ body.nav #cpill{--cpt:128px}
   <div class="seg" id="fuelseg"></div>
   <label class="fld" style="margin-top:14px"><span>Penggunaan minyak (liter / 100 km)</span><input id="fcons" type="number" inputmode="decimal" step="0.1" min="2" max="30"></label>
   <label class="fld"><span>Kadar tol anggaran (RM / km lebuhraya)</span><input id="frate" type="number" inputmode="decimal" step="0.01" min="0" max="1"></label>
+  <label class="fld"><span>Suara navigasi dan co-pilot</span><select id="fvoice"></select></label>
+  <div class="seg" style="margin-bottom:14px">
+    <label class="fld" style="margin:0"><span>Laju: <b id="fratev">1.0</b>x</span><input id="frate2" type="range" min="0.7" max="1.4" step="0.05" style="height:36px;padding:0"></label>
+    <label class="fld" style="margin:0"><span>Nada: <b id="fpitchv">1.0</b></span><input id="fpitch" type="range" min="0.6" max="1.5" step="0.05" style="height:36px;padding:0"></label>
+  </div>
+  <button class="sbtn" id="ftest" style="margin:-4px 0 14px">Cuba suara</button>
   <label class="fld"><span>Kenalan WhatsApp untuk co-pilot (satu baris: Nama, nombor)</span><textarea id="fcontacts" rows="3" placeholder="Mak, 0123456789&#10;Abang Long, 0198765432"></textarea></label>
   <label class="tog"><div><b>Kesan lubang automatik</b><small>Guna sensor gegaran phone semasa navigasi</small></div><input id="fpot" type="checkbox"></label>
   <button class="pbtn" id="fsave">Simpan</button>
@@ -645,14 +651,16 @@ function arrowSVG(s) {
 }
 
 // ===== Voice =====
-let voice = null;
-function pickVoice() { try { const v = speechSynthesis.getVoices(); voice = v.find(x => /^ms/i.test(x.lang)) || v.find(x => /^id/i.test(x.lang)) || null; } catch {} }
+let voice = null, VOICES = [];
+function pickVoice() { try { VOICES = speechSynthesis.getVoices(); const saved = (() => { try { return JSON.parse(localStorage.getItem('jj_car') || '{}').voice; } catch { return null; } })();
+  voice = (saved && VOICES.find(x => x.voiceURI === saved)) || VOICES.find(x => /^ms/i.test(x.lang)) || VOICES.find(x => /^id/i.test(x.lang)) || null; } catch {} }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 function unlockVoice() { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} }
 function speak(t) {
   if (S.muted || !('speechSynthesis' in window)) return;
   try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t);
     if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'ms-MY';
+    u.rate = (typeof CAR !== 'undefined' && CAR.vrate) || 1; u.pitch = (typeof CAR !== 'undefined' && CAR.vpitch) || 1;
     speechSynthesis.speak(u); } catch {}
 }
 const icoOn = svgI('<path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>', 23, 'currentColor');
@@ -728,16 +736,29 @@ function routeCost(rt) {
 function openSettings() {
   $('fuelseg').innerHTML = Object.entries(FUELS).map(([k, f]) => `<button data-k="${k}" class="${k === CAR.fuel ? 'sel' : ''}">${f.n}<small>RM${f.p.toFixed(2)}/L</small></button>`).join('');
   $('fuelseg').querySelectorAll('button').forEach(b => b.onclick = () => { $('fuelseg').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
+  fillVoices(); $('frate2').value = CAR.vrate || 1; $('fpitch').value = CAR.vpitch || 1; $('fratev').textContent = (+$('frate2').value).toFixed(2); $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
   $('fcontacts').value = CAR.contacts || ''; $('fcons').value = CAR.cons; $('frate').value = CAR.rate; $('fpot').checked = CAR.pot;
   $('fnote').textContent = `Harga minyak ikut MOF (${FUEL_DATE}). Tol ialah anggaran ikut jarak lebuhraya bertol, bukan harga tepat plaza tol.`;
   show('mset'); const b = $('mset').firstElementChild; b.classList.remove('in-up'); void b.offsetWidth; b.classList.add('in-up');
 }
+function fillVoices() {
+  if (!VOICES.length) pickVoice();
+  const rank = v => /^ms/i.test(v.lang) ? 0 : /^id/i.test(v.lang) ? 1 : /^en/i.test(v.lang) ? 2 : 3;
+  const list = [...VOICES].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+  const tag = v => /^ms/i.test(v.lang) ? 'Melayu' : /^id/i.test(v.lang) ? 'Indonesia' : v.lang;
+  $('fvoice').innerHTML = list.length ? list.map(v => `<option value="${esc(v.voiceURI)}"${voice && v.voiceURI === voice.voiceURI ? ' selected' : ''}>${esc(v.name)} (${esc(tag(v))})${v.localService ? '' : ' · online'}</option>`).join('') : '<option value="">Suara lalai phone</option>';
+}
+$('frate2').oninput = () => $('fratev').textContent = (+$('frate2').value).toFixed(2);
+$('fpitch').oninput = () => $('fpitchv').textContent = (+$('fpitch').value).toFixed(2);
+$('ftest').onclick = () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance({ ganu: 'Dalam tigo ratus meter, belok kanan. Jalan molek je ni.', kelate: 'Dalam tigo ratuh meter, belok kanae. Jale lancar jah.', utara: 'Dalam tiga ratus meter, belok kanan. Jalan lancaq ja.', standard: 'Dalam tiga ratus meter, belok kanan ke Jalan Sultan Ismail.' }[CAR.dialect || 'standard']);
+  const v = VOICES.find(x => x.voiceURI === $('fvoice').value); if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'ms-MY'; u.rate = +$('frate2').value; u.pitch = +$('fpitch').value; speechSynthesis.speak(u); } catch { toast('Suara tak disokong'); } };
 $('bset').onclick = openSettings; $('costset').onclick = openSettings;
 $('mset').onclick = e => { if (e.target.id === 'mset') hide('mset'); };
 $('fsave').onclick = () => {
   CAR.fuel = $('fuelseg').querySelector('.sel')?.dataset.k || CAR.fuel;
   CAR.cons = Math.min(30, Math.max(2, parseFloat($('fcons').value) || 7));
   CAR.rate = Math.min(1, Math.max(0, parseFloat($('frate').value) || 0));
+  CAR.voice = $('fvoice').value || null; CAR.vrate = +$('frate2').value; CAR.vpitch = +$('fpitch').value; voice = VOICES.find(x => x.voiceURI === CAR.voice) || voice;
   CAR.pot = $('fpot').checked; CAR.contacts = $('fcontacts').value.slice(0, 800);
   try { localStorage.setItem('jj_car', JSON.stringify(CAR)); } catch {}
   hide('mset'); toast('Tetapan disimpan');
